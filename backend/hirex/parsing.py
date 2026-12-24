@@ -285,6 +285,11 @@ def detect_injection(text: str) -> list[str]:
     return [p for p in INJECTION_PATTERNS if re.search(p, low)]
 
 
+def is_injection(text: str) -> bool:
+    """True when an excerpt matches a known prompt-injection pattern (quarantined from LLM/citation)."""
+    return bool(detect_injection(text))
+
+
 def extract_links(text: str) -> dict:
     urls = list(dict.fromkeys(u.rstrip(".") for u in URL_RE.findall(text)))
     links = {"github": None, "linkedin": None, "portfolio": None, "other": []}

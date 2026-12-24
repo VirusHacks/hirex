@@ -52,7 +52,7 @@ class Settings:
 
     max_upload_bytes: int = int(os.getenv("MAX_UPLOAD_MB", "5")) * 1024 * 1024
     # Pipeline version is stored with every analysis so stale results can be detected.
-    pipeline_version: str = "hirex-analysis/2.1"
+    pipeline_version: str = "hirex-analysis/2.2"
 
     @property
     def llm_enabled(self) -> bool:

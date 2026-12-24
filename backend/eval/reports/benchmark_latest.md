@@ -4,23 +4,23 @@
 
 | Metric | Deterministic | LLM + verification |
 |---|---|---|
-| 4-class accuracy | 0.57 | 0.69 |
-| Macro F1 | 0.542 | 0.631 |
-| Real evidence credited (recall) | 0.725 | 0.925 |
-| False 'demonstrated' on listed/absent | 0.051 | 0.076 |
-| Keyword stuffing credited as evidence | 0.125 | 0.1 |
-| Score rank correlation vs true score | 0.409 | 0.514 |
-| Score mean absolute error (0–100) | 22.7 | 15.1 |
+| 4-class accuracy | 0.59 | 0.735 |
+| Macro F1 | 0.561 | 0.674 |
+| Real evidence credited (recall) | 0.725 | 0.912 |
+| False 'demonstrated' on listed/absent | 0.0 | 0.0 |
+| Keyword stuffing credited as evidence | 0.025 | 0.0 |
+| Score rank correlation vs true score | 0.441 | 0.616 |
+| Score mean absolute error (0–100) | 24.3 | 14.3 |
 
 Accuracy by evidence condition:
 
 | Condition | Deterministic | LLM + verification |
 |---|---|---|
 | direct_lexical | 0.95 | 1.0 |
-| direct_semantic | 0.05 | 0.6 |
-| related | 0.049 | 0.098 |
-| listed | 0.825 | 0.9 |
-| absent | 1.0 | 0.872 |
+| direct_semantic | 0.05 | 0.625 |
+| related | 0.049 | 0.122 |
+| listed | 0.925 | 1.0 |
+| absent | 1.0 | 0.949 |
 
 LLM fallbacks during the run: 0 of 80 specialist calls.
 

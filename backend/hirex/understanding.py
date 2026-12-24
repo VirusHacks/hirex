@@ -14,6 +14,7 @@ import re
 
 from .config import settings
 from .llm import LLMUnavailable, llm
+from .parsing import is_injection
 from .schemas import CandidateProfile, JobProfile, ProfileEntry, ProfileSkill, ProfileText, Requirement
 
 log = logging.getLogger("hirex.understanding")
@@ -125,8 +126,12 @@ def analyze_job(job: dict) -> tuple[JobProfile, dict]:
 
 
 # ============================================================================ candidate profile
-def excerpt_block(chunks: list[dict], exclude_sections=("header",)) -> str:
-    return "\n".join(f"[{c['id']}|{c['section']}] {c['text']}" for c in chunks if c["section"] not in exclude_sections)
+def excerpt_block(chunks: list[dict], exclude_sections=("header",), exclude_quarantined: bool = True) -> str:
+    return "\n".join(
+        f"[{c['id']}|{c['section']}] {c['text']}"
+        for c in chunks
+        if c["section"] not in exclude_sections and not (exclude_quarantined and is_injection(c["text"]))
+    )
 
 
 def deterministic_profile(chunks: list[dict]) -> CandidateProfile:

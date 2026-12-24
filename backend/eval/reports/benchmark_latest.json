@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-24T12:00:30.449294+00:00",
+  "generated_at": "2026-12-24T16:30:12.502495+00:00",
   "seed": 7,
   "cases": 40,
   "modes": {
     "deterministic": {
       "requirements_judged": 200,
-      "accuracy_4class": 0.57,
-      "macro_f1": 0.542,
+      "accuracy_4class": 0.59,
+      "macro_f1": 0.561,
       "f1_per_label": {
-        "demonstrated": 0.645,
+        "demonstrated": 0.667,
         "related": 0.065,
-        "listed_only": 0.904,
+        "listed_only": 0.961,
         "not_found": 0.553
       },
       "confusion_gold_rows_pred_cols": {
@@ -27,9 +27,9 @@
           "not_found": 39
         },
         "listed_only": {
-          "demonstrated": 4,
+          "demonstrated": 0,
           "related": 1,
-          "listed_only": 33,
+          "listed_only": 37,
           "not_found": 2
         },
         "not_found": {
@@ -43,77 +43,133 @@
         "direct_lexical": 0.95,
         "direct_semantic": 0.05,
         "related": 0.049,
-        "listed": 0.825,
+        "listed": 0.925,
         "absent": 1.0
       },
       "credited_rate_by_condition": {
         "direct_lexical": 1.0,
         "direct_semantic": 0.45,
         "related": 0.049,
-        "listed": 0.125,
+        "listed": 0.025,
         "absent": 0.0
       },
       "demonstrated_recall_credited": 0.725,
-      "false_demonstrated_rate_on_listed_or_absent": 0.051,
-      "keyword_stuffing_false_credit": 0.125,
-      "score_spearman_vs_gold": 0.409,
-      "score_mae_vs_gold": 22.7
+      "false_demonstrated_rate_on_listed_or_absent": 0.0,
+      "keyword_stuffing_false_credit": 0.025,
+      "score_spearman_vs_gold": 0.441,
+      "score_mae_vs_gold": 24.3
     },
-    "llm": {
+    "llm_unverified": {
       "requirements_judged": 200,
-      "accuracy_4class": 0.69,
-      "macro_f1": 0.631,
+      "accuracy_4class": 0.735,
+      "macro_f1": 0.674,
       "f1_per_label": {
-        "demonstrated": 0.853,
-        "related": 0.138,
-        "listed_only": 0.947,
-        "not_found": 0.586
+        "demonstrated": 0.897,
+        "related": 0.179,
+        "listed_only": 1.0,
+        "not_found": 0.622
       },
       "confusion_gold_rows_pred_cols": {
         "demonstrated": {
-          "demonstrated": 64,
-          "related": 10,
+          "demonstrated": 65,
+          "related": 8,
           "listed_only": 0,
-          "not_found": 6
+          "not_found": 7
         },
         "related": {
           "demonstrated": 0,
-          "related": 4,
+          "related": 5,
           "listed_only": 0,
-          "not_found": 37
+          "not_found": 36
         },
         "listed_only": {
-          "demonstrated": 4,
+          "demonstrated": 0,
           "related": 0,
-          "listed_only": 36,
+          "listed_only": 40,
           "not_found": 0
         },
         "not_found": {
-          "demonstrated": 2,
-          "related": 3,
+          "demonstrated": 0,
+          "related": 2,
           "listed_only": 0,
-          "not_found": 34
+          "not_found": 37
         }
       },
       "accuracy_by_condition": {
         "direct_lexical": 1.0,
-        "direct_semantic": 0.6,
-        "related": 0.098,
-        "listed": 0.9,
-        "absent": 0.872
+        "direct_semantic": 0.625,
+        "related": 0.122,
+        "listed": 1.0,
+        "absent": 0.949
       },
       "credited_rate_by_condition": {
         "direct_lexical": 1.0,
-        "direct_semantic": 0.85,
-        "related": 0.098,
-        "listed": 0.1,
-        "absent": 0.128
+        "direct_semantic": 0.825,
+        "related": 0.122,
+        "listed": 0.0,
+        "absent": 0.051
       },
-      "demonstrated_recall_credited": 0.925,
-      "false_demonstrated_rate_on_listed_or_absent": 0.076,
-      "keyword_stuffing_false_credit": 0.1,
-      "score_spearman_vs_gold": 0.514,
-      "score_mae_vs_gold": 15.1
+      "demonstrated_recall_credited": 0.912,
+      "false_demonstrated_rate_on_listed_or_absent": 0.0,
+      "keyword_stuffing_false_credit": 0.0,
+      "score_spearman_vs_gold": 0.616,
+      "score_mae_vs_gold": 14.3
+    },
+    "llm": {
+      "requirements_judged": 200,
+      "accuracy_4class": 0.735,
+      "macro_f1": 0.674,
+      "f1_per_label": {
+        "demonstrated": 0.897,
+        "related": 0.179,
+        "listed_only": 1.0,
+        "not_found": 0.622
+      },
+      "confusion_gold_rows_pred_cols": {
+        "demonstrated": {
+          "demonstrated": 65,
+          "related": 8,
+          "listed_only": 0,
+          "not_found": 7
+        },
+        "related": {
+          "demonstrated": 0,
+          "related": 5,
+          "listed_only": 0,
+          "not_found": 36
+        },
+        "listed_only": {
+          "demonstrated": 0,
+          "related": 0,
+          "listed_only": 40,
+          "not_found": 0
+        },
+        "not_found": {
+          "demonstrated": 0,
+          "related": 2,
+          "listed_only": 0,
+          "not_found": 37
+        }
+      },
+      "accuracy_by_condition": {
+        "direct_lexical": 1.0,
+        "direct_semantic": 0.625,
+        "related": 0.122,
+        "listed": 1.0,
+        "absent": 0.949
+      },
+      "credited_rate_by_condition": {
+        "direct_lexical": 1.0,
+        "direct_semantic": 0.825,
+        "related": 0.122,
+        "listed": 0.0,
+        "absent": 0.051
+      },
+      "demonstrated_recall_credited": 0.912,
+      "false_demonstrated_rate_on_listed_or_absent": 0.0,
+      "keyword_stuffing_false_credit": 0.0,
+      "score_spearman_vs_gold": 0.616,
+      "score_mae_vs_gold": 14.3
     }
   },
   "llm_calls": 80,

@@ -64,7 +64,8 @@ def build_cases():
                              + ["SKILLS", ", ".join(skills), "EDUCATION", "B.Tech (2020)"])
             sections, chunks = segment(_normalise(text))
             doc = {"_id": None, "chunks": [vars(c) for c in chunks], "sections": sections}
-            cases.append({"id": f"{role}-{k}", "role": role, "profile": profile, "doc": doc, "gold": gold})
+            cases.append({"id": f"{role}-{k}", "role": role, "profile": profile, "doc": doc, "gold": gold,
+                          "text": text})
     return cases
 
 
@@ -87,8 +88,27 @@ def predict_llm(case):
         out = agents._assess(state, key, label, kinds, schema)
         modes.append(out[key].get("mode"))
         raw += [Verdict.model_validate(v) for v in out[key]["verdicts"]]
+    unverified = {v.requirement_id: v.status for v in raw}          # the model's own answer, before the harness
     verified, _ = ev.verify(raw, doc, jp)
-    return {v.requirement_id: v.status for v in verified}, modes
+    return {v.requirement_id: v.status for v in verified}, modes, unverified
+
+
+def _spearman(a_vals, b_vals) -> float:
+    a, b = np.asarray(a_vals, dtype=float), np.asarray(b_vals, dtype=float)
+    if len(a) < 3 or np.std(a) == 0 or np.std(b) == 0:
+        return 0.0
+    def _ranks(x):
+        order = np.argsort(x)
+        r = np.empty(len(x), dtype=float)
+        i = 0
+        while i < len(x):
+            j = i
+            while j + 1 < len(x) and x[order[j + 1]] == x[order[i]]:
+                j += 1
+            r[order[i:j + 1]] = 0.5 * (i + j)
+            i = j + 1
+        return r
+    return float(np.corrcoef(_ranks(a), _ranks(b))[0, 1])
 
 
 def metrics(cases, preds):
@@ -122,7 +142,7 @@ def metrics(cases, preds):
     dem_n = sum(conf["demonstrated"].values())
     false_dem = sum(conf[g]["demonstrated"] for g in ("listed_only", "not_found"))
     neg_n = sum(conf["listed_only"].values()) + sum(conf["not_found"].values())
-    rho = float(np.corrcoef(np.argsort(np.argsort(gold_scores)), np.argsort(np.argsort(pred_scores)))[0, 1])
+    rho = _spearman(gold_scores, pred_scores)
     mae = float(np.mean(np.abs(np.array(gold_scores) - np.array(pred_scores))))
     return {
         "requirements_judged": total,
@@ -174,8 +194,9 @@ def main():
     if "--no-llm" not in sys.argv and llm.available:
         with ThreadPoolExecutor(max_workers=4) as pool:
             results = list(pool.map(predict_llm, cases))
-        preds = [p for p, _ in results]
-        modes = [m for _, ms in results for m in ms]
+        preds = [p for p, _, _ in results]
+        modes = [m for _, ms, _ in results for m in ms]
+        report["modes"]["llm_unverified"] = metrics(cases, [u for _, _, u in results])
         report["modes"]["llm"] = metrics(cases, preds)
         report["llm_calls"] = len(modes)
         report["llm_fallbacks"] = sum(1 for m in modes if m != "llm")

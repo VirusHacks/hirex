@@ -20,11 +20,90 @@ from difflib import SequenceMatcher
 import numpy as np
 
 from . import embeddings
+from .parsing import is_injection
 from .schemas import JobProfile, Requirement, Verdict
 
 CONTEXT_SECTIONS = {"experience", "projects", "achievements", "responsibilities", "publications", "summary", "body"}
 LIST_SECTIONS = {"skills", "certifications", "links"}
 EXCLUDED_SECTIONS = {"header"}  # contact details never enter matching
+
+# General structural heuristics for non-work excerpts placed inside experience/project sections:
+#  1) is_list_like: bare keyword dumps or skill lists with no clause/action structure → treated as listed_only.
+#  2) is_assertion_only: bare self-assertions of skill/expertise ("verified expertise in X", "expert in Y")
+#     with no concrete work or project activity → treated as listed_only.
+_FUNC_WORDS = {
+    "the", "a", "an", "and", "or", "to", "for", "of", "in", "on", "with", "by", "from", "at", "as",
+    "into", "over", "across", "through", "during", "after", "before", "when", "where",
+    "that", "which", "who", "while", "because", "so", "per", "via", "than", "under",
+    "between", "against", "around", "without", "within", "until", "using", "used",
+    "is", "are", "was", "were", "be", "been", "have", "has", "had", "do", "did",
+    "will", "would", "can", "could", "our", "their", "my", "its", "this", "these",
+}
+_IRREG_VERBS = {
+    "built", "led", "wrote", "ran", "made", "cut", "set", "grew", "held", "kept",
+    "met", "paid", "put", "read", "sent", "sold", "spent", "taught", "took", "won",
+    "gave", "got", "found", "left", "showed", "spoke", "told", "drove", "drew",
+    "primary", "responsible",
+}
+_NON_VERB_ED = {"red", "bed", "fed", "speed", "seed", "need", "feed", "embed"}
+_DATE_LINE_RE = re.compile(r"\b(19|20)\d{2}\b|\b(present|current)\b", re.I)
+_ASSERTION_NOUN_RE = re.compile(
+    r"\b(expertise|proficiency|mastery|competenc\w*|knowledge|familiarity|skills?|capabilities|"
+    r"expert|proficient|adept|well[- ]versed|skilled)\b",
+    re.I,
+)
+_ASSERTION_FRAME_RE = re.compile(
+    r"\b(verified|confirmed|validated|endorsed|assessed|certified|recognized|recognised|proven|"
+    r"strong|deep|extensive|solid|demonstrated|possess\w*|highly)\b",
+    re.I,
+)
+_CONCRETE_WORK_RE = re.compile(
+    r"\b(built|designed|developed|implemented|deployed|migrated|wrote|led|managed|reduced|improved|cut|created|"
+    r"automated|trained|analys\w+|analyz\w+|queried|tracked|ran|shipped|maintained|instrumented|rewrote|"
+    r"modell?ed|published|packaged|configured|integrated|tested|audited|fixed|stripped|compared|defined|"
+    r"processed|stored|containeri[sz]ed|tuned|presented|coordinated|organi[sz]ed|planned|negotiated|"
+    r"advised|taught|welcomed|delivered|engineered|architected|launched|scaled|monitored|debugged|"
+    r"resolved|refactored|fine[- ]tuned|moved|added|made|set up|worked on|administered|collected|"
+    r"arranged|prepared|handled|supported|operated|executed|conducted|produced|generated|optimized|optimised)\b",
+    re.I,
+)
+
+
+def is_list_like(text: str) -> bool:
+    """True when an excerpt is a bare keyword or skill list rather than a description of work."""
+    t = re.sub(r"^[•\-–*▪●◦\s]+", "", text.strip())
+    if not t:
+        return False
+    if re.match(r"^(skills?|tech(nical)?\s*stack|tools?|technologies|keywords?|stack)\s*:", t, re.I):
+        return True
+    if _DATE_LINE_RE.search(t) and len(t) < 120:
+        return False
+    words = re.findall(r"[A-Za-z][A-Za-z0-9.+#/-]*", t)
+    if len(words) < 3:
+        return False
+    low = [w.lower() for w in words]
+    func_hits = sum(1 for w in low if w in _FUNC_WORDS)
+    has_action = any(
+        w in _IRREG_VERBS or (len(w) >= 5 and w.endswith("ed") and w not in _NON_VERB_ED and "/" not in w)
+        for w in low
+    )
+    if has_action:
+        return False
+    items = [x.strip() for x in re.split(r"[,|;•·]", t) if x.strip()]
+    if len(items) >= 3 and sum(len(x.split()) for x in items) / len(items) <= 3.0 and func_hits / len(words) < 0.15:
+        return True
+    if len(words) >= 6 and func_hits / len(words) < 0.15 and not re.search(r"[.!?]$", t):
+        return True
+    return False
+
+
+def is_assertion_only(text: str) -> bool:
+    """True when an excerpt only asserts skill/expertise (e.g. 'expertise in X was verified') without work activity."""
+    return bool(
+        _ASSERTION_NOUN_RE.search(text)
+        and _ASSERTION_FRAME_RE.search(text)
+        and not _CONCRETE_WORK_RE.search(text)
+    )
 
 # Similarity thresholds for all-MiniLM-L6-v2 on short sentences. Tier thresholds are precision-first:
 # a deterministic "demonstrated"/"related" claim should be safe. Checked (not tuned per candidate) with
@@ -78,13 +157,26 @@ def requirement_query(req: Requirement) -> str:
 
 
 def chunk_vectors(resume_doc: dict) -> tuple[list[dict], np.ndarray]:
-    chunks = [c for c in resume_doc["chunks"] if c["section"] not in EXCLUDED_SECTIONS]
+    keep = [i for i, c in enumerate(resume_doc["chunks"])
+            if c["section"] not in EXCLUDED_SECTIONS and not is_injection(c["text"])]
+    chunks = [resume_doc["chunks"][i] for i in keep]
     stored = resume_doc.get("chunkVectors") or {}
     if stored.get("version") == embeddings.version() and len(stored.get("vectors", [])) == len(resume_doc["chunks"]):
         allv = np.asarray(stored["vectors"], dtype=np.float32)
-        keep = [i for i, c in enumerate(resume_doc["chunks"]) if c["section"] not in EXCLUDED_SECTIONS]
         return chunks, allv[keep] if keep else np.zeros((0, embeddings.dimension()), np.float32)
     return chunks, embeddings.encode([c["text"] for c in chunks])
+
+
+def _is_work_excerpt(chunk: dict) -> bool:
+    return (chunk["section"] in CONTEXT_SECTIONS
+            and not is_list_like(chunk["text"])
+            and not is_assertion_only(chunk["text"]))
+
+
+def _is_list_or_assertion(chunk: dict) -> bool:
+    return (chunk["section"] in LIST_SECTIONS
+            or is_list_like(chunk["text"])
+            or is_assertion_only(chunk["text"]))
 
 
 def retrieve(job: JobProfile, resume_doc: dict, top_n: int = 3) -> dict[str, dict]:
@@ -103,12 +195,13 @@ def retrieve(job: JobProfile, resume_doc: dict, top_n: int = 3) -> dict[str, dic
             s = float(sims[i, j])
             if lex or s >= SIM_CANDIDATE:
                 cands.append({"id": c["id"], "section": c["section"], "similarity": round(s, 3),
-                              "lexical": lex[:3], "text": c["text"][:400]})
-        cands.sort(key=lambda x: (bool(x["lexical"]) and x["section"] in CONTEXT_SECTIONS, x["similarity"]),
+                              "lexical": lex[:3], "text": c["text"][:400],
+                              "work": _is_work_excerpt(c)})
+        cands.sort(key=lambda x: (bool(x["lexical"]) and x["work"], x["similarity"]),
                    reverse=True)
-        in_context_lex = any(c["lexical"] and c["section"] in CONTEXT_SECTIONS for c in cands)
-        in_list_lex = any(c["lexical"] and c["section"] in LIST_SECTIONS for c in cands)
-        best_ctx = max([c["similarity"] for c in cands if c["section"] in CONTEXT_SECTIONS] or [0.0])
+        in_context_lex = any(c["lexical"] and c["work"] for c in cands)
+        in_list_lex = any(c["lexical"] and not c["work"] for c in cands)
+        best_ctx = max([c["similarity"] for c in cands if c["work"]] or [0.0])
         if in_context_lex or best_ctx >= SIM_STRONG:
             proposed = "demonstrated"
         elif best_ctx >= SIM_RELATED:
@@ -131,11 +224,11 @@ def deterministic_verdicts(job: JobProfile, retrieval: dict, kinds: set[str]) ->
         status = info.get("proposed", "not_found")
         cands = info.get("candidates", [])
         if status == "listed_only":
-            ev = [c for c in cands if c["section"] in LIST_SECTIONS][:1]
+            ev = [c for c in cands if not c.get("work", c["section"] in CONTEXT_SECTIONS)][:1]
         elif status == "not_found":
             ev = []
         else:
-            ev = [c for c in cands if c["section"] in CONTEXT_SECTIONS][:2]
+            ev = [c for c in cands if c.get("work", c["section"] in CONTEXT_SECTIONS)][:2]
         vs.append(Verdict(
             requirement_id=r.id, status=status, evidence_ids=[c["id"] for c in ev],
             quote=ev[0]["text"][:160] if ev else "",
@@ -148,7 +241,7 @@ def deterministic_verdicts(job: JobProfile, retrieval: dict, kinds: set[str]) ->
 
 # ============================================================================ years of experience
 _MONTHS = {m: i + 1 for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
-_DATE = r"(?:(?P<m{n}>jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*|(?P<mm{n}>\d{{1,2}})\s*/\s*)?(?P<y{n}>(?:19|20)\d{{2}})"
+_DATE = r"(?:(?P<m{n}>jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?,?\s*|(?P<mm{n}>\d{{1,2}})\s*/\s*)?(?P<y{n}>(?:19|20)\d{{2}})"
 _RANGE_RE = re.compile(_DATE.format(n=1) + r"\s*(?:-|–|—|to|until)\s*(?:(?P<present>present|current|now|till date|date)|"
                        + _DATE.format(n=2) + ")", re.I)
 _YEARS_REQ_RE = re.compile(r"(\d{1,2})\s*\+?\s*(?:(?:-|–|to)\s*\d{1,2}\s*)?\+?\s*years?", re.I)
@@ -229,6 +322,11 @@ def verify(verdicts: list[Verdict], resume_doc: dict, job: JobProfile) -> tuple[
         if v.requirement_id not in req_ids:
             corrections.append({"requirement_id": v.requirement_id, "issue": "unknown_requirement", "action": "dropped"})
             continue
+        quarantined_ids = [e for e in v.evidence_ids if e in by_id and is_injection(by_id[e]["text"])]
+        if quarantined_ids:
+            v.evidence_ids = [e for e in v.evidence_ids if e not in quarantined_ids]
+            corrections.append({"requirement_id": v.requirement_id, "issue": "quarantined_injection",
+                                "detail": quarantined_ids, "action": "removed quarantined excerpt"})
         bad_ids = [e for e in v.evidence_ids if e not in by_id or by_id[e]["section"] in EXCLUDED_SECTIONS]
         v.evidence_ids = [e for e in v.evidence_ids if e not in bad_ids]
         if bad_ids:
@@ -244,12 +342,23 @@ def verify(verdicts: list[Verdict], resume_doc: dict, job: JobProfile) -> tuple[
                                 "detail": v.status, "action": "downgraded to not_found"})
             v.status, v.quote = "not_found", ""
             v.rationale = "Claim removed: no verifiable excerpt was cited."
-        sections = {by_id[e]["section"] for e in v.evidence_ids}
-        if v.status in ("demonstrated", "related") and sections and sections <= LIST_SECTIONS:
-            corrections.append({"requirement_id": v.requirement_id, "issue": "list_only_evidence",
-                                "detail": v.status, "action": "downgraded to listed_only"})
-            v.status = "listed_only"
-            v.rationale = "Only named in a skills/certification list; no project or work evidence cited."
+        if v.status in ("demonstrated", "related") and v.evidence_ids:
+            cited_chunks = [by_id[e] for e in v.evidence_ids]
+            if all(c["section"] in LIST_SECTIONS for c in cited_chunks):
+                corrections.append({"requirement_id": v.requirement_id, "issue": "list_only_evidence",
+                                    "detail": v.status, "action": "downgraded to listed_only"})
+                v.status = "listed_only"
+                v.rationale = "Only named in a skills/certification list; no project or work evidence cited."
+            elif all(c["section"] in LIST_SECTIONS or is_list_like(c["text"]) for c in cited_chunks):
+                corrections.append({"requirement_id": v.requirement_id, "issue": "list_like_evidence",
+                                    "detail": v.status, "action": "downgraded to listed_only"})
+                v.status = "listed_only"
+                v.rationale = "Only named in a keyword or skills list; no project or work evidence cited."
+            elif all(_is_list_or_assertion(c) for c in cited_chunks):
+                corrections.append({"requirement_id": v.requirement_id, "issue": "assertion_without_work",
+                                    "detail": v.status, "action": "downgraded to listed_only"})
+                v.status = "listed_only"
+                v.rationale = "Self-assertion of skill without concrete project or work activity."
         if not v.quote and v.evidence_ids:
             v.quote = by_id[v.evidence_ids[0]]["text"][:160]
         out.append(v)

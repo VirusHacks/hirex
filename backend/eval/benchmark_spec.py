@@ -10,6 +10,9 @@ construction:
   absent           nothing relevant                                                  → not_found
 
 The phrasings were written to read like real résumé bullets before running any matcher, and they are not tuned to it.
+v2 (after error analysis): three bullets that mentioned ANOTHER requirement's skill were neutralised ("cohort tables",
+"TorchServe", "AWS infrastructure"), because they made correct verdicts count as errors. No phrasing was changed to
+make HireX look better on its own requirement.
 """
 
 ROLES = {
@@ -70,7 +73,7 @@ ROLES = {
     "data_analyst": [
         dict(id="D1", text="Advanced SQL for analysis", kind="skill", keywords=["SQL"], skill="SQL",
              direct_lexical="Wrote SQL with window functions on Snowflake to analyse merchant refund patterns",
-             direct_semantic="Queried the warehouse with joins, CTEs and window functions to build weekly cohort tables",
+             direct_semantic="Queried the warehouse with joins, CTEs and window functions to build weekly KPI tables by region",
              related="Maintained Excel models for the finance team"),
         dict(id="D2", text="Building dashboards in Power BI or Tableau", kind="skill", keywords=["Power BI", "Tableau", "dashboards"],
              skill="Power BI",
@@ -99,7 +102,7 @@ ROLES = {
              related="Built logistic regression models in scikit-learn for churn prediction"),
         dict(id="M2", text="Deploying and monitoring models in production", kind="experience", keywords=["deployment", "MLOps"],
              skill="MLOps",
-             direct_lexical="Deployed models with TorchServe and set up MLOps monitoring for data drift",
+             direct_lexical="Deployed models to production through an MLOps pipeline with data-drift monitoring",
              direct_semantic="Served models behind an API with versioned releases and alerts when input distributions shifted",
              related="Wrote unit tests for the data preprocessing library"),
         dict(id="M3", text="NLP or large language models", kind="skill", importance="preferred", keywords=["NLP", "LLM", "transformers"],
@@ -121,7 +124,7 @@ ROLES = {
     "devops": [
         dict(id="O1", text="Infrastructure as code with Terraform", kind="skill", keywords=["Terraform", "infrastructure as code"],
              skill="Terraform",
-             direct_lexical="Managed AWS infrastructure with Terraform modules shared across 14 teams",
+             direct_lexical="Managed cloud infrastructure with Terraform modules shared across 14 teams",
              direct_semantic="Defined all cloud networks, clusters and databases as versioned declarative code reviewed in pull requests",
              related="Wrote Ansible playbooks to patch servers monthly"),
         dict(id="O2", text="Building CI/CD pipelines", kind="experience", keywords=["CI/CD", "pipelines"], skill="CI/CD",

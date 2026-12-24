@@ -44,12 +44,11 @@ and the assistant. Providers are tried in `LLM_PROVIDERS` order, behind a cache 
 results reproducible (see `docs/restoration/MODEL_AND_EMBEDDING_NOTES.md`).
 
 ## How accurate is it?
-- **Controlled evidence benchmark** (`python -m eval.run_benchmark`): with the AI path, real evidence is credited
-  92.5% of the time, keyword-only skills are falsely credited 10% of the time, and invented "demonstrated" verdicts
-  occur in 7.6% of listed/absent cases.
-- **Agreement with an external judge on real résumés** (`python -m eval.run_netsol`, 799 pairs, GPT-4o labels, not
-  human): HireX's "demonstrated" verdicts agree with GPT-4o 72% of the time (Cohen's κ 0.33).
-- Details, weaknesses and limits: `docs/restoration/ACCURACY_EVALUATION.md`.
+- **Plain AI vs HireX** (`python -m eval.run_comparison`, same model `gemini-3.5-flash-lite`, cache off, 40 résumés):
+  on hidden-text attacks, Plain AI is gamed (**92%** false credit / **+43.5** pts on keyword stuffing; **77%** / **+21.0** on stealth claims) while HireX holds **0%** and **3%** false credit; on long résumés and 8-candidate piles, Plain AI rank correlation drops to **0.271** and **0.121** vs HireX **0.657** (with **0** unusable replies vs Plain AI's **2**).
+- **Controlled benchmark v2** (`python -m eval.run_benchmark`, 200 judgements): rules-only → HireX improves 4-class accuracy **0.590 → 0.735**, real evidence recall **72.5% → 91.2%**, paraphrased evidence accuracy **5% → 62.5%**, and **0%** false `demonstrated` or keyword stuffing; Plain AI gets higher clean accuracy (**0.785**) on short unattacked résumés.
+- **Real résumés** (`python -m eval.run_netsol`, 60-pair sample, GPT-4o labels, not human): HireX strict agreement is **76.9%** (κ **0.404**, precision **0.769**, **0** unusable) vs Plain AI **81.4%** (precision **0.700**, **4/60** unusable).
+- Full tables, rejected checks and limits: [`docs/restoration/ACCURACY_EVALUATION.md`](docs/restoration/ACCURACY_EVALUATION.md).
 
 ## Tests
 ```bash

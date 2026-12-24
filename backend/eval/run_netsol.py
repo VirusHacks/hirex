@@ -26,9 +26,12 @@ from pathlib import Path
 import numpy as np
 
 from hirex import agents, embeddings, evidence as ev
-from hirex.llm import llm
+from hirex.llm import GeminiClient, LLMUnavailable, llm
 from hirex.parsing import EMAIL_RE, PHONE_RE, URL_RE, _normalise, segment, segment_unstructured
 from hirex.schemas import JobProfile, Requirement, Verdict
+
+from .run_ablation import RAW_MODEL
+from .run_comparison import PLAIN_RUBRIC, PLAIN_SYSTEM, _parse, _reqs_block, _score_num, _status
 
 DATA = Path(__file__).resolve().parent / "data" / "netsol"
 OUT = Path(__file__).resolve().parent / "reports"
@@ -108,17 +111,43 @@ def llm_verdicts(p, retrieval):
     jp, doc = p["profile"], p["doc"]
     state = {"job_profile": jp.model_dump(), "resume_doc": doc, "retrieval": retrieval, "retry_targets": []}
     raw, modes = [], []
-    for key, label, kinds, schema in [
-        ("skills", "technical skills", {"skill"}, agents.VerdictList),
-        ("experience", "experience and projects", {"experience", "domain", "other"}, agents.ExperienceAssessment),
-        ("education", "education and certification", {"education"}, agents.VerdictList),
+    for key, label, kinds, schema, extra in [
+        ("skills", "technical skills", {"skill"}, agents.VerdictList, ""),
+        ("experience", "experience and projects", {"experience", "domain", "other"}, agents.ExperienceAssessment, ""),
+        ("education", "education and certification", {"education"}, agents.VerdictList,
+         "Judge only the stated education/certification requirement, including both degree level "
+         "(e.g. Bachelor's vs Master's) and field of study when stated: a degree in an unrelated "
+         "field or lower level is 'related' or 'not_found', not 'demonstrated'. Never use institution "
+         "reputation.\n"),
     ]:
-        out = agents._assess(state, key, label, kinds, schema)
+        out = agents._assess(state, key, label, kinds, schema, extra=extra)
         if out[key].get("mode") != "skipped":
             modes.append(out[key].get("mode"))
         raw += [Verdict.model_validate(v) for v in out[key].get("verdicts", [])]
     verified, _ = ev.verify(raw, doc, jp)
     return {v.requirement_id: v.status for v in verified}, ev.score(jp, verified, 0, {})["cumulative_ranking_score"], modes
+
+
+def plain_verdicts(p):
+    """Plain single-call arm on redacted, header-excluded real résumé text (same model, cache off)."""
+    body = "\n".join(c["text"] for c in p["doc"]["chunks"] if c["section"] != "header")
+    prompt = (f"JOB REQUIREMENTS:\n{_reqs_block(p['profile'])}\n\n"
+              f"RÉSUMÉ:\n{body}\n\n{PLAIN_RUBRIC}\n\n"
+              'Return JSON: {"requirements": [{"id", "status", "evidence"}], "overall_score": 0-100}')
+    try:
+        text, _ = llm._generate_gemini(prompt, system=PLAIN_SYSTEM, json_mode=True, temperature=0.0, max_tokens=8192)
+    except LLMUnavailable:
+        return {}, None, True
+    data = _parse(text)
+    if not isinstance(data, dict) or not isinstance(data.get("requirements"), list):
+        return {}, None, True
+    verdicts = {}
+    for x in data["requirements"]:
+        if isinstance(x, dict):
+            rid = str(x.get("id") or x.get("requirement_id") or "").strip()
+            if rid:
+                verdicts[rid] = _status(x.get("status"))
+    return verdicts, _score_num(data.get("overall_score")), False
 
 
 def agreement(pairs, verdict_maps, strict: bool = False) -> dict:
@@ -155,17 +184,33 @@ def main():
         pos = [i for i, l in enumerate(labels) if l == 1]
         neg = [i for i, l in enumerate(labels) if l == 0]
         idx = rng.sample(pos, sample_n // 2) + rng.sample(neg, sample_n // 2)
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            res = list(pool.map(lambda i: llm_verdicts(pairs[i], sig[i]["retrieval"]), idx))
+        saved = (llm.chain, llm._cache_get, llm._cache_put)
+        llm.chain = [RAW_MODEL]
+        llm._cache_get = lambda *a, **k: None
+        llm._cache_put = lambda *a, **k: None
+        try:
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                res = list(pool.map(lambda i: llm_verdicts(pairs[i], sig[i]["retrieval"]), idx))
+                plain_res = list(pool.map(lambda i: plain_verdicts(pairs[i]), idx))
+        finally:
+            llm.chain, llm._cache_get, llm._cache_put = saved
         sub = [pairs[i] for i in idx]
         modes = [m for _, _, ms in res for m in ms]
+        plain_ok = [(p, r) for p, r in zip(sub, plain_res) if not r[2]]
+        plain_scored = [(p["label"], r[1]) for p, r in plain_ok if r[1] is not None]
         report["part_b_llm_sample"] = {
-            "pairs": len(idx), "seed": SEED,
-            "auc_match_vs_mismatch": {"llm_evidence_score": auc([p["label"] for p in sub], [r[1] for r in res]),
-                                      "det_score_same_sample": auc([p["label"] for p in sub], [sig[i]["det_score"] for i in idx]),
-                                      "coverage_same_sample": auc([p["label"] for p in sub], [sig[i]["coverage"] for i in idx])},
+            "pairs": len(idx), "seed": SEED, "model": RAW_MODEL, "cache": "disabled",
+            "auc_match_vs_mismatch": {
+                "llm_evidence_score": auc([p["label"] for p in sub], [r[1] for r in res]),
+                "plain_own_score": auc([l for l, _ in plain_scored], [s for _, s in plain_scored]) if plain_scored else None,
+                "det_score_same_sample": auc([p["label"] for p in sub], [sig[i]["det_score"] for i in idx]),
+                "coverage_same_sample": auc([p["label"] for p in sub], [sig[i]["coverage"] for i in idx]),
+            },
             "requirement_agreement_llm": agreement(sub, [r[0] for r in res]),
             "requirement_agreement_llm_strict": agreement(sub, [r[0] for r in res], strict=True),
+            "requirement_agreement_plain": agreement([p for p, _ in plain_ok], [r[0] for _, r in plain_ok]) if plain_ok else {},
+            "requirement_agreement_plain_strict": agreement([p for p, _ in plain_ok], [r[0] for _, r in plain_ok], strict=True) if plain_ok else {},
+            "plain_unusable": len(sub) - len(plain_ok),
             "requirement_agreement_deterministic_same_sample": agreement(sub, [sig[i]["det_verdicts"] for i in idx]),
             "llm_calls": len(modes), "llm_fallbacks": sum(m != "llm" for m in modes)}
     OUT.mkdir(parents=True, exist_ok=True)
