@@ -1,0 +1,51 @@
+# HireX local stack.
+#   docker compose up -d mongo qdrant          # infrastructure only (fastest dev loop)
+#   docker compose --profile full up --build   # everything in containers
+services:
+  mongo:
+    image: mongo:7
+    ports: ["27017:27017"]
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    ports: ["6333:6333"]
+    volumes: [qdrant-data:/qdrant/storage]
+
+  ai:
+    profiles: ["full"]
+    build: ./backend
+    env_file: [./backend/.env]
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/hirex
+      QDRANT_URL: http://qdrant:6333
+      STORAGE_DIR: /data/resumes
+    volumes:
+      - resume-data:/data/resumes
+      - hf-cache:/root/.cache/huggingface
+    ports: ["8000:8000"]
+    depends_on:
+      mongo: { condition: service_healthy }
+      qdrant: { condition: service_started }
+
+  web:
+    profiles: ["full"]
+    build: ./frontend
+    env_file: [./frontend/.env.local]
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/hirex
+      AI_SERVICE_URL: http://ai:8000
+      NEXTAUTH_URL: http://localhost:3000
+    ports: ["3000:3000"]
+    depends_on: [ai]
+
+volumes:
+  mongo-data:
+  qdrant-data:
+  resume-data:
+  hf-cache:

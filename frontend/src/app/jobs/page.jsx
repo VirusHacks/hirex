@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import axios from "axios"
 import JobSidebar from "@/components/jobs/JobSidebar"
@@ -10,8 +10,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 import ApplicationModal from "@/components/jobs/ApplicationModal"
 import Navbar from "@/components/Navbar"
 import AdminNavbar from "@/components/admin-navbar"
+import RecommendedJobs from "@/components/jobs/RecommendedJobs"
 
-export default function JobsPage() {
+function JobsPageInner() {
   const searchParams = useSearchParams()
   const [jobs, setJobs] = useState([])
   const [loading, setLoading] = useState(true)
@@ -34,8 +35,8 @@ export default function JobsPage() {
       queryParams.set("page", currentPage)
 
       const { data } = await axios.get(`/api/jobs?${queryParams.toString()}`)
-      setJobs(data.jobs || [x])
-      setTotalPages(data.totalPages || 1)
+      setJobs(data.jobs || [])
+      setTotalPages(data.pagination?.pages || 1)
     } catch (error) {
       console.error("Error fetching jobs:", error)
       setJobs([])
@@ -47,7 +48,7 @@ export default function JobsPage() {
   const fetchUserProfile = async () => {
     try {
       const { data } = await axios.get("/api/users/profile")
-      setUserProfile(data)
+      setUserProfile(data.user || null)
     } catch (error) {
       console.error("Error fetching user profile:", error)
     }
@@ -80,6 +81,8 @@ export default function JobsPage() {
     
     <div className="container mx-auto py-8 mt-16">
       <h1 className="text-3xl font-bold mb-8">Find Your Next Opportunity</h1>
+
+      <RecommendedJobs jobs={jobs} onApply={handleApplyClick} />
 
       <div className="flex flex-col md:flex-row gap-8">
         {/* Sidebar */}
@@ -167,3 +170,12 @@ export default function JobsPage() {
   )
 }
 
+
+
+export default function JobsPage() {
+  return (
+    <Suspense fallback={null}>
+      <JobsPageInner />
+    </Suspense>
+  )
+}

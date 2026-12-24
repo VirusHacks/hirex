@@ -1,6 +1,5 @@
 import { getToken } from "next-auth/jwt"
 import { NextResponse } from "next/server"
-import { verify } from "jsonwebtoken"
 
 export async function middleware(request) {
   const path = request.nextUrl.pathname
@@ -13,6 +12,9 @@ export async function middleware(request) {
 
   // Define protected API paths
   const isProtectedApiPath =
+    path.startsWith("/api/ai") ||
+    path.startsWith("/api/recommendations") ||
+    path.startsWith("/api/users") ||
     path.startsWith("/api/jobs") ||
     path.startsWith("/api/applications") ||
     path.startsWith("/api/companies") ||
@@ -20,9 +22,17 @@ export async function middleware(request) {
 
   // Handle API routes differently
   if (isApiRoute) {
+    // Identity headers are only ever set by this middleware; strip any client-supplied copies.
+    const cleanHeaders = new Headers(request.headers)
+    cleanHeaders.delete("x-user-id")
+    cleanHeaders.delete("x-user-role")
+
+    // Public read access to job listings (GET /api/jobs, GET /api/jobs/:id) for browsing.
+    const isPublicJobRead = request.method === "GET" && /^\/api\/jobs(\/[a-f0-9]{24})?$/.test(path)
+
     // Skip middleware for non-protected API paths
-    if (!isProtectedApiPath) {
-      return NextResponse.next()
+    if (!isProtectedApiPath || isPublicJobRead) {
+      return NextResponse.next({ request: { headers: cleanHeaders } })
     }
 
     // For API routes, first try to get the token from NextAuth
@@ -33,7 +43,7 @@ export async function middleware(request) {
 
     if (nextAuthToken) {
       // Add the user ID and role to the request headers
-      const requestHeaders = new Headers(request.headers)
+      const requestHeaders = cleanHeaders
       requestHeaders.set("x-user-id", nextAuthToken.id || nextAuthToken.userId)
       requestHeaders.set("x-user-role", nextAuthToken.role)
 
@@ -45,36 +55,7 @@ export async function middleware(request) {
       })
     }
 
-    // If no NextAuth token, try to get the token from cookies (for custom JWT)
-    const token = request.cookies.get("token")?.value
-
-    if (!token) {
-      return NextResponse.json({ message: "User not authenticated", success: false }, { status: 401 })
-    }
-
-    try {
-      // Verify the token
-      const decoded = verify(token, process.env.NEXTAUTH_SECRET)
-
-      if (!decoded) {
-        return NextResponse.json({ message: "Invalid token", success: false }, { status: 401 })
-      }
-
-      // Add the user ID to the request headers
-      const requestHeaders = new Headers(request.headers)
-      requestHeaders.set("x-user-id", decoded.userId)
-      requestHeaders.set("x-user-role", decoded.role || "user")
-
-      // Return the modified request
-      return NextResponse.next({
-        request: {
-          headers: requestHeaders,
-        },
-      })
-    } catch (error) {
-      console.error("Authentication error:", error)
-      return NextResponse.json({ message: "Authentication error", success: false }, { status: 401 })
-    }
+    return NextResponse.json({ message: "User not authenticated", success: false }, { status: 401 })
   }
 
   // For page routes, use the existing NextAuth logic
@@ -125,6 +106,7 @@ export const config = {
     "/api/companies/:path*",
     "/api/users/:path*",
     "/api/ai/:path*",
+    "/api/recommendations",
   ],
 }
 

@@ -1,25 +1,13 @@
-FROM python:3.9-slim
-
+FROM python:3.12-slim
 WORKDIR /app
-
-# Install system dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    && rm -rf /var/lib/apt/lists/*
-
-# Copy requirements and install Python dependencies
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Copy application code
-COPY . .
-
-# Download NLTK data
-RUN python -c "import nltk; nltk.download('punkt', download_dir='/tmp/nltk_data'); nltk.download('stopwords', download_dir='/tmp/nltk_data'); nltk.download('wordnet', download_dir='/tmp/nltk_data')"
-
-# Expose port
-EXPOSE 5000
-
-# Run the application with Gunicorn
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "4", "--threads", "2", "--timeout", "120", "app:app"]
-
+RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+COPY hirex ./hirex
+COPY demo ./demo
+COPY fairness ./fairness
+COPY scripts ./scripts
+# Pre-download the embedding model so the container starts offline.
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
+EXPOSE 8000
+CMD ["uvicorn", "hirex.api:app", "--host", "0.0.0.0", "--port", "8000"]

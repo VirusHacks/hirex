@@ -12,11 +12,14 @@ import { Card } from "@/components/ui/card"
 export default function JobCard({ job, onApplyClick }) {
   const [isSaved, setIsSaved] = useState(false)
 
+  const [expanded, setExpanded] = useState(false)
+  const currency = job.salaryCurrency === "INR" ? "₹" : job.salaryCurrency === "USD" || !job.salaryCurrency ? "$" : `${job.salaryCurrency} `
   const formatSalary = (min, max) => {
     if (!min && !max) return "Not specified"
-    if (!min) return `Up to $${max.toLocaleString()}`
-    if (!max) return `From $${min.toLocaleString()}`
-    return `$${min.toLocaleString()} - $${max.toLocaleString()}`
+    const f = (n) => `${currency}${Number(n).toLocaleString("en-IN")}`
+    if (!min) return `Up to ${f(max)}`
+    if (!max) return `From ${f(min)}`
+    return `${f(min)} - ${f(max)}${job.salaryPeriod ? ` / ${job.salaryPeriod.toLowerCase()}` : ""}`
   }
 
   const formatPostedTime = (date) => {
@@ -36,8 +39,8 @@ export default function JobCard({ job, onApplyClick }) {
 
     if (navigator.share) {
       navigator.share({
-        title: `${job.title} at ${job.companyId?.name || "Company"}`,
-        text: `Check out this job: ${job.title} at ${job.companyId?.name || "Company"}`,
+        title: `${job.title} at ${job.company?.name || "Company"}`,
+        text: `Check out this job: ${job.title} at ${job.company?.name || "Company"}`,
         url: window.location.href,
       })
     } else {
@@ -55,17 +58,17 @@ export default function JobCard({ job, onApplyClick }) {
           {/* Company Logo */}
           <div className="flex-shrink-0 mr-4">
             <div className="w-12 h-12 bg-background rounded-md overflow-hidden flex items-center justify-center border">
-              {job.companyId?.logo ? (
+              {job.company?.logo ? (
                 <Image
-                  src={job.companyId.logo.url || "/placeholder.svg"}
-                  alt={`${job.companyId.name} logo`}
+                  src={job.company.logo || "/placeholder.svg"}
+                  alt={`${job.company.name} logo`}
                   width={48}
                   height={48}
                   className="object-contain"
                 />
               ) : (
                 <div className="w-12 h-12 bg-muted rounded-md flex items-center justify-center text-muted-foreground">
-                  {job.companyId?.name?.charAt(0) || "C"}
+                  {job.company?.name?.charAt(0) || "C"}
                 </div>
               )}
             </div>
@@ -76,7 +79,7 @@ export default function JobCard({ job, onApplyClick }) {
             <div className="flex justify-between items-start">
               <div>
                 <h3 className="text-lg font-semibold hover:text-primary">{job.title}</h3>
-                <p className="text-sm text-muted-foreground">{job.companyId?.name || "Company"}</p>
+                <p className="text-sm text-muted-foreground">{job.company?.name || "Company"}</p>
               </div>
               <div className="flex space-x-1">
                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleShare} aria-label="Share job">
@@ -104,10 +107,10 @@ export default function JobCard({ job, onApplyClick }) {
                   </div>
                 )}
 
-                {(job.salary?.min || job.salary?.max) && (
+                {(job.salaryMin || job.salaryMax) && (
                   <div className="flex items-center text-sm text-muted-foreground mr-4">
                     <DollarSign className="h-4 w-4 mr-1" />
-                    <span>{formatSalary(job.salary.min, job.salary.max)}</span>
+                    <span>{formatSalary(job.salaryMin, job.salaryMax)}</span>
                   </div>
                 )}
 
@@ -135,10 +138,26 @@ export default function JobCard({ job, onApplyClick }) {
 
               {/* Description */}
               <div className="mt-2">
-                <p className="text-sm line-clamp-2">{job.description || "No description provided."}</p>
+                <p className={`text-sm ${expanded ? "" : "line-clamp-2"}`}>{job.description || "No description provided."}</p>
+                {expanded && (
+                  <div className="mt-3 grid gap-3 md:grid-cols-2 text-sm">
+                    {job.requirements && (
+                      <div>
+                        <h4 className="font-medium mb-1">Requirements</h4>
+                        <p className="whitespace-pre-line text-muted-foreground">{job.requirements}</p>
+                      </div>
+                    )}
+                    {job.responsibilities && (
+                      <div>
+                        <h4 className="font-medium mb-1">Responsibilities</h4>
+                        <p className="whitespace-pre-line text-muted-foreground">{job.responsibilities}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
                 <div className="mt-1">
-                  <Button variant="link" className="h-auto p-0 text-sm" asChild>
-                    <Link href={`/jobs/${job._id}`}>Show more</Link>
+                  <Button variant="link" className="h-auto p-0 text-sm" onClick={() => setExpanded((v) => !v)}>
+                    {expanded ? "Show less" : "Show more"}
                   </Button>
                 </div>
               </div>

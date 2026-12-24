@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth/next"
 import { redirect } from "next/navigation"
 import { authOptions } from "../api/auth/[...nextauth]/route"
+import ResumeCard from "@/components/profile/ResumeCard"
 
 export default async function Dashboard() {
   const session = await getServerSession(authOptions)
@@ -18,16 +19,17 @@ export default async function Dashboard() {
           <p className="text-lg">
             Welcome, <span className="font-semibold">{session.user.name}</span>!
           </p>
-          <p className="text-sm text-gray-600">You are logged in as a regular user.</p>
+          <p className="text-sm text-gray-600">Manage your résumé, see roles that match it, and track your applications.</p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2 mb-6">
           <div className="bg-white p-4 border rounded-lg shadow-sm">
             <h2 className="font-semibold mb-2">Your Profile</h2>
             <p>Email: {session.user.email}</p>
             <p>Role: {session.user.role}</p>
           </div>
         </div>
+        <ResumeCard />
       </div>
     </div>
   )

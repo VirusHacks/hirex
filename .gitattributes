@@ -1,0 +1,5 @@
+# Store text files with LF in the repository regardless of the local editor/OS setting.
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.ico binary

@@ -1,0 +1,6 @@
+# Optional: fairness audit (python -m fairness.run_audit)
+aif360==0.6.1
+scikit-learn==1.5.2
+pandas==2.2.3
+scipy==1.14.1
+matplotlib==3.9.3

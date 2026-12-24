@@ -117,13 +117,13 @@ export default function SmartProfile() {
                 <div className="flex items-center gap-3">
                   <div className="relative w-12 h-12">
                     <svg className="w-full h-full" viewBox="0 0 100 100">
-                      <circle cx="50" cy="50" r="45" fill="none" stroke="hsl(var(--muted))" strokeWidth="10" />
+                      <circle cx="50" cy="50" r="45" fill="none" stroke="var(--muted)" strokeWidth="10" />
                       <circle
                         cx="50"
                         cy="50"
                         r="45"
                         fill="none"
-                        stroke="hsl(var(--primary))"
+                        stroke="var(--primary)"
                         strokeWidth="10"
                         strokeDasharray={`${94 * 2.83} ${100 * 2.83}`}
                         strokeLinecap="round"

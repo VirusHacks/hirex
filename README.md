@@ -1,88 +1,59 @@
-# 🚀 HireX: AI-Powered Transparent & Bias-Free Hiring  
+# HireX: evidence-based recruitment intelligence
 
-**HireX** is a cutting-edge AI-driven recruitment platform that ensures **fairness, transparency, and accuracy** in hiring. It leverages **Agentic AI, NLP, and Bias Mitigation** to revolutionize candidate evaluation.  
+HireX helps recruiters understand **why** a candidate fits a role. It does not stop at a match score. It parses
+résumés into traceable excerpts, extracts each job's requirements, and runs a LangGraph agent pipeline. Specialists
+judge each requirement against cited evidence, a verifier removes anything it can't trace to the résumé, and a
+transparent formula turns verified evidence into scores. Recruiters see requirement-by-requirement quotes, unverified
+items to clarify in interviews, an agent trace, and a grounded assistant. Candidates get semantic job recommendations
+that explain each match.
 
----
+> Originally a hackathon project. Restored and rebuilt in December 2026; see
+> [`docs/restoration/`](docs/restoration/) for the audit, architecture, test report and what is original vs new.
 
-## 🌟 Key Features & Innovations  
+## What's inside
+| Path | What |
+|---|---|
+| `frontend/` | Next.js 15 app (candidate and recruiter UI, NextAuth, MongoDB via Mongoose) |
+| `backend/hirex/` | FastAPI AI service: résumé ingestion, embeddings (all-MiniLM-L6-v2), Qdrant retrieval, LangGraph analysis, assistant |
+| `backend/fairness/` | IBM AIF360 fairness audit on a synthetic population |
+| `backend/demo/` | fictional dataset, PDF résumé renderer, seed and scenario checks |
+| `backend/legacy/` | the original Flask cosine service (kept for reference) |
+| `docker-compose.yml` | MongoDB + Qdrant (and optional full stack) |
 
-✅ **Agentic AI Parsing** – Specialized agents analyze skills, experience, and projects separately for in-depth evaluation.  
-✅ **Bias Mitigation** – IBM AIF360 detects and corrects biases, ensuring fair candidate assessment.  
-✅ **AI-Powered Matching** – Sentence Transformers enhance context-aware candidate-job relevance.  
-✅ **Automated Verification** – Cross-checks code, portfolio, and social presence for credibility.  
-✅ **Explainable AI** – Recruiters can query AI decisions via an interactive **Transparency Dashboard**.  
-✅ **High-Speed Processing** – Parallel execution with Kafka & multithreading enables **real-time** results.  
-
----
-
-## 📊 Why HireX? (Numbers That Matter)  
-
-🔹 **85% Faster Resume Screening** → Automated, parallel processing reduces manual effort.  
-🔹 **30% Higher Hiring Accuracy** → AI-driven candidate-job matching ensures precise selection.  
-🔹 **100% Bias Auditing** → Integrated fairness checks for ethical hiring.  
-🔹 **Scalability & Speed** → Supports **10,000+ resumes** daily with horizontal scaling.  
-
----
-
-## 🏗️ Project Structure  
-
-📂 **HireX** (Root Directory)  
- ┣ 📂 **backend/** → Backend API for AI-based resume parsing, verification & ranking.  
- ┣ 📂 **frontend/** → Frontend dashboard for recruiters to interact with AI-driven insights.  
- ┗ 📄 **README.md** → You are here!  
-
----
-
-## ⚙️ Installation & Setup  
-
-### Prerequisites  
-Ensure you have **Python 3.8+**, **Flask**, and required dependencies installed.  
-
-### 🔧 Setup Instructions  
-
- **Clone the repository**  
+## Quick start
 ```bash
-git clone https://github.com/yourusername/HireX.git
-cd HireX
+cp backend/.env.example backend/.env            # set HIREX_SERVICE_TOKEN (+ GEMINI_API_KEY for LLM features)
+cp frontend/.env.example frontend/.env.local    # same HIREX_SERVICE_TOKEN, a NEXTAUTH_SECRET
+docker compose up -d mongo qdrant
+uv venv -p 3.12 backend/.venv && uv pip install -p backend/.venv/bin/python -r backend/requirements.txt
+(cd frontend && npm ci --legacy-peer-deps)
+(cd backend && .venv/bin/python -m demo.seed --reset)   # fictional companies, jobs, candidates and real analyses
+./dev.sh                                                # AI service :8000 + web :3000
 ```
- **Frontend**  
+Open http://localhost:3000 and sign in as `recruiter@tarang.test` / `HireX-demo-2026` (local demo data only).
+Accounts and scenarios: [`docs/restoration/DEMO_SETUP.md`](docs/restoration/DEMO_SETUP.md).
+
+Full Docker alternative: `docker compose --profile full up --build`. The embedding model is baked into the AI image.
+
+## What works without paid credentials
+Résumé parsing, embeddings, both retrieval directions, evidence verification, scoring, dashboards and the fairness
+audit all run locally. Without an LLM key, the LLM nodes use deterministic fallbacks (labelled as such, with lower
+reliability) and the assistant is unavailable. With `GEMINI_API_KEY(S)` you get requirement extraction, specialist
+judgements, summaries, interview questions and the assistant.
+
+## Tests
 ```bash
-cd frontend/
-npm install --legacy-peer-deps
-npm run dev
-```
- **Backend**  
-```bash
-cd ai-backend/
-pip install -r requirements.txt
-python app.py
+cd backend && .venv/bin/python -m pytest -q tests      # 34 tests (unit + live Mongo/Qdrant integration)
+cd frontend && npx playwright test                     # 11 browser E2E tests against the running stack
+cd backend && .venv/bin/python -m fairness.run_audit   # needs requirements-fairness.txt
 ```
 
+## Honest scope
+- Scores measure **verified evidence coverage of the job's requirements**, not a probability of job success.
+- The fairness audit is a diagnostic on synthetic data, not a guarantee of bias-free hiring.
+- Hiring decisions (status changes) are always made by people. HireX never rejects or contacts candidates.
+- Known limits: no OCR for scanned PDFs; in-process background analysis (re-queued on restart); MiniLM recall is modest.
+  See [`docs/restoration/FINAL_HEALTH_REPORT.md`](docs/restoration/FINAL_HEALTH_REPORT.md).
 
-## 🔍 How It Works  
-
-- **Resumes are parsed & structured using NLP** (Deep4GB Resume-NLP, Sentence Transformers).  
-- **Agents analyze different sections** (skills, projects, experience) and verify claims.  
-- **Bias is detected & mitigated dynamically** using **IBM AIF360**.  
-- **Ranking Algorithm** assigns scores & ranks candidates transparently.  
-- **Explainable AI Dashboard** allows recruiters to query decision-making insights.  
-
----
-
-## 📢 Future Enhancements  
-
-🚀 **Multi-Language Resume Parsing** – Expanding to global hiring markets.  
-🔍 **Deep Fake Detection** – AI-powered fraud detection for resume verification.  
-⚡ **Enhanced Speed & Scaling** – Optimized for **1M+ resumes/month** processing.  
-
----
-
-## 🤝 Contributing  
-
-Contributions are welcome! Feel free to submit issues and pull requests.  
-
----
-
-## 📜 License  
-
-This project is licensed under the **MIT License**.  
+## License
+MIT

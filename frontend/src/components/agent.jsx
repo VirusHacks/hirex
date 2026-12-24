@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useRef, useEffect } from "react"
-import { useChat } from "ai/react"
 import { Bot, User, Send, Loader2, AlertCircle, Info } from 'lucide-react'
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -11,50 +10,75 @@ import { Badge } from "@/components/ui/badge"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
-export function AIExplainabilityAgent({ jobId, applicationId, className }) {
+const WELCOME = {
+  id: "welcome",
+  role: "assistant",
+  content:
+    "Hello! I explain the evidence behind each candidate's analysis for this job. Answers cite résumé excerpts (e.g. A1:E7) and I'll say when information is missing. Hiring decisions stay with you.",
+}
+
+// Minimal, safe rendering: **bold** and line breaks (no HTML injection).
+function renderContent(text) {
+  return String(text)
+    .split("\n")
+    .map((line, i) => (
+      <p key={i} className={line.trim() ? "" : "h-2"}>
+        {line.split(/(\*\*[^*]+\*\*)/g).map((part, j) =>
+          part.startsWith("**") && part.endsWith("**") ? <strong key={j}>{part.slice(2, -2)}</strong> : part,
+        )}
+      </p>
+    ))
+}
+
+export function AIExplainabilityAgent({ jobId, applicationId, compareApplicationId, className }) {
   const [isExpanded, setIsExpanded] = useState(false)
   const messagesEndRef = useRef(null)
-  
-  const { messages, input, handleInputChange, handleSubmit, isLoading, error, setMessages } = useChat({
-    api: "/api/ai/agent",
-    body: {
-      jobId,
-      applicationId,
-    },
-    initialMessages: [
-      {
-        id: "welcome",
-        role: "assistant",
-        content: "Hello! I'm your recruitment assistant. I can help explain candidate selections, compare applicants, or answer questions about the recruitment data. What would you like to know?",
-      },
-    ],
-    onResponse: async (response) => {
-      // Handle both streaming and non-streaming responses
-      if (response.headers.get('content-type')?.includes('application/json')) {
-        const data = await response.json()
-        if (data.error) {
-          throw new Error(data.error)
-        }
-        // Add the non-streamed message directly
-        setMessages((messages) => [
-          ...messages,
-          {
-            id: Math.random().toString(36).substr(2, 9),
-            role: data.role,
-            content: data.content,
-          },
-        ])
-        return undefined // Prevent default handling
-      }
-      
-      // Create a clone of the response to avoid the ReadableStream locked error
-      const clonedResponse = response.clone()
-      return clonedResponse
-    },
-    onError: (error) => {
-      console.error('Chat error:', error)
-    },
-  })
+  const [messages, setMessages] = useState([WELCOME])
+  const [input, setInput] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState(null)
+
+  const handleInputChange = (e) => setInput(e.target.value)
+
+  const handleSubmit = async (e) => {
+    e?.preventDefault?.()
+    const text = input.trim()
+    if (!text || isLoading) return
+    const next = [...messages, { id: crypto.randomUUID(), role: "user", content: text }]
+    setMessages(next)
+    setInput("")
+    setIsLoading(true)
+    setError(null)
+    try {
+      const res = await fetch("/api/ai/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jobId,
+          applicationId,
+          compareApplicationId,
+          messages: next.filter((m) => m.id !== "welcome").map(({ role, content }) => ({ role, content })),
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || "The assistant is unavailable")
+      setMessages((m) => [
+        ...m,
+        {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          content: data.content,
+          citations: data.citations || [],
+          insufficient: data.insufficient_information,
+          candidates: data.candidates || [],
+        },
+      ])
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   // Scroll to bottom of chat when new messages arrive
   useEffect(() => {
@@ -67,19 +91,22 @@ export function AIExplainabilityAgent({ jobId, applicationId, className }) {
   }, [messages])
 
   // Example queries to help users get started
-  const exampleQueries = [
-    "Why was this candidate selected?",
-    "Compare the top 3 candidates",
-    "What skills does this candidate have?",
-    "Which candidate has the most experience?",
-    "Explain the AI scoring system",
-  ]
+  const exampleQueries = applicationId
+    ? [
+        "Which requirements are supported by this résumé?",
+        "Which skills are listed without project evidence?",
+        "What should I clarify in the interview?",
+        "How was the evidence score calculated?",
+      ]
+    : [
+        "Which candidates show direct evidence for the must-have requirements?",
+        "Why might one candidate appear more relevant than another?",
+        "Generate technical interview questions for this role",
+        "Explain the scoring system",
+      ]
 
   const handleExampleClick = (query) => {
-    const fakeEvent = {
-      target: { value: query }
-    }
-    handleInputChange(fakeEvent)
+    setInput(query)
   }
 
   const handleKeyDown = (e) => {
@@ -162,8 +189,8 @@ export function AIExplainabilityAgent({ jobId, applicationId, className }) {
                 </TooltipTrigger>
                 <TooltipContent className="max-w-[300px]">
                   <p>
-                    This AI assistant analyzes candidate data to explain recruitment decisions and answer your questions
-                    about applicants.
+                    Answers are grounded in this job's requirements, the stored evidence analysis and résumé excerpts.
+                    Citations like A1:E7 point to excerpt E7 of candidate A1. It does not make hiring decisions.
                   </p>
                 </TooltipContent>
               </Tooltip>
@@ -191,7 +218,21 @@ export function AIExplainabilityAgent({ jobId, applicationId, className }) {
                   message.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted",
                 )}
               >
-                {message.content}
+                <div className="space-y-1">{renderContent(message.content)}</div>
+                {message.role === "assistant" && message.citations?.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {message.citations.map((c) => (
+                      <Badge key={c} variant="outline" className="text-[10px] font-mono">
+                        {c}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+                {message.role === "assistant" && message.candidates?.length > 0 && (
+                  <div className="mt-1 text-[10px] text-muted-foreground">
+                    {message.candidates.map((c) => `${c.tag} = ${c.name}`).join(" · ")}
+                  </div>
+                )}
               </div>
               {message.role === "user" && (
                 <Avatar className="h-8 w-8 mt-0.5 bg-muted">
@@ -216,18 +257,14 @@ export function AIExplainabilityAgent({ jobId, applicationId, className }) {
             </div>
           )}
           {error && (
-            // <div className="flex items-start gap-3 text-sm">
-            //   <Avatar className="h-8 w-8 mt-0.5 bg-destructive/10">
-            //     {/* <AvatarFallback className="text-destructive">
-            //       <AlertCircle size={16} />
-            //     </AvatarFallback> */}
-            //   </Avatar>
-            //   {/* <div className="rounded-lg px-3 py-2 bg-destructive/10 text-destructive">
-            //     Error: {error.message || "Something went wrong. Please try again."}
-            //   </div> */}
-            // </div>
-            <>
-            </>
+            <div className="flex items-start gap-3 text-sm">
+              <Avatar className="h-8 w-8 mt-0.5 bg-destructive/10">
+                <AvatarFallback className="text-destructive">
+                  <AlertCircle size={16} />
+                </AvatarFallback>
+              </Avatar>
+              <div className="rounded-lg px-3 py-2 bg-destructive/10 text-destructive">{error}</div>
+            </div>
           )}
           <div ref={messagesEndRef} />
         </div>

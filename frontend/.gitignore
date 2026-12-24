@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+e2e/.e2e-state.json
+e2e/not-a-resume.pdf
+e2e-results.json
+test-results/
+playwright-report/

@@ -1,0 +1,90 @@
+import numpy as np
+
+from hirex import embeddings, evidence
+from hirex.parsing import parse_resume
+from hirex.schemas import JobProfile, Requirement, Verdict
+
+JOB = JobProfile(role="Backend Engineer", requirements=[
+    Requirement(id="R1", text="Prevent duplicate payments when clients retry requests", kind="experience",
+                keywords=["idempotency", "duplicate payments"]),
+    Requirement(id="R2", text="Kubernetes", kind="skill", keywords=["Kubernetes", "k8s"]),
+    Requirement(id="R3", text="Machine learning model deployment", kind="skill", keywords=["MLOps"]),
+    Requirement(id="R4", text="PostgreSQL", kind="skill", importance="preferred", keywords=["PostgreSQL"]),
+])
+
+
+def doc_from(pdf):
+    r = parse_resume(pdf, "r.pdf")
+    return {"chunks": [vars(c) for c in r.chunks], "text": r.text}
+
+
+def test_embeddings_normalised_and_empty_safe():
+    v = embeddings.encode(["hello world", ""])
+    assert v.shape == (2, embeddings.dimension())
+    assert abs(np.linalg.norm(v[0]) - 1) < 1e-4 and np.linalg.norm(v[1]) == 0
+    assert embeddings.mean_vector(np.zeros((3, embeddings.dimension()), np.float32)) is None
+
+
+def test_semantic_match_across_different_wording(sample_pdf):
+    """Scenario A: 'prevent duplicate payments' should retrieve the 'idempotent checkout retries' bullet."""
+    r = evidence.retrieve(JOB, doc_from(sample_pdf))
+    top = r["R1"]["candidates"][0]
+    assert "idempotent" in top["text"]
+    assert r["R1"]["proposed"] in ("demonstrated", "related")
+
+
+def test_skill_only_in_list_is_listed_only(sample_pdf):
+    r = evidence.retrieve(JOB, doc_from(sample_pdf))
+    assert r["R2"]["proposed"] == "listed_only"      # Kubernetes only in SKILLS
+    assert r["R3"]["proposed"] == "not_found"        # nothing about ML
+
+
+def test_verify_downgrades_fabricated_and_list_only_claims(sample_pdf):
+    doc = doc_from(sample_pdf)
+    skills_id = next(c["id"] for c in doc["chunks"] if c["section"] == "skills")
+    verdicts = [
+        Verdict(requirement_id="R2", status="demonstrated", evidence_ids=[skills_id], quote="Kubernetes"),
+        Verdict(requirement_id="R3", status="demonstrated", evidence_ids=["E999"], quote="deployed ML models"),
+        Verdict(requirement_id="R1", status="demonstrated", evidence_ids=[skills_id], quote="I invented the internet"),
+        Verdict(requirement_id="RX", status="demonstrated", evidence_ids=[], quote=""),
+    ]
+    out, corr = evidence.verify(verdicts, doc, JOB)
+    by = {v.requirement_id: v for v in out}
+    assert by["R2"].status == "listed_only"                # keyword stuffing protection
+    assert by["R3"].status == "not_found"                  # invented evidence id removed → claim removed
+    assert by["R1"].quote != "I invented the internet"     # unverifiable quote replaced by real excerpt
+    assert "RX" not in by                                  # unknown requirement dropped
+    issues = {c["issue"] for c in corr}
+    assert {"list_only_evidence", "invalid_evidence_ids", "claim_without_evidence", "quote_not_in_cited_excerpt",
+            "unknown_requirement"} <= issues
+
+
+def test_header_cannot_be_cited_as_evidence(sample_pdf):
+    doc = doc_from(sample_pdf)
+    header_id = next(c["id"] for c in doc["chunks"] if c["section"] == "header")
+    out, corr = evidence.verify([Verdict(requirement_id="R1", status="demonstrated", evidence_ids=[header_id])],
+                                doc, JOB)
+    assert out[0].status == "not_found"
+
+
+def test_score_formula_is_transparent():
+    vs = [Verdict(requirement_id="R1", status="demonstrated"), Verdict(requirement_id="R2", status="listed_only"),
+          Verdict(requirement_id="R3", status="not_found"), Verdict(requirement_id="R4", status="related")]
+    s = evidence.score(JOB, vs, achievements_verified=1, links={"github": "x"})
+    # skills: R2 0.25*1 + R3 0*1 + R4 0.6*0.5 → 0.55/2.5 = 22.0
+    assert s["section_scores"]["skills"] == 22.0
+    assert s["section_scores"]["experience_projects"] == 100.0
+    assert s["section_scores"]["education_certifications"] is None   # not required → not scored
+    assert s["section_scores"]["achievements"] == 50.0
+    assert s["section_scores"]["social_validation"] == 40.0
+    assert 0 <= s["cumulative_ranking_score"] <= 100
+    assert "social_validation" not in s["method"]["cumulative_weights"]   # unverified links don't rank
+
+
+def test_changed_evidence_changes_result():
+    """Scenario F: adding a real project changes the verdict for that requirement."""
+    from conftest import SAMPLE, make_pdf
+    before = evidence.retrieve(JOB, doc_from(make_pdf(SAMPLE)))["R3"]["proposed"]
+    after_lines = SAMPLE[:10] + ["• Deployed machine learning models to production with an MLOps pipeline"] + SAMPLE[10:]
+    after = evidence.retrieve(JOB, doc_from(make_pdf(after_lines)))["R3"]["proposed"]
+    assert before == "not_found" and after == "demonstrated"

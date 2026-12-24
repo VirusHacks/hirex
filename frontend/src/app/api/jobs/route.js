@@ -4,6 +4,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route"
 import dbConnect from "@/lib/dbConnect"
 import Job from "@/models/Job"
 import Company from "@/models/Company"
+import { indexJobQuietly } from "@/lib/aiService"
 
 // Update the POST function to match the actual schema requirements
 export async function POST(request) {
@@ -78,6 +79,12 @@ export async function POST(request) {
     }
 
     // Create the new job entry in the database
+    // The company must belong to the signed-in employer.
+    const ownedCompany = await Company.findOne({ _id: mappedJobData.company, userId: session.user.id }).lean()
+    if (!ownedCompany) {
+      return NextResponse.json({ message: "You do not manage this company", success: false }, { status: 403 })
+    }
+
     const newJob = new Job({
       ...mappedJobData,
       employer: session.user.id,  // Assume user ID is from session (employer)
@@ -87,6 +94,8 @@ export async function POST(request) {
 
     // Save the job document to the database
     await newJob.save();
+    // Analyse requirements + add to the semantic index (non-blocking for the recruiter).
+    indexJobQuietly(newJob._id.toString())
 
     // Return a success response
     return NextResponse.json(
@@ -131,9 +140,20 @@ export async function GET(request) {
 
     // Build query
     const query = {}
+    const q = (searchParams.get("q") || "").trim()
 
     if (companyId) {
       query.company = companyId
+    } else {
+      query.isActive = { $ne: false } // public listing shows open roles only
+    }
+    if (q) {
+      const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")
+      query.$or = [{ title: rx }, { skills: rx }, { location: rx }]
+    }
+    for (const [param, field] of [["employmentType", "employmentType"], ["experienceLevel", "experienceLevel"], ["locationType", "locationType"]]) {
+      const v = searchParams.get(param)
+      if (v) query[field] = v
     }
 
     // Get jobs with pagination and error handling
@@ -143,6 +163,7 @@ export async function GET(request) {
         .sort({ createdAt: -1 }) // Sort by created date, descending
         .skip(skip)
         .limit(limit)
+        .select("-aiProfile")
         .populate("company", "name logo") // Populate company information (name and logo)
 
       // Get the total number of jobs matching the query (for pagination)

@@ -1,0 +1,240 @@
+"""
+Deterministic evidence layer.
+
+  retrieve()  requirement → candidate résumé excerpts (semantic + lexical), with a proposed tier
+  verify()    checks every specialist claim against the résumé text (anti-fabrication gate)
+  score()     section and cumulative scores from verified verdicts (transparent formula)
+
+Evidence tiers:
+  demonstrated  the requirement appears in experience / project / achievement content
+  related       semantically related experience, different wording or adjacent technology
+  listed_only   named only in a skills list, with no supporting project or experience
+  not_found     no evidence in the résumé (this does NOT mean the candidate lacks the ability)
+"""
+
+from __future__ import annotations
+
+import re
+from difflib import SequenceMatcher
+
+import numpy as np
+
+from . import embeddings
+from .schemas import JobProfile, Requirement, Verdict
+
+CONTEXT_SECTIONS = {"experience", "projects", "achievements", "responsibilities", "publications", "summary"}
+LIST_SECTIONS = {"skills", "certifications", "links"}
+EXCLUDED_SECTIONS = {"header"}  # contact details never enter matching
+
+# Similarity thresholds for all-MiniLM-L6-v2 on short sentences. Tier thresholds are precision-first:
+# a deterministic "demonstrated"/"related" claim should be safe. Checked (not tuned per candidate) with
+# scripts/calibrate_thresholds.py: no unrelated pair exceeds 0.15, but several genuine matches score
+# 0.15–0.41. Recall therefore comes from lexical matching and the LLM specialists, which see every excerpt.
+# SIM_CANDIDATE only selects retrieval hints for the LLM, so it is recall-oriented.
+# See docs/restoration/MODEL_AND_EMBEDDING_NOTES.md.
+SIM_STRONG = 0.55
+SIM_RELATED = 0.42
+SIM_CANDIDATE = 0.22
+
+CREDIT = {"demonstrated": 1.0, "related": 0.6, "listed_only": 0.25, "not_found": 0.0}
+WEIGHT = {"required": 1.0, "preferred": 0.5}
+CUMULATIVE_WEIGHTS = {"skills": 0.35, "experience_projects": 0.45, "education_certifications": 0.10,
+                      "achievements": 0.10}
+
+ALIASES = {
+    "k8s": "kubernetes", "postgres": "postgresql", "js": "javascript", "ts": "typescript",
+    "node": "node.js", "nodejs": "node.js", "reactjs": "react", "react.js": "react", "ml": "machine learning",
+    "gcp": "google cloud", "aws": "amazon web services", "py": "python", "golang": "go", "tf": "terraform",
+    "ci/cd": "cicd", "ci-cd": "cicd", "nlp": "natural language processing", "llm": "large language model",
+    "mongo": "mongodb", "sklearn": "scikit-learn", "next": "next.js", "nextjs": "next.js",
+}
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"\s+", " ", s.lower()).strip()
+
+
+def _terms(req: Requirement) -> list[str]:
+    raw = [req.text] if len(req.text) <= 30 else []
+    raw += req.keywords
+    out = []
+    for t in raw:
+        t = _norm(t)
+        if 1 < len(t) <= 40:
+            out.append(t)
+            if t in ALIASES:
+                out.append(ALIASES[t])
+            out += [k for k, v in ALIASES.items() if v == t]
+    return list(dict.fromkeys(out))
+
+
+def _lexical_hit(term: str, text: str) -> bool:
+    return re.search(r"(?<![\w.+#])" + re.escape(term) + r"(?![\w+#])", text) is not None
+
+
+def requirement_query(req: Requirement) -> str:
+    kw = ", ".join(req.keywords[:5])
+    return f"{req.text}" + (f" ({kw})" if kw and kw.lower() != req.text.lower() else "")
+
+
+def chunk_vectors(resume_doc: dict) -> tuple[list[dict], np.ndarray]:
+    chunks = [c for c in resume_doc["chunks"] if c["section"] not in EXCLUDED_SECTIONS]
+    stored = resume_doc.get("chunkVectors") or {}
+    if stored.get("version") == embeddings.version() and len(stored.get("vectors", [])) == len(resume_doc["chunks"]):
+        allv = np.asarray(stored["vectors"], dtype=np.float32)
+        keep = [i for i, c in enumerate(resume_doc["chunks"]) if c["section"] not in EXCLUDED_SECTIONS]
+        return chunks, allv[keep] if keep else np.zeros((0, embeddings.dimension()), np.float32)
+    return chunks, embeddings.encode([c["text"] for c in chunks])
+
+
+def retrieve(job: JobProfile, resume_doc: dict, top_n: int = 3) -> dict[str, dict]:
+    """For each requirement: ranked candidate excerpts and a proposed tier (pre-LLM)."""
+    chunks, cvecs = chunk_vectors(resume_doc)
+    if not job.requirements or not chunks:
+        return {r.id: {"candidates": [], "proposed": "not_found", "best_similarity": 0.0} for r in job.requirements}
+    qvecs = embeddings.encode([requirement_query(r) for r in job.requirements])
+    sims = embeddings.cosine_matrix(qvecs, cvecs)
+    out: dict[str, dict] = {}
+    for i, req in enumerate(job.requirements):
+        terms = _terms(req)
+        cands = []
+        for j, c in enumerate(chunks):
+            lex = [t for t in terms if _lexical_hit(t, _norm(c["text"]))]
+            s = float(sims[i, j])
+            if lex or s >= SIM_CANDIDATE:
+                cands.append({"id": c["id"], "section": c["section"], "similarity": round(s, 3),
+                              "lexical": lex[:3], "text": c["text"][:400]})
+        cands.sort(key=lambda x: (bool(x["lexical"]) and x["section"] in CONTEXT_SECTIONS, x["similarity"]),
+                   reverse=True)
+        in_context_lex = any(c["lexical"] and c["section"] in CONTEXT_SECTIONS for c in cands)
+        in_list_lex = any(c["lexical"] and c["section"] in LIST_SECTIONS for c in cands)
+        best_ctx = max([c["similarity"] for c in cands if c["section"] in CONTEXT_SECTIONS] or [0.0])
+        if in_context_lex or best_ctx >= SIM_STRONG:
+            proposed = "demonstrated"
+        elif best_ctx >= SIM_RELATED:
+            proposed = "related"
+        elif in_list_lex:
+            proposed = "listed_only"
+        else:
+            proposed = "not_found"
+        out[req.id] = {"candidates": cands[:top_n + 2], "proposed": proposed,
+                       "best_similarity": round(float(sims[i].max()), 3)}
+    return out
+
+
+def deterministic_verdicts(job: JobProfile, retrieval: dict, kinds: set[str]) -> list[Verdict]:
+    vs = []
+    for r in job.requirements:
+        if r.kind not in kinds:
+            continue
+        info = retrieval.get(r.id, {})
+        status = info.get("proposed", "not_found")
+        cands = info.get("candidates", [])
+        if status == "listed_only":
+            ev = [c for c in cands if c["section"] in LIST_SECTIONS][:1]
+        elif status == "not_found":
+            ev = []
+        else:
+            ev = [c for c in cands if c["section"] in CONTEXT_SECTIONS][:2]
+        vs.append(Verdict(
+            requirement_id=r.id, status=status, evidence_ids=[c["id"] for c in ev],
+            quote=ev[0]["text"][:160] if ev else "",
+            rationale={"demonstrated": "Matching content found in experience/projects.",
+                       "related": f"Semantically related content (similarity {info.get('best_similarity', 0):.2f}).",
+                       "listed_only": "Named in the skills list without supporting project or work evidence.",
+                       "not_found": "No supporting evidence found in the résumé."}[status]))
+    return vs
+
+
+# ============================================================================ verification
+def _fuzzy_in(quote: str, text: str) -> bool:
+    q, t = _norm(quote).strip(' ."\''), _norm(text)
+    if not q:
+        return True
+    if q in t:
+        return True
+    if len(q) < 12:
+        return False
+    m = SequenceMatcher(None, t, q, autojunk=False).find_longest_match(0, len(t), 0, len(q))
+    return m.size / len(q) >= 0.8
+
+
+def verify(verdicts: list[Verdict], resume_doc: dict, job: JobProfile) -> tuple[list[Verdict], list[dict]]:
+    """Enforce evidence rules. Returns (verified verdicts, list of corrections made)."""
+    by_id = {c["id"]: c for c in resume_doc["chunks"]}
+    req_ids = {r.id for r in job.requirements}
+    out, corrections = [], []
+    for v in verdicts:
+        if v.requirement_id not in req_ids:
+            corrections.append({"requirement_id": v.requirement_id, "issue": "unknown_requirement", "action": "dropped"})
+            continue
+        bad_ids = [e for e in v.evidence_ids if e not in by_id or by_id[e]["section"] in EXCLUDED_SECTIONS]
+        v.evidence_ids = [e for e in v.evidence_ids if e not in bad_ids]
+        if bad_ids:
+            corrections.append({"requirement_id": v.requirement_id, "issue": "invalid_evidence_ids",
+                                "detail": bad_ids, "action": "removed ids"})
+        cited_text = " ".join(by_id[e]["text"] for e in v.evidence_ids)
+        if v.quote and v.evidence_ids and not _fuzzy_in(v.quote, cited_text):
+            corrections.append({"requirement_id": v.requirement_id, "issue": "quote_not_in_cited_excerpt",
+                                "detail": v.quote[:120], "action": "quote replaced with excerpt"})
+            v.quote = by_id[v.evidence_ids[0]]["text"][:160]
+        if v.status != "not_found" and not v.evidence_ids:
+            corrections.append({"requirement_id": v.requirement_id, "issue": "claim_without_evidence",
+                                "detail": v.status, "action": "downgraded to not_found"})
+            v.status, v.quote = "not_found", ""
+            v.rationale = "Claim removed: no verifiable excerpt was cited."
+        sections = {by_id[e]["section"] for e in v.evidence_ids}
+        if v.status in ("demonstrated", "related") and sections and sections <= LIST_SECTIONS:
+            corrections.append({"requirement_id": v.requirement_id, "issue": "list_only_evidence",
+                                "detail": v.status, "action": "downgraded to listed_only"})
+            v.status = "listed_only"
+            v.rationale = "Only named in a skills/certification list; no project or work evidence cited."
+        if not v.quote and v.evidence_ids:
+            v.quote = by_id[v.evidence_ids[0]]["text"][:160]
+        out.append(v)
+    return out, corrections
+
+
+# ============================================================================ scoring
+def _section_score(reqs: list[Requirement], verdicts: dict[str, Verdict]) -> float | None:
+    num = den = 0.0
+    for r in reqs:
+        v = verdicts.get(r.id)
+        w = WEIGHT[r.importance]
+        den += w
+        num += w * CREDIT[v.status if v else "not_found"]
+    return round(100 * num / den, 1) if den else None
+
+
+def score(job: JobProfile, verdicts: list[Verdict], achievements_verified: int, links: dict) -> dict:
+    vmap = {v.requirement_id: v for v in verdicts}
+    by_kind = lambda ks: [r for r in job.requirements if r.kind in ks]
+    sections = {
+        "skills": _section_score(by_kind({"skill"}), vmap),
+        "experience_projects": _section_score(by_kind({"experience", "domain", "other"}), vmap),
+        "education_certifications": _section_score(by_kind({"education"}), vmap),
+        "achievements": float([0, 50, 75, 100][min(achievements_verified, 3)]),
+        "social_validation": float([0, 40, 70, 100][min(sum(1 for k in ("github", "linkedin", "portfolio")
+                                                              if links.get(k)), 3)]),
+    }
+    applicable = {k: w for k, w in CUMULATIVE_WEIGHTS.items() if sections[k] is not None}
+    total_w = sum(applicable.values())
+    cumulative = round(sum(sections[k] * w for k, w in applicable.items()) / total_w, 1) if total_w else 0.0
+    counts = {s: sum(1 for v in verdicts if v.status == s) for s in CREDIT}
+    return {
+        "cumulative_ranking_score": cumulative,
+        "section_scores": sections,
+        "evidence_counts": counts,
+        "method": {
+            "credit_per_status": CREDIT,
+            "importance_weights": WEIGHT,
+            "cumulative_weights": {k: round(w / total_w, 3) for k, w in applicable.items()} if total_w else {},
+            "notes": [
+                "Section scores = weighted share of job requirements with verified résumé evidence.",
+                "Education is scored only when the job states an education requirement.",
+                "Achievements: 0/1/2/3+ verified role-relevant achievements → 0/50/75/100.",
+                "Professional links are presence-only (not verified) and excluded from the cumulative score.",
+                "This is an evidence-coverage score, not a probability of job success.",
+            ],
+        },
+    }
