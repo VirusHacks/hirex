@@ -1,0 +1,71 @@
+{
+  "generated_at": "2026-12-24T13:47:45.076997+00:00",
+  "dataset": "netsol/resume-score-details",
+  "label_source": "GPT-4o (not human)",
+  "pairs_valid": 799,
+  "matches": 623,
+  "mismatches": 176,
+  "part_a_all_pairs_no_llm": {
+    "auc_match_vs_mismatch": {
+      "similarity": 0.558,
+      "coverage": 0.548,
+      "det_score": 0.534
+    },
+    "requirement_agreement_deterministic": {
+      "requirements": 2215,
+      "accuracy": 0.612,
+      "cohen_kappa": 0.201,
+      "gpt4o_met_rate": 0.467,
+      "hirex_credited_rate": 0.285,
+      "precision_vs_gpt4o": 0.639,
+      "recall_vs_gpt4o": 0.389
+    },
+    "requirement_agreement_deterministic_strict": {
+      "requirements": 2215,
+      "accuracy": 0.567,
+      "cohen_kappa": 0.081,
+      "gpt4o_met_rate": 0.467,
+      "hirex_credited_rate": 0.06,
+      "precision_vs_gpt4o": 0.784,
+      "recall_vs_gpt4o": 0.101
+    }
+  },
+  "part_b_llm_sample": {
+    "pairs": 60,
+    "seed": 11,
+    "auc_match_vs_mismatch": {
+      "llm_evidence_score": 0.653,
+      "det_score_same_sample": 0.626,
+      "coverage_same_sample": 0.69
+    },
+    "requirement_agreement_llm": {
+      "requirements": 147,
+      "accuracy": 0.612,
+      "cohen_kappa": 0.223,
+      "gpt4o_met_rate": 0.327,
+      "hirex_credited_rate": 0.497,
+      "precision_vs_gpt4o": 0.438,
+      "recall_vs_gpt4o": 0.667
+    },
+    "requirement_agreement_llm_strict": {
+      "requirements": 147,
+      "accuracy": 0.721,
+      "cohen_kappa": 0.334,
+      "gpt4o_met_rate": 0.327,
+      "hirex_credited_rate": 0.265,
+      "precision_vs_gpt4o": 0.59,
+      "recall_vs_gpt4o": 0.479
+    },
+    "requirement_agreement_deterministic_same_sample": {
+      "requirements": 147,
+      "accuracy": 0.68,
+      "cohen_kappa": 0.277,
+      "gpt4o_met_rate": 0.327,
+      "hirex_credited_rate": 0.333,
+      "precision_vs_gpt4o": 0.51,
+      "recall_vs_gpt4o": 0.521
+    },
+    "llm_calls": 140,
+    "llm_fallbacks": 0
+  }
+}

@@ -88,4 +88,15 @@ test.describe.serial("recruiter journey", () => {
     await new Promise((r) => setTimeout(r, 1800)) // let Recharts entry animations finish
     await page.screenshot({ path: path.join(SHOTS, "recruiter-analytics-talent-search.png"), fullPage: true })
   })
+
+  test("status change is a recorded human decision (audit trail)", async ({ page }) => {
+    const { appId } = loadState()
+    await signIn(page, "recruiter@tarang.test")
+    const r = await page.request.patch(`/api/applications/${appId}`, { data: { status: "reviewing" } })
+    expect(r.status()).toBe(200)
+    const app = await (await page.request.get(`/api/applications/${appId}`)).json()
+    const last = app.statusHistory[app.statusHistory.length - 1]
+    expect(last.to).toBe("reviewing")
+    expect(last.by).toBe("Nandini Rao")
+  })
 })

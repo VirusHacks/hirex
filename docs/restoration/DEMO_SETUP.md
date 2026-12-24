@@ -39,10 +39,10 @@ applications, then runs the real analysis on each. `--no-analyze` skips the LLM 
 Every candidate in `backend/demo/dataset.py` can sign in with the same password.
 
 ## Scenario materials
-- F (changed evidence): sign in as Ananya → My applications → her Frontend application. Replacing the résumé uses
-  `POST /api/applications/:id/resume`, which has no UI button yet; in a demo, run
-  `python -m demo.scenario_checks --with-f` (it shows before → after, then restores v1), or upload
-  `ananya_v2.pdf` through the API.
+- F (changed evidence): sign in as Ananya → My applications → **Update résumé** on her Frontend application →
+  choose `backend/demo/resumes/ananya_v2.pdf`. The analysis re-runs; open it as the Bazaarloop recruiter to see the
+  change. To reset it afterwards, re-seed, or run `python -m demo.scenario_checks --with-f`, which shows before → after
+  and restores v1.
 - Injection: Rahul Bansal's application on the Payments role.
 
 ## Reset
@@ -50,6 +50,11 @@ Every candidate in `backend/demo/dataset.py` can sign in with the same password.
 cd backend && .venv/bin/python -m demo.seed --purge-e2e   # remove only Playwright-created users
 cd backend && .venv/bin/python -m demo.seed --reset       # full reset and re-analysis
 ```
+
+## LLM providers
+`backend/.env` holds Gemini (8 keys), Groq and OpenRouter keys (OpenRouter restricted to `:free` models). They are tried
+in `LLM_PROVIDERS` order. `curl localhost:8000/health` shows which providers are active. To add xAI Grok, set `XAI_API_KEY`.
+After quota problems, re-run any degraded analyses with `cd backend && .venv/bin/python -m demo.analyze_pending --degraded`.
 
 ## Without an LLM key
 Seeding and analysis still work. Every LLM node runs its deterministic fallback, the results say so, reliability is

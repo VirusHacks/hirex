@@ -49,6 +49,9 @@ test.describe.serial("candidate journey", () => {
     await page.locator('input[name="email"]').fill(E2E_EMAIL)
     await page.locator('input[name="phone"]').fill("9000012345")
     await page.locator('input[type="file"]').setInputFiles(path.join(RESUMES, "nikhil.pdf"))
+    // Consent is required before submitting.
+    await expect(page.getByRole("button", { name: "Submit Application" })).toBeDisabled()
+    await page.getByTestId("consent-checkbox").check()
     await page.getByRole("button", { name: "Submit Application" }).click()
     await expect(page.getByRole("heading", { name: "Application Submitted!" })).toBeVisible({ timeout: 90_000 })
     await page.screenshot({ path: path.join(SHOTS, "candidate-application-submitted.png") })
@@ -61,6 +64,7 @@ test.describe.serial("candidate journey", () => {
     await page.locator('input[name="email"]').fill(E2E_EMAIL)
     await page.locator('input[name="phone"]').fill("9000012345")
     await page.locator('input[type="file"]').setInputFiles(path.join(RESUMES, "nikhil.pdf"))
+    await page.getByTestId("consent-checkbox").check()
     await page.getByRole("button", { name: "Submit Application" }).click()
     await expect(page.getByText(/already applied/).first()).toBeVisible({ timeout: 30_000 })
   })

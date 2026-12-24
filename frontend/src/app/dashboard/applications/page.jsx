@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react"
 import axios from "axios"
 import Link from "next/link"
 import { format } from "date-fns"
-import { Loader2, FileText, ExternalLink, Building, Upload } from "lucide-react"
+import { Loader2, FileText, ExternalLink, Building, Upload, Trash2 } from "lucide-react"
 
 export default function ApplicationsPage() {
   const { data: session, status } = useSession()
@@ -14,6 +14,20 @@ export default function ApplicationsPage() {
   const [error, setError] = useState(null)
   const [updating, setUpdating] = useState(null)
   const [notice, setNotice] = useState(null)
+
+  const withdraw = async (applicationId) => {
+    if (!window.confirm("Withdraw this application? Its résumé copy and analysis will be permanently deleted.")) return
+    setUpdating(applicationId)
+    try {
+      await axios.delete(`/api/applications/${applicationId}`)
+      setApplications((list) => list.filter((a) => a._id !== applicationId))
+      setNotice({ ok: true, text: "Application withdrawn and its data deleted." })
+    } catch (err) {
+      setNotice({ ok: false, text: err.response?.data?.error || "Could not withdraw the application" })
+    } finally {
+      setUpdating(null)
+    }
+  }
 
   // Replace the résumé on an application: re-parsed and re-analysed server-side.
   const replaceResume = async (applicationId, file) => {
@@ -176,6 +190,15 @@ export default function ApplicationsPage() {
                         onChange={(e) => replaceResume(application._id, e.target.files?.[0])}
                       />
                     </label>
+                    <button
+                      type="button"
+                      onClick={() => withdraw(application._id)}
+                      disabled={updating === application._id}
+                      className="text-sm text-red-600 hover:text-red-800 flex items-center"
+                    >
+                      <Trash2 className="h-4 w-4 mr-1" />
+                      Withdraw
+                    </button>
                     {application.job && (
                       <Link
                         href={`/jobs?q=${encodeURIComponent(application.job.title)}`}

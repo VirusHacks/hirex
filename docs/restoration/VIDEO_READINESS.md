@@ -1,6 +1,8 @@
 # Video readiness (preparation only; no video produced)
 
 ## Strongest verified differentiators
+0. **Measured, not marketed.** A controlled evidence benchmark, real-résumé agreement with an external judge, and an
+   AIF360 audit, all reproducible from the repo. The landing page makes only claims we can back.
 1. **Evidence, not vibes.** Every requirement verdict cites a verbatim résumé excerpt (E-numbers). A deterministic
    verifier removes claims it cannot trace. (Tested: fabricated IDs and quotes are downgraded.)
 2. **Keyword stuffing doesn't work.** Rohan lists every buzzword: his semantic coverage beats Asha's on the Inventory
@@ -61,13 +63,16 @@ Visit each screen once before recording.
 
 ## Requires external services
 - **Gemini** for LLM nodes and the assistant. On 2026-12-24 `gemini-3.5-flash` hit its daily quota on all 8 copied
-  keys, so the fallbacks (`3.5-flash-lite`, `2.5-flash`) carried the load. Live analyses then took about 9–70 s, and some
-  nodes fell back to deterministic mode (shown as medium reliability). **Before recording, check
+  keys, so the fallbacks carried the load. Since then, Groq and OpenRouter (free models) back Gemini up. Live analyses now take
+  a median of 13 s (p90 29 s), and all 31 demo analyses ran on AI models (none degraded). **Before recording, check
   `curl localhost:8000/health` and run one analysis; ideally use a key with fresh quota.** The seeded analyses are
   already stored and need no LLM to display.
 - Everything else (Mongo, Qdrant, MiniLM) is local.
 
 ## Reliable enough to record
 Yes: candidate upload, recommendations, apply, recruiter dashboards, evidence tab, analytics, talent search, access control.
-**Conditional:** live analysis speed and the assistant depend on Gemini quota that day.
-**Avoid claiming:** "bias-free", accuracy percentages, "10,000 résumés/day", Kafka, or any number not in these docs.
+**Conditional:** live analysis and the assistant need at least one working LLM provider (Gemini, Groq or OpenRouter); check `curl localhost:8000/health` before recording.
+**Numbers you can say (all measured, see ACCURACY_EVALUATION.md):** "On a controlled benchmark HireX credits 93% of
+real evidence and rewards keyword-only skills in just 10% of cases." "On real résumés, its 'demonstrated' verdicts agree
+with GPT-4o's judgement 72% of the time." "Swapping group-related résumé content changed no more than a neutral line did."
+**Avoid claiming:** "bias-free", accuracy against human recruiters, hiring outcomes, "10,000 résumés/day", Kafka.

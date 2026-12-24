@@ -52,6 +52,8 @@ def no_llm(monkeypatch):
         raise LLMUnavailable("test: provider disabled")
 
     monkeypatch.setattr(llm_mod.llm, "generate", fail)
+    monkeypatch.setattr(llm_mod.llm, "_generate_uncached", fail)
+    monkeypatch.setattr(llm_mod.llm, "_cache_get", lambda key: None)   # never replay cached model output
     return True
 
 

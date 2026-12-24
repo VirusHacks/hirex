@@ -4,7 +4,24 @@ from __future__ import annotations
 
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel as _PydanticBase, Field, field_validator, model_validator
+
+class BaseModel(_PydanticBase):
+    """Lenient input normalisation for LLM output: null for a string field becomes "", null for a list becomes []."""
+
+    @model_validator(mode="before")
+    @classmethod
+    def _nulls_to_defaults(cls, data):
+        if isinstance(data, dict):
+            for name, f in cls.model_fields.items():
+                if name in data and data[name] is None:
+                    ann = str(f.annotation)
+                    if f.annotation is str:
+                        data[name] = ""
+                    elif ann.startswith("list"):
+                        data[name] = []
+        return data
+
 
 Status = Literal["demonstrated", "related", "listed_only", "not_found"]
 Importance = Literal["required", "preferred"]

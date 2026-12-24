@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion"
 import { Cpu, ArrowRight } from "lucide-react"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 
@@ -21,47 +22,51 @@ export default function GetStarted() {
             className="mb-6 gap-1 px-4 py-1.5 bg-primary-foreground/10 text-primary-foreground border-primary-foreground/20"
           >
             <Cpu className="h-3.5 w-3.5" />
-            <span>AI-Powered Job Matching</span>
+            <span>Evidence-based hiring intelligence</span>
           </Badge>
 
-          <h2 className="text-4xl font-bold mb-6">Ready to find your perfect job match?</h2>
+          <h2 className="text-4xl font-bold mb-6">Hire on evidence, not keywords</h2>
 
           <p className="text-primary-foreground/80 text-lg mb-8">
-            Upload your CV today and let our AI technology find the perfect job opportunities that match your skills,
-            experience, and career aspirations.
+            Candidates see roles that match their real experience. Recruiters see which requirements a résumé
+            demonstrates, which are only claimed, and what to ask in the interview.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button
               size="lg"
               className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 rounded-full px-8"
+              asChild
             >
-              Upload Your CV
+              <Link href="/signup">Upload your résumé</Link>
             </Button>
             <Button
               size="lg"
               variant="outline"
               className="border-primary-foreground/30 text-black hover:bg-primary-foreground rounded-full px-8"
+              asChild
             >
-              <span>Explore How It Works</span>
-              <ArrowRight className="ml-2 h-4 w-4" />
+              <Link href="#how-it-works">
+                <span>See how it works</span>
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
             </Button>
           </div>
 
           <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="bg-primary-foreground/10 p-6 rounded-xl border border-primary-foreground/20">
-              <div className="text-3xl font-bold mb-2">10+</div>
-              <p className="text-primary-foreground/80">Job seekers matched</p>
+              <div className="text-xl font-bold mb-2">Quote-backed</div>
+              <p className="text-primary-foreground/80">Every finding cites the résumé line it relies on</p>
             </div>
 
             <div className="bg-primary-foreground/10 p-6 rounded-xl border border-primary-foreground/20">
-              <div className="text-3xl font-bold mb-2">88%</div>
-              <p className="text-primary-foreground/80">Match accuracy</p>
+              <div className="text-xl font-bold mb-2">Human-decided</div>
+              <p className="text-primary-foreground/80">No automatic rejections; recruiters make every call</p>
             </div>
 
             <div className="bg-primary-foreground/10 p-6 rounded-xl border border-primary-foreground/20">
-              <div className="text-3xl font-bold mb-2">2+</div>
-              <p className="text-primary-foreground/80">Partner companies</p>
+              <div className="text-xl font-bold mb-2">Fairness-audited</div>
+              <p className="text-primary-foreground/80">Scoring tested with IBM AI Fairness 360 on synthetic data</p>
             </div>
           </div>
         </motion.div>

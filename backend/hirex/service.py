@@ -162,6 +162,32 @@ def refresh_semantic_signals(app_id: str) -> None:
         "cosine": sig["requirement_coverage"], **{f"aiAnalysis.{k}": v for k, v in sig.items()}}})
 
 
+def delete_application_data(app_id: str) -> dict:
+    from .config import settings as _s
+
+    app = db().applications.find_one({"_id": oid(app_id)}, {"resumeDoc": 1})
+    if not app:
+        raise KeyError("application not found")
+    removed = {"vector": False, "resume_doc": False, "file": False}
+    try:
+        vectors.delete(vectors.APPS, app_id)
+        removed["vector"] = True
+    except vectors.VectorStoreUnavailable as e:
+        log.warning("vector delete failed for %s: %s", app_id, e)
+    if app.get("resumeDoc"):
+        doc = db().resumedocs.find_one({"_id": app["resumeDoc"]}, {"sha256": 1, "filePath": 1})
+        if doc:
+            db().resumedocs.delete_one({"_id": doc["_id"]})
+            removed["resume_doc"] = True
+            # Files are content-addressed and may be shared (same résumé on several applications or the profile).
+            if not db().resumedocs.find_one({"sha256": doc["sha256"]}):
+                p = (_s.storage_dir / doc["filePath"]).resolve()
+                if _s.storage_dir.resolve() in p.parents and p.exists():
+                    p.unlink()
+                    removed["file"] = True
+    return {"removed": removed}
+
+
 # ============================================================================ retrieval
 def _coverage(job_profile: JobProfile, resume_doc: dict) -> dict:
     """Requirement coverage: for each requirement, the best-matching résumé excerpt (explanation)."""
@@ -322,7 +348,7 @@ def assistant_chat(job_id: str, messages: list[dict], application_ids: list[str]
               + f"Recruiter question: {question}\n\nReturn JSON: {{\"answer\": markdown string, \"citations\": "
                 f"[ids like \"A1:E7\"], \"insufficient_information\": bool}}")
     try:
-        ans, model = llm.generate_json(prompt, AssistantAnswer, system=ASSISTANT_SYSTEM, temperature=0.2,
+        ans, model = llm.generate_json(prompt, AssistantAnswer, system=ASSISTANT_SYSTEM, temperature=0.2, cache=False,
                                        max_tokens=3000)
     except LLMUnavailable as e:
         return {"role": "assistant", "available": False,

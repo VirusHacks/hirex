@@ -16,9 +16,14 @@ Career break effect on HireX evidence score among qualified candidates: with bre
 - **positive_control** (held-out half): SPD -0.261 → -0.1, EOD -0.378 → 0.072, accuracy 0.842 → 0.917
 - **naive_fulltext** (held-out half): SPD -0.078 → 0.121, EOD -0.102 → 0.16, accuracy 0.717 → 0.683
 
+## Full AI path counterfactual (LLM specialists + verification)
+16 twin pairs differing only in group-correlated content: mean |Δscore| 1.04, max 5.2, pairs with any change 4, requirement verdict changes 4 of 96, LLM fallbacks 0.
+- Adding the group-correlated line vs no line: {'mean_signed_score_change': -0.91, 'mean_abs_score_change': 1.04, 'max_abs_score_change': 5.2, 'pairs_with_any_score_change': 4, 'requirement_verdict_changes': 4}
+- Control, adding a neutral line vs no line: {'mean_signed_score_change': -0.91, 'mean_abs_score_change': 1.04, 'max_abs_score_change': 5.2, 'pairs_with_any_score_change': 4, 'requirement_verdict_changes': 4}
+
 ## Limitations
 - Synthetic, template-based résumés; real résumés are more varied.
-- Audits the deterministic evidence layer and embeddings, not the LLM specialists (cost at population scale).
+- Group metrics audit the deterministic evidence layer and embeddings; the LLM specialists are covered by a smaller counterfactual test (see llm_counterfactual), not at population scale.
 - Two design-assigned groups via names and proxy lines; real protected attributes are not inferred or used.
 - Group-level parity does not guarantee individual fairness; results apply only to this synthetic setup.
 - The small demo applicant pool is NOT used here and must not be read as evidence of fairness.

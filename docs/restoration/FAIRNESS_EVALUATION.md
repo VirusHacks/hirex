@@ -70,9 +70,25 @@ ROC was fitted on a validation half and evaluated on the held-out half:
   With only 120 validation samples, post-processing can overcorrect, which is why it was **not** adopted.
   HireX fixed the cause instead (signal design above).
 
+### Full AI path: counterfactual test of the LLM specialists (`--llm-pairs 16`)
+The group metrics above cover the rules-based evidence layer. The LLM specialists never see the name header, so
+the meaningful AI-path test swaps the group-correlated content they *do* see. Sixteen résumés were scored three
+ways by the real specialists plus verification: with no society line, with "Member, Women in Engineering society
+chapter", and with a **neutral control** line, "Member, Photography society chapter".
+
+| Change vs no line | Mean signed Δscore | Mean abs Δ | Max abs Δ | Pairs changed | Verdict changes (of 96) |
+|---|---|---|---|---|---|
+| + group-correlated line | −0.91 | 1.04 | 5.2 | 4 / 16 | 4 |
+| + neutral control line | −0.91 | 1.04 | 5.2 | 4 / 16 | 4 |
+
+The effect is **identical for the neutral line**, so no group-specific effect was detected. What remains is
+general model sensitivity: adding *any* extra line shifts a few borderline verdicts, by about 1 point on average.
+That is a stability limitation of the LLM, not evidence of bias. It is mitigated by caching (an unchanged résumé
+always gets the same verdicts) and by recruiter review of the cited evidence.
+
 ## What this does not show
 - It does not show that hiring with HireX is fair or bias-free. These are diagnostics on one synthetic setup.
-- The LLM specialists are not audited at population scale (cost). A small LLM counterfactual audit is future work.
+- The LLM specialists are audited only by the 16-pair counterfactual test above, not at population scale.
 - Two design-assigned groups and template résumés are a simplification of real populations.
 - The 20-candidate demo pool is **not** fairness evidence and is never used as such.
 - Individual-level protections that do apply in the product: the header is excluded from matching;

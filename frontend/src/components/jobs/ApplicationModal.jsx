@@ -28,6 +28,7 @@ export default function ApplicationModal({ job, userProfile, onClose }) {
   })
   const [errors, setErrors] = useState({})
   const [resumeFile, setResumeFile] = useState(null)
+  const [consent, setConsent] = useState(false)
   const fileInputRef = useRef(null)
   const modalRef = useRef(null)
 
@@ -331,14 +332,30 @@ export default function ApplicationModal({ job, userProfile, onClose }) {
 
               <Alert className="bg-primary/10 border-primary/20">
                 <AlertDescription>
-                  By submitting this application, you confirm that all information provided is accurate and complete.
+                  <label className="flex items-start gap-2 text-sm cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="mt-1"
+                      checked={consent}
+                      onChange={(e) => setConsent(e.target.checked)}
+                      data-testid="consent-checkbox"
+                    />
+                    <span>
+                      I agree that HireX analyses my résumé against this job, including with an AI model (Google Gemini)
+                      that sees résumé excerpts without my contact details. This company&apos;s recruiters see the analysis;
+                      people make the decisions. I can withdraw at any time.{" "}
+                      <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">
+                        Privacy & data use
+                      </a>
+                    </span>
+                  </label>
                 </AlertDescription>
               </Alert>
             </div>
 
             {/* Submit button */}
             <div className="px-6 py-4 bg-muted/30 border-t flex justify-end">
-              <Button type="submit" disabled={loading}>
+              <Button type="submit" disabled={loading || !consent}>
                 {loading ? (
                   <>
                     <LoadingSpinner className="mr-2" />

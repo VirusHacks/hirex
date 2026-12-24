@@ -159,3 +159,27 @@ def test_interrupted_analyses_are_requeued_on_startup(monkeypatch):
         assert str(doc["_id"]) in called
     finally:
         db().applications.delete_one({"_id": doc["_id"]})
+
+
+def test_withdraw_deletes_resume_doc_vector_and_unshared_file(client, sample_pdf):
+    from pathlib import Path
+
+    from bson import ObjectId
+
+    from hirex.config import settings
+    from hirex.store import db
+
+    up = client.post("/v1/resumes", headers=H(), files={"file": ("w.pdf", sample_pdf + b"\n%withdraw-test", "application/pdf")},
+                     data={"source": "test"}).json()
+    doc = db().resumedocs.find_one({"_id": ObjectId(up["id"])})
+    app_id = ObjectId()
+    db().applications.insert_one({"_id": app_id, "resumeDoc": doc["_id"], "job": ObjectId(), "user": ObjectId(),
+                                  "company": ObjectId(), "fullName": "W", "email": "w@example.test", "phone": "0"})
+    try:
+        r = client.delete(f"/v1/applications/{app_id}", headers=H())
+        assert r.status_code == 200 and r.json()["removed"]["resume_doc"] is True
+        assert db().resumedocs.find_one({"_id": doc["_id"]}) is None
+        assert r.json()["removed"]["file"] is True
+        assert not (settings.storage_dir / doc["filePath"]).exists()
+    finally:
+        db().applications.delete_one({"_id": app_id})

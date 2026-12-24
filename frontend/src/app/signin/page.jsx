@@ -98,7 +98,7 @@ function SignInInner() {
         <div className="mb-8 text-center">
           <Link href="/" className="inline-block">
             <h1 className="text-3xl font-bold text-theme-1">
-              Employ<span className="text-theme-2">.</span>
+              Hire<span className="text-theme-2">X</span>
             </h1>
           </Link>
         </div>
@@ -150,9 +150,6 @@ function SignInInner() {
                     <Label htmlFor="password" className="text-sm font-medium">
                       Password
                     </Label>
-                    <Link href="/forgot-password" className="text-xs text-theme-2 hover:text-theme-3 transition-colors">
-                      Forgot password?
-                    </Link>
                   </div>
                   <div className="relative">
                     <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />

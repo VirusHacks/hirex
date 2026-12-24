@@ -33,7 +33,6 @@ export const authOptions = {
           return null
         }
 
-        console.log("User authenticated with role:", user.role)
 
         return {
           id: user._id.toString(),
@@ -62,7 +61,6 @@ export const authOptions = {
         token.phoneNumber = user.phoneNumber
         token.profile = user.profile
       }
-      console.log("JWT token with role:", token.role)
       return token
     },
     async session({ session, token }) {
@@ -72,7 +70,6 @@ export const authOptions = {
         session.user.phoneNumber = token.phoneNumber
         session.user.profile = token.profile
       }
-      console.log("Session with role:", session.user.role)
       return session
     },
     async signIn({ user, account, profile }) {
@@ -109,7 +106,7 @@ export const authOptions = {
     strategy: "jwt",
   },
   secret: process.env.NEXTAUTH_SECRET,
-  debug: true, // Enable debug mode
+  debug: process.env.NEXTAUTH_DEBUG === "true",
 }
 
 const handler = NextAuth(authOptions)

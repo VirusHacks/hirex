@@ -3,7 +3,7 @@
 All results below come from actual runs on the local stack (MongoDB 7, Qdrant 1.12, AI service,
 Next.js dev server, seeded fictional data, live Gemini). Nothing was skipped or edited by hand.
 
-## Backend: `cd backend && .venv/bin/python -m pytest -q tests` → **34 passed, 0 skipped**
+## Backend: `cd backend && .venv/bin/python -m pytest -q tests` → **45 passed, 0 skipped**
 | Area | Tests |
 |---|---|
 | Parsing (`test_parsing.py`, 12) | sections and verbatim excerpt offsets; bullets split into separate excerpts; contact header isolated; empty / non-PDF / corrupt PDF / text-less ("scanned") / oversized files rejected with codes; missing sections reported, not fabricated; multi-page; DOCX; prompt-injection detection |
@@ -11,8 +11,8 @@ Next.js dev server, seeded fictional data, live Gemini). Nothing was skipped or 
 | Pipeline (`test_pipeline.py`, 5) | full LangGraph run in deterministic mode keeps the original n8n contract, records fallback modes, lowers reliability, drops protected-attribute requirements, traces every node; quality gate strips protected-attribute and hiring-decision language; malformed LLM JSON → one repair → fallback; quota circuit breaker; key-specific 404 rotates keys |
 | API + retrieval integration (`test_api_integration.py`, 10) | health; service token; upload 422 codes and success; file download; 404/400 IDs; **direction B** candidate→jobs top-K ranked and explained; **direction A** job→candidates tenant-scoped (no other-company applicants) and re-ranked; re-rank-before-cut regression; restart re-queues interrupted analyses; Qdrant outage → 503; assistant never loads another job's application |
 
-## Browser E2E: `cd frontend && npx playwright test` (installed Chrome) → **11/11 passed**
-Final run (`docs/restoration/e2e-results.json`): 9 expected, **2 flaky** (passed on retry), 0 failed. One flaky first attempt was a 30 s "Loading applications…" stall in dev mode; warm timings measured afterwards were 15–31 ms API and ~0.5 s page-ready.
+## Browser E2E: `cd frontend && npx playwright test` (installed Chrome) → **13/13 passed**
+Final run (`docs/restoration/e2e-results.json`): 11 expected, **2 flaky** (browser-level disconnects, passed on retry), 0 failed.
 
 | # | Test | What it verifies |
 |---|---|---|
@@ -24,6 +24,9 @@ Final run (`docs/restoration/e2e-results.json`): 9 expected, **2 flaky** (passed
 | 5 | recruiter | new application visible to the owning recruiter; **server-side analysis completes**; dashboard, overview, evidence tab and résumé excerpts render; no console or 5xx errors |
 | 6 | assistant + notes | grounded answer with excerpt citations; note saved and **persists after reload** |
 | 7 | analytics | real charts; semantic talent search returns explained results |
+| 6b | audit trail | a recruiter status change is recorded with who and when |
+| 6c | consent | the apply button stays disabled until the AI-processing consent box is ticked |
+| 13 | withdraw | the candidate withdraws; the application, résumé copy and index entry are deleted; the recruiter no longer sees it |
 | 8–10 | access control | unauthenticated → 401; **other company's recruiter → 403** on applications, résumé file, assistant and status change; candidate sees own application without `aiAnalysis`/notes and cannot list or change others (403/404) |
 
 **Flakiness, honestly:** desktop Chrome 159 driven by Playwright on this Mac intermittently disconnects
@@ -31,6 +34,19 @@ Final run (`docs/restoration/e2e-results.json`): 9 expected, **2 flaky** (passed
 different test each run. Each failure was browser-level, never an assertion, and passed on retry. The config uses
 `retries: 2`, and flaky tests are reported, not hidden. Playwright's bundled Chromium could not be downloaded from
 this network (timeouts).
+
+## Determinism harness tests (pipeline v2.1)
+Identical input gives identical result; the cache returns the same output and bypasses on request; invalid output is
+never cached; trailing commas, nulls, list wrappers and bare lists are normalised; malformed JSON gets one repair, then
+escalation to the next provider, then fallback; a provider handover runs when Gemini fails; the quota circuit breaker
+and key rotation work; years-of-experience totals merge overlapping roles; the years gate downgrades too-short
+experience; heading variants are recognised and heading-less résumés fall back to body text; withdrawal deletes
+the résumé copy, vector and unshared file; interrupted analyses are re-queued on restart.
+
+## Accuracy and fairness evaluations
+See `ACCURACY_EVALUATION.md` (controlled benchmark: AI credits 93% of real evidence, 10% keyword-stuffing false
+credit; real résumés vs GPT-4o: strict agreement 0.72, κ 0.33) and `FAIRNESS_EVALUATION.md` (the AI-path
+counterfactual shows no group-specific effect; a neutral control gives identical changes).
 
 ## Bugs found by testing and fixed
 | Found by | Bug |
@@ -43,6 +59,14 @@ this network (timeouts).
 | Live quota exhaustion | retries wasted on a quota-exhausted model, so a circuit breaker was added |
 | E2E | AI service under the preview runner never started (macOS folder privacy); it now runs via shell/`dev.sh` |
 | Seed check | hardcoded "0 Active Jobs" card and a 10-job cap on the company page |
+| Degraded re-runs | invalid LLM output was cached and replayed forever; now only validated output is cached |
+| Raw-output inspection | Gemini 3 "thinking" tokens truncated JSON answers (output floor lowered when adapting gen-ed's client) |
+| Raw-output inspection | `flash-lite` emitted malformed JSON twice in a row; now escalates to Groq |
+| Real résumés (netsol) | 11% of real résumés had no recognised sections, so HireX saw nothing; now 6%, with a body-text fallback |
+| Real résumés (netsol) | years-of-experience requirements over-credited; a deterministic years gate was added |
+| Benchmark | null quotes and list-wrapped JSON forced needless repair calls; now normalised deterministically |
+| Landing review | invented statistics ("93% accuracy", "5x faster"), fake testimonials naming Google/Adobe/Amazon, a fake contact address on a real domain, an unrelated off-brand hero image, dead links, fake notification dots |
+| Dev console | duplicate React keys in the navbar; next-auth debug mode on in all environments |
 
 ## Scenario checks: `python -m demo.scenario_checks --with-f`
 | Scenario | Actual result |

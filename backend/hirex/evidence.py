@@ -22,7 +22,7 @@ import numpy as np
 from . import embeddings
 from .schemas import JobProfile, Requirement, Verdict
 
-CONTEXT_SECTIONS = {"experience", "projects", "achievements", "responsibilities", "publications", "summary"}
+CONTEXT_SECTIONS = {"experience", "projects", "achievements", "responsibilities", "publications", "summary", "body"}
 LIST_SECTIONS = {"skills", "certifications", "links"}
 EXCLUDED_SECTIONS = {"header"}  # contact details never enter matching
 
@@ -146,6 +146,67 @@ def deterministic_verdicts(job: JobProfile, retrieval: dict, kinds: set[str]) ->
     return vs
 
 
+# ============================================================================ years of experience
+_MONTHS = {m: i + 1 for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
+_DATE = r"(?:(?P<m{n}>jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*|(?P<mm{n}>\d{{1,2}})\s*/\s*)?(?P<y{n}>(?:19|20)\d{{2}})"
+_RANGE_RE = re.compile(_DATE.format(n=1) + r"\s*(?:-|–|—|to|until)\s*(?:(?P<present>present|current|now|till date|date)|"
+                       + _DATE.format(n=2) + ")", re.I)
+_YEARS_REQ_RE = re.compile(r"(\d{1,2})\s*\+?\s*(?:(?:-|–|to)\s*\d{1,2}\s*)?\+?\s*years?", re.I)
+
+
+def _ym(m, mm, y, end=False):
+    month = _MONTHS.get((m or "")[:3].lower()) if m else (int(mm) if mm and 1 <= int(mm) <= 12 else None)
+    return int(y) * 12 + ((month or (12 if end else 1)) - 1)
+
+
+def experience_years(resume_doc: dict, today=None) -> float | None:
+    """Total professional experience from date ranges in experience excerpts (overlaps merged). None if no dates."""
+    from datetime import date
+
+    today = today or date.today()
+    now = today.year * 12 + today.month - 1
+    spans = []
+    for c in resume_doc.get("chunks", []):
+        if c["section"] not in ("experience", "body"):
+            continue
+        for m in _RANGE_RE.finditer(c["text"]):
+            start = _ym(m.group("m1"), m.group("mm1"), m.group("y1"))
+            end = now if m.group("present") else _ym(m.group("m2"), m.group("mm2"), m.group("y2"), end=True)
+            if end and start <= end <= now + 1 and end - start < 50 * 12:
+                spans.append((start, end))
+    if not spans:
+        return None
+    spans.sort()
+    total, (cs, ce) = 0, spans[0]
+    for s0, e0 in spans[1:]:
+        if s0 <= ce + 1:
+            ce = max(ce, e0)
+        else:
+            total += ce - cs + 1
+            cs, ce = s0, e0
+    total += ce - cs + 1
+    return round(total / 12, 1)
+
+
+def apply_years_gate(verdicts: list[Verdict], job: JobProfile, resume_doc: dict) -> list[dict]:
+    """A requirement asking for N+ years cannot be fully demonstrated by a résumé showing fewer years in total."""
+    years = experience_years(resume_doc)
+    corrections = []
+    if years is None:
+        return corrections
+    by_req = {r.id: r for r in job.requirements}
+    for v in verdicts:
+        r = by_req.get(v.requirement_id)
+        m = _YEARS_REQ_RE.search(r.text) if r else None
+        if m and v.status == "demonstrated" and years + 0.25 < int(m.group(1)):
+            v.status = "related"
+            v.rationale = (f"Relevant experience is shown, but the résumé's dated roles add up to about {years} years "
+                           f"(the requirement asks for {m.group(1)}+).")
+            corrections.append({"requirement_id": v.requirement_id, "issue": "years_below_requirement",
+                                "detail": f"{years} < {m.group(1)}", "action": "downgraded to related"})
+    return corrections
+
+
 # ============================================================================ verification
 def _fuzzy_in(quote: str, text: str) -> bool:
     q, t = _norm(quote).strip(' ."\''), _norm(text)
@@ -192,6 +253,7 @@ def verify(verdicts: list[Verdict], resume_doc: dict, job: JobProfile) -> tuple[
         if not v.quote and v.evidence_ids:
             v.quote = by_id[v.evidence_ids[0]]["text"][:160]
         out.append(v)
+    corrections += apply_years_gate(out, job, resume_doc)
     return out, corrections
 
 

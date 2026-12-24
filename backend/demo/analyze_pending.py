@@ -4,8 +4,13 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from hirex import service
 from hirex.store import db
 
-def main(workers: int = 4, all_apps: bool = False):
-    q = {} if all_apps else {"analysisStatus": {"$ne": "complete"}}
+def main(workers: int = 4, all_apps: bool = False, degraded: bool = False):
+    if all_apps:
+        q = {}
+    elif degraded:  # analyses where a model-backed step fell back to rules
+        q = {"$or": [{"analysisStatus": {"$ne": "complete"}}, {"aiAnalysis.degraded": True}]}
+    else:
+        q = {"analysisStatus": {"$ne": "complete"}}
     apps = list(db().applications.find(q, {"fullName": 1, "job": 1}))
     titles = {j["_id"]: j["title"] for j in db().jobs.find({}, {"title": 1})}
     t0 = time.monotonic()
@@ -24,4 +29,4 @@ def main(workers: int = 4, all_apps: bool = False):
     print(f"done: {len(apps)} applications in {time.monotonic() - t0:.0f}s", flush=True)
 
 if __name__ == "__main__":
-    main(all_apps="--all" in sys.argv)
+    main(workers=2 if "--degraded" in sys.argv else 4, all_apps="--all" in sys.argv, degraded="--degraded" in sys.argv)

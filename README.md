@@ -37,14 +37,25 @@ Full Docker alternative: `docker compose --profile full up --build`. The embeddi
 
 ## What works without paid credentials
 Résumé parsing, embeddings, both retrieval directions, evidence verification, scoring, dashboards and the fairness
-audit all run locally. Without an LLM key, the LLM nodes use deterministic fallbacks (labelled as such, with lower
-reliability) and the assistant is unavailable. With `GEMINI_API_KEY(S)` you get requirement extraction, specialist
-judgements, summaries, interview questions and the assistant.
+audit all run locally. Without an LLM key, the LLM steps use deterministic fallbacks (marked `degraded`, with lower
+reliability) and the assistant is unavailable. With any of `GEMINI_API_KEY(S)`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`
+(free models) or `XAI_API_KEY` you get requirement extraction, specialist judgements, summaries, interview questions
+and the assistant. Providers are tried in `LLM_PROVIDERS` order, behind a cache and validation harness that makes
+results reproducible (see `docs/restoration/MODEL_AND_EMBEDDING_NOTES.md`).
+
+## How accurate is it?
+- **Controlled evidence benchmark** (`python -m eval.run_benchmark`): with the AI path, real evidence is credited
+  92.5% of the time, keyword-only skills are falsely credited 10% of the time, and invented "demonstrated" verdicts
+  occur in 7.6% of listed/absent cases.
+- **Agreement with an external judge on real résumés** (`python -m eval.run_netsol`, 799 pairs, GPT-4o labels, not
+  human): HireX's "demonstrated" verdicts agree with GPT-4o 72% of the time (Cohen's κ 0.33).
+- Details, weaknesses and limits: `docs/restoration/ACCURACY_EVALUATION.md`.
 
 ## Tests
 ```bash
-cd backend && .venv/bin/python -m pytest -q tests      # 34 tests (unit + live Mongo/Qdrant integration)
-cd frontend && npx playwright test                     # 11 browser E2E tests against the running stack
+cd backend && .venv/bin/python -m pytest -q tests      # 45 tests (unit + live Mongo/Qdrant integration)
+cd frontend && npx playwright test                     # browser E2E tests against the running stack
+cd backend && .venv/bin/python -m eval.run_benchmark   # controlled evidence-accuracy benchmark
 cd backend && .venv/bin/python -m fairness.run_audit   # needs requirements-fairness.txt
 ```
 

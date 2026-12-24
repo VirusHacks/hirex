@@ -25,7 +25,7 @@ flowchart LR
   QD[(Qdrant: hirex_jobs, hirex_applications) E]
   FS[(Local résumé storage N)]
   EMB[all-MiniLM-L6-v2, local E]
-  LLM{{Gemini via key pool G}}
+  LLM{{LLM chain: Gemini → Groq → OpenRouter, behind a cache + validation harness N}}
   C & RC --> AUTH --> API
   API -- X-Service-Token --> PARSE & GRAPH & RET & ASSIST
   API --> MONGO
@@ -94,7 +94,7 @@ flowchart TD
   RE --> SK[assess_skills<br/>Agent 2 · LLM]
   RE --> EX[assess_experience<br/>Agent 3 · LLM + relevant projects]
   RE --> ED[assess_education<br/>Agent 4 · only if JD requires it]
-  RE --> AC[assess_achievements<br/>LLM]
+  RE --> AC[assess_achievements<br/>deterministic: quantified outcomes]
   RE --> LK[assess_links<br/>deterministic, unverified]
   SK & EX & ED & AC & LK --> VE{verify_evidence<br/>Agent 5 · deterministic}
   VE -- ">20% serious failures and no retry yet" --> SK & EX & ED
@@ -108,7 +108,8 @@ flowchart TD
 - **Verification rules:** evidence IDs must exist (the header is not citable); quotes must fuzzy-match the cited excerpt (≥80%); claims without evidence become `not_found`; demonstrated or related claims citing only skills/certification lists become `listed_only` (keyword-stuffing guard); unknown requirements are dropped.
 - **Scoring:** credit is demonstrated 1.0, related 0.6, listed_only 0.25, not_found 0, with required items weighted 1.0 and preferred 0.5. Cumulative weights are experience 0.45, skills 0.35, education 0.10 (only if required), achievements 0.10. Links are excluded. *This is evidence coverage, not a prediction.*
 - **Quality gate:** removes strengths that lack evidence IDs, contradictions, protected-attribute and hiring-decision sentences; checks schema and numeric ranges; rates reliability from parse confidence, fallback modes, correction count and injection flags.
-- **Why not seven LLM calls:** verification, scoring and quality are deterministic, which makes them cheaper, testable and reproducible. A typical analysis makes 4–5 LLM calls (plus 1 per new job, cached).
+- **Why not seven LLM calls:** verification, scoring, achievements and quality are deterministic, which makes them cheaper, testable and reproducible. A typical analysis makes 2–3 LLM calls (skills, experience, synthesis; education only when required), plus 1 per new job and 1 per new résumé, both cached.
+- **Determinism harness:** a validated-only response cache, temperature 0 with a fixed seed, deterministic format normalisation, one repair, escalation to the next provider, then a rules fallback marked `degraded`. See MODEL_AND_EMBEDDING_NOTES.
 
 ## 7. Application lifecycle
 
@@ -146,8 +147,8 @@ It is never run on real applicants or used to score individuals.
 |---|---|
 | Invalid, empty, scanned, encrypted or oversized file | 422/413/415 with a specific message; no application created |
 | Duplicate submission | 409 (route check plus unique index) |
-| Gemini 429/5xx/timeout | key rotation, backoff, model fallback; then deterministic node (recorded in `modes`, lowers reliability) |
-| Malformed LLM JSON | one repair prompt; then deterministic fallback |
+| Gemini 429/5xx/timeout/quota | key rotation, backoff, model fallback, quota circuit breaker; then the next provider (Groq, OpenRouter); then a deterministic node (recorded in `modes`, `degraded: true`) |
+| Malformed or truncated LLM JSON | deterministic normalisation; truncation retry; one repair prompt; escalate to the next provider; then deterministic fallback. Invalid output is never cached |
 | Qdrant down | retrieval endpoints return 503; analysis still completes (indexing skipped, logged) |
 | AI service down | Next returns 503 with a clear message; the application is marked `failed`, retry available |
 | Mongo down | health reports `degraded`; Next `dbConnect` errors without killing the server |

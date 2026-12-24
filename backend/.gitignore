@@ -8,3 +8,4 @@ api/*.pyc
 fairness/reports/latest_population.csv
 data/
 
+eval/data/

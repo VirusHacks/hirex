@@ -34,13 +34,32 @@ class Settings:
         "GEMINI_FALLBACK_MODELS", "gemini-3.5-flash-lite"))
     gemini_timeout_s: float = float(os.getenv("GEMINI_REQUEST_TIMEOUT", "45"))
 
+    # Additional OpenAI-compatible providers, tried in LLM_PROVIDERS order when the previous one fails or
+    # runs out of quota. Each is used only if its key is set. Model names are configurable because
+    # providers rename models often; check each provider's model list.
+    llm_providers: list[str] = field(default_factory=lambda: _list("LLM_PROVIDERS", "gemini,openrouter,xai,groq"))
+    openrouter_keys: list[str] = field(default_factory=lambda: list(dict.fromkeys(
+        _list("OPENROUTER_API_KEYS") + _list("OPENROUTER_API_KEY"))))
+    openrouter_models: list[str] = field(default_factory=lambda: _list(
+        "OPENROUTER_MODELS", "google/gemini-2.5-flash,meta-llama/llama-3.3-70b-instruct"))
+    xai_keys: list[str] = field(default_factory=lambda: list(dict.fromkeys(
+        _list("XAI_API_KEYS") + _list("XAI_API_KEY") + _list("GROK_API_KEY"))))
+    xai_models: list[str] = field(default_factory=lambda: _list("XAI_MODELS", "grok-3-mini"))
+    groq_keys: list[str] = field(default_factory=lambda: list(dict.fromkeys(
+        _list("GROQ_API_KEYS") + _list("GROQ_API_KEY"))))
+    groq_models: list[str] = field(default_factory=lambda: _list("GROQ_MODELS", "llama-3.3-70b-versatile"))
+    compat_timeout_s: float = float(os.getenv("LLM_REQUEST_TIMEOUT", "60"))
+
     max_upload_bytes: int = int(os.getenv("MAX_UPLOAD_MB", "5")) * 1024 * 1024
     # Pipeline version is stored with every analysis so stale results can be detected.
-    pipeline_version: str = "hirex-analysis/2.0"
+    pipeline_version: str = "hirex-analysis/2.1"
 
     @property
     def llm_enabled(self) -> bool:
-        return self.llm_provider == "gemini" and bool(self.gemini_keys)
+        """False only when explicitly disabled (LLM_PROVIDER=none) or no provider has a key."""
+        if self.llm_provider == "none":
+            return False
+        return bool(self.gemini_keys or self.openrouter_keys or self.xai_keys or self.groq_keys)
 
 
 settings = Settings()

@@ -8,8 +8,8 @@ import SessionProvider from "@/components/session-provider"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata = {
-  title: "Next.js Auth System",
-  description: "Authentication and authorization with Next.js and NextAuth.js",
+  title: "HireX · Evidence-based hiring intelligence",
+  description: "HireX checks every job requirement against the résumé, cites the evidence, and leaves decisions to people.",
 }
 
 export default async function RootLayout({ children }) {
@@ -22,7 +22,7 @@ export default async function RootLayout({ children }) {
           {/* <header className="bg-white shadow-sm">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
               <h1 className="text-xl font-bold">
-                <a href="/">Next.js Auth</a>
+                <a href="/">HireX</a>
               </h1>
               <AuthStatus />
             </div>

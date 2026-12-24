@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    devIndicators: false, // keep demo recordings and screenshots clean
     images: {
       remotePatterns: [
         {

@@ -97,8 +97,9 @@ def health():
     q_ok = vectors.healthy()
     return {"status": "ok" if mongo_ok and q_ok else "degraded",
             "mongo": mongo_ok, "qdrant": q_ok, "embedding_model": embeddings.version(),
-            "llm": {"provider": settings.llm_provider, "configured": llm.available,
-                    "models": llm.chain if llm.available else [], "stats": llm.stats},
+            "llm": {"configured": llm.available, "providers": llm.provider_order(),
+                    "gemini_models": llm.chain if llm.pool is not None else [],
+                    "other_models": {n: p.models for n, p in llm.providers.items()}, "stats": llm.stats},
             "pipeline_version": settings.pipeline_version}
 
 
@@ -170,6 +171,13 @@ def analyze_sync(app_id: str):
                                                                  "aiAnalysis.cumulative_ranking_score": 1})
     return {"status": app_doc.get("analysisStatus"), "error": app_doc.get("analysisError"),
             "score": (app_doc.get("aiAnalysis") or {}).get("cumulative_ranking_score")}
+
+
+@app.delete("/v1/applications/{app_id}", dependencies=[v1])
+def delete_application_data(app_id: str):
+    """Withdrawal: remove the application's analysis inputs from the AI side (résumé copy, vector, file if unused).
+    The Next.js route deletes the application document itself after this succeeds."""
+    return service.delete_application_data(app_id)
 
 
 # ------------------------------------------------------------------ candidates

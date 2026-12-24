@@ -43,9 +43,37 @@ conservative and under-credits candidates.** Thresholds were not tuned to any de
 Future work: evaluate a stronger embedding model (e.g. `bge-base-en-v1.5`, 768-d) with the same
 harness. Changing `EMBEDDING_MODEL` followed by a reindex is supported.
 
+## Determinism harness (pipeline v2.1)
+The model does the judgement; code makes it reproducible and safe:
+- **Content-addressed cache:** every judging call is keyed by the exact system prompt, user prompt, mode and pipeline version (Mongo
+  `llmcache`). An unchanged résumé and job always produce the same verdicts and score, across runs and restarts. **Only outputs that pass
+  schema validation are cached**, and cached entries are re-validated on read, so a bad response is never replayed.
+- **Temperature 0 and a fixed seed** for every judging call.
+- **Deterministic normalisation** of harmless format slips (null strings, one-element list wrappers, bare lists, trailing commas) before
+  validation, then one repair prompt, then **escalation to the next provider**, and only then the rules-based fallback.
+- **Truncation guard:** responses cut off by the token limit (`MAX_TOKENS` / `length`) are retried. The output floor is 8,192 tokens because
+  Gemini 3 "thinking" tokens count against it.
+- **Deterministic steps:** retrieval, verification, scoring, quality gate, links and (since v2.1) achievements. Only requirement extraction,
+  résumé structuring, the evidence specialists, synthesis and the assistant use a model.
+- **Cross-check:** model verdicts are compared with the independent retrieval signal; unsupported upgrades and missed keyword evidence are
+  flagged for review and lower reliability.
+- **`degraded` flag:** an analysis where any model step fell back to rules is marked, and `python -m demo.analyze_pending --degraded` re-runs
+  them when providers recover. On 2026-12-24 all 31 demo analyses ended non-degraded.
+
+## Provider chain
+`LLM_PROVIDERS=gemini,groq,openrouter` (configurable). Each provider is used only if its key is set:
+| Provider | Models (configurable) | Notes |
+|---|---|---|
+| Gemini (8 keys) | `gemini-3.5-flash` → `3.5-flash-lite` → `2.5-flash` | key rotation, quota circuit breaker (10 min), key-specific 404 rotation |
+| Groq | `openai/gpt-oss-120b` → `qwen/qwen3.8-27b` | OpenAI-compatible API |
+| OpenRouter | `nvidia/nemotron-3.5-super-vl:free` → `nvidia/nemotron-3-ultra-550b-a55b:free` | **free models only**, so no credits are spent |
+| xAI Grok | `grok-3-mini` (default) | supported, no key configured |
+OpenAI is no longer used anywhere. The keys found in gen-ed were invalid (401). The paid Gemini key in
+innodata-forge-factory is deliberately not used.
+
 ## LLM usage and safety
 - Every LLM output is validated against a Pydantic schema, with one repair attempt, then falls back to deterministic logic (recorded in `modes`).
 - Résumé text is wrapped as untrusted data, and system prompts forbid following embedded instructions. Instruction-like text is also detected deterministically and lowers reliability.
 - Key rotation, retry with backoff, and model fallback come from gen-ed's client.
-- Measured on 31 demo analyses with 4 running concurrently: median 88 s, p90 134 s, max 172 s, inflated by Gemini 503/429/timeouts.
-  A single uncontended analysis took about 42 s.
+- Latency (31 demo analyses, pipeline v2.1, 3 concurrent, Gemini primary partly out of quota): **median 13.3 s, p90 29.4 s, max 33.8 s**.
+  Under v2.0 (no truncation fix or provider fallback) the median was 88 s. Re-analysing an unchanged résumé is served from the cache.

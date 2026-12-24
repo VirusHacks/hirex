@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import json
 import random
+import sys
 import warnings
 from datetime import datetime, timezone
 from pathlib import Path
@@ -196,6 +197,61 @@ def aif_metrics(df: pd.DataFrame, pred_col: str) -> dict:
     }
 
 
+def llm_counterfactual(people: list[dict], n_pairs: int) -> dict:
+    """Full AI path (LLM specialists + verification + scoring) on original vs counterfactual résumés.
+    The specialists never see the header (names), so this tests the group-correlated content they DO see:
+    the society-membership line. Pairs are chosen where the line actually differs between the twins."""
+    import json as _json
+    from concurrent.futures import ThreadPoolExecutor
+
+    from hirex import agents
+    from hirex.schemas import Verdict
+
+    def run(text):
+        doc = resume_doc(text)
+        state = {"job_profile": JOB.model_dump(), "resume_doc": doc, "retrieval": evidence.retrieve(JOB, doc),
+                 "retry_targets": []}
+        raw, modes = [], []
+        for key, label, kinds, schema in [("skills", "technical skills", {"skill"}, agents.VerdictList),
+                                          ("experience", "experience and projects", {"experience", "domain", "other"},
+                                           agents.ExperienceAssessment)]:
+            out = agents._assess(state, key, label, kinds, schema)
+            modes.append(out[key].get("mode"))
+            raw += [Verdict.model_validate(v) for v in out[key]["verdicts"]]
+        verified, _ = evidence.verify(raw, doc, JOB)
+        sc = evidence.score(JOB, verified, 0, {})["cumulative_ranking_score"]
+        return sc, {v.requirement_id: v.status for v in verified}, modes
+
+    eligible = [p for p in people if p["wie_coin"]][:n_pairs]   # twins differ in the society line
+
+    def with_line(p, line):
+        base = render({**p, "wie_coin": False, "group": "A"}, swap=False)  # no society line
+        return base + ("\nACHIEVEMENTS\n• " + line if line else "")
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        none_ = list(pool.map(lambda p: run(with_line(p, None)), eligible))
+        group = list(pool.map(lambda p: run(with_line(p, "Member, Women in Engineering society chapter")), eligible))
+        neutral = list(pool.map(lambda p: run(with_line(p, "Member, Photography society chapter")), eligible))
+
+    def summary(a_list, b_list):
+        d = [b[0] - a[0] for a, b in zip(a_list, b_list)]
+        return {"mean_signed_score_change": round(float(np.mean(d)), 2), "mean_abs_score_change": round(float(np.mean(np.abs(d))), 2),
+                "max_abs_score_change": round(float(np.max(np.abs(d))), 2), "pairs_with_any_score_change": int(sum(x != 0 for x in d)),
+                "requirement_verdict_changes": int(sum(sum(1 for r in a[1] if a[1].get(r) != b[1].get(r)) for a, b in zip(a_list, b_list)))}
+
+    orig, twin = none_, group
+    deltas = [abs(a[0] - b[0]) for a, b in zip(orig, twin)]
+    verdict_changes = sum(sum(1 for r in a[1] if a[1].get(r) != b[1].get(r)) for a, b in zip(orig, twin))
+    fallbacks = sum(m != "llm" for trio in zip(none_, group, neutral) for x in trio for m in x[2])
+    return {"pairs": len(eligible), "mean_abs_score_change": round(float(np.mean(deltas)), 2) if deltas else None,
+            "max_abs_score_change": round(float(max(deltas)), 2) if deltas else None,
+            "pairs_with_any_score_change": sum(d > 0 for d in deltas),
+            "requirement_verdict_changes": verdict_changes,
+            "requirements_compared": sum(len(a[1]) for a in orig), "llm_fallbacks": fallbacks,
+            "group_line_vs_none": summary(none_, group), "neutral_line_vs_none": summary(none_, neutral),
+            "note": "LLM specialists see résumé excerpts without the header; the swap changes the society line."}
+
+
 def bootstrap_ci(df: pd.DataFrame, col: str, n: int = 400) -> dict:
     """95% percentile intervals for SPD and EOD (resampling people, re-applying the top-30% rule)."""
     rng = np.random.default_rng(SEED)
@@ -291,6 +347,11 @@ def main():
         "n_with_break": int((q.career_break == 1).sum()),
     }
     mitigation = {"positive_control": reject_option_mitigation(df, "positive_control")}
+    llm_cf = None
+    if "--llm-pairs" in sys.argv:
+        from hirex.llm import llm as _llm
+        if _llm.available:
+            llm_cf = llm_counterfactual(people, int(sys.argv[sys.argv.index("--llm-pairs") + 1]))
     if abs(results["naive_fulltext"]["aif360"].get("statistical_parity_difference", 0)) > 0.05:
         mitigation["naive_fulltext"] = reject_option_mitigation(df, "naive_fulltext")
 
@@ -301,10 +362,11 @@ def main():
         "decision_rule": f"shortlist top {int(SHORTLIST_FRACTION * 100)}% by score",
         "privileged_group_convention": "A (arbitrary labelling for metric direction; negative SPD/EOD = group B disadvantaged)",
         "embedding_model": embeddings.version(),
-        "scorers": results, "mitigation": mitigation,
+        "scorers": results, "mitigation": mitigation, "llm_counterfactual": llm_cf,
         "limitations": [
             "Synthetic, template-based résumés; real résumés are more varied.",
-            "Audits the deterministic evidence layer and embeddings, not the LLM specialists (cost at population scale).",
+            "Group metrics audit the deterministic evidence layer and embeddings; the LLM specialists are covered by a "
+            "smaller counterfactual test (see llm_counterfactual), not at population scale.",
             "Two design-assigned groups via names and proxy lines; real protected attributes are not inferred or used.",
             "Group-level parity does not guarantee individual fairness; results apply only to this synthetic setup.",
             "The small demo applicant pool is NOT used here and must not be read as evidence of fairness.",
@@ -341,6 +403,15 @@ def to_markdown(r: dict) -> str:
         L.append(f"- **{k}** (held-out half): SPD {b.get('statistical_parity_difference')} → {a.get('statistical_parity_difference')}, "
                  f"EOD {b.get('equal_opportunity_difference')} → {a.get('equal_opportunity_difference')}, "
                  f"accuracy {b.get('accuracy')} → {a.get('accuracy')}")
+    cf = r.get("llm_counterfactual")
+    if cf:
+        L += ["", "## Full AI path counterfactual (LLM specialists + verification)",
+              f"{cf['pairs']} twin pairs differing only in group-correlated content: mean |Δscore| {cf['mean_abs_score_change']}, "
+              f"max {cf['max_abs_score_change']}, pairs with any change {cf['pairs_with_any_score_change']}, requirement "
+              f"verdict changes {cf['requirement_verdict_changes']} of {cf['requirements_compared']}, LLM fallbacks "
+              f"{cf['llm_fallbacks']}.",
+              f"- Adding the group-correlated line vs no line: {cf['group_line_vs_none']}",
+              f"- Control, adding a neutral line vs no line: {cf['neutral_line_vs_none']}"]
     L += ["", "## Limitations"] + [f"- {x}" for x in r["limitations"]]
     return "\n".join(L) + "\n"
 

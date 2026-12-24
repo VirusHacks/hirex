@@ -88,3 +88,25 @@ def test_changed_evidence_changes_result():
     after_lines = SAMPLE[:10] + ["• Deployed machine learning models to production with an MLOps pipeline"] + SAMPLE[10:]
     after = evidence.retrieve(JOB, doc_from(make_pdf(after_lines)))["R3"]["proposed"]
     assert before == "not_found" and after == "demonstrated"
+
+
+def test_experience_years_merges_overlaps_and_present():
+    from datetime import date
+
+    doc = {"chunks": [
+        {"id": "E1", "section": "experience", "text": "Engineer, A (Jan 2020 – Dec 2021)"},
+        {"id": "E2", "section": "experience", "text": "Consultant, B (Jun 2021 - Present)"},   # overlaps the first
+        {"id": "E3", "section": "education", "text": "B.Tech (2014 - 2018)"},                 # not work experience
+    ]}
+    assert evidence.experience_years(doc, today=date(2026, 12, 1)) == 7.0
+    assert evidence.experience_years({"chunks": [{"id": "E1", "section": "experience", "text": "No dates"}]}) is None
+
+
+def test_years_gate_downgrades_demonstrated_when_too_short():
+    from hirex.schemas import JobProfile, Requirement, Verdict
+
+    job = JobProfile(requirements=[Requirement(id="R1", text="5+ years of backend development", kind="experience")])
+    doc = {"chunks": [{"id": "E1", "section": "experience", "text": "Developer, C (Jan 2024 – Dec 2025)"}]}
+    v = [Verdict(requirement_id="R1", status="demonstrated", evidence_ids=["E1"])]
+    corr = evidence.apply_years_gate(v, job, doc)
+    assert v[0].status == "related" and corr[0]["issue"] == "years_below_requirement"

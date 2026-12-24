@@ -89,7 +89,7 @@ export default function ApplicationDetailsPage() {
     setSaving(true)
     try {
       await axios.patch(`/api/applications/${params.applicationId}`, { status })
-      setApplication((a) => ({ ...a, status }))
+      await fetchApplication() // refresh, including the status history
     } finally {
       setSaving(false)
     }
@@ -1033,6 +1033,26 @@ export default function ApplicationDetailsPage() {
               </div>
             </CardContent>
           </Card>
+
+          {application.statusHistory?.length > 0 && (
+            <Card className="overflow-hidden border-none shadow-md">
+              <CardHeader className="bg-muted/50">
+                <CardTitle className="flex items-center text-base">
+                  <Clock className="h-4 w-4 mr-2 text-primary" />
+                  Status History
+                </CardTitle>
+                <CardDescription>Every status change is a recorded human decision</CardDescription>
+              </CardHeader>
+              <CardContent className="p-5 space-y-2">
+                {[...application.statusHistory].reverse().map((h, i) => (
+                  <p key={i} className="text-sm text-muted-foreground">
+                    <span className="capitalize">{h.from || "—"}</span> → <span className="capitalize font-medium">{h.to}</span> by{" "}
+                    {h.by} on {formatDate(h.at)}
+                  </p>
+                ))}
+              </CardContent>
+            </Card>
+          )}
 
           <div className="space-y-4">
             <h3 className="text-lg font-semibold">Previous Notes</h3>

@@ -4,7 +4,7 @@ import "@/models/Job"
 import "@/models/Company"
 import "@/models/User"
 import { accessErrorResponse, requireApplicationAccess } from "@/lib/access"
-import { aiFetch } from "@/lib/aiService"
+import { AIServiceError, aiFetch } from "@/lib/aiService"
 
 const STATUSES = ["pending", "reviewing", "shortlisted", "rejected", "hired"]
 
@@ -31,6 +31,7 @@ export async function GET(request, { params }) {
       delete application.aiAnalysis
       delete application.cosine
       delete application.notes
+      delete application.statusHistory
     }
     return NextResponse.json({ ...application, resumeParsed, viewer: isRecruiter ? "recruiter" : "applicant" })
   } catch (err) {
@@ -50,14 +51,40 @@ export async function PATCH(request, { params }) {
     const update = {}
     if (data.status !== undefined) update.status = data.status
     const ops = { $set: { ...update, updatedAt: new Date() } }
+    // Audit trail: every human status change is recorded with who and when.
+    const current = await Application.findById(id).select("status").lean()
+    if (data.status !== undefined && data.status !== current?.status) {
+      ops.$push = { statusHistory: { from: current?.status, to: data.status, by: user.name || user.email, byId: user.id, at: new Date() } }
+    }
     if (typeof data.note === "string" && data.note.trim()) {
-      ops.$push = { notes: { author: user.name || user.email, authorId: user.id, content: data.note.trim().slice(0, 4000) } }
+      ops.$push = { ...(ops.$push || {}), notes: { author: user.name || user.email, authorId: user.id, content: data.note.trim().slice(0, 4000) } }
     }
     const application = await Application.findByIdAndUpdate(id, ops, { new: true })
       .select("-aiAnalysis")
       .lean()
     return NextResponse.json({ message: "Application updated successfully", application })
   } catch (err) {
+    return accessErrorResponse(err)
+  }
+}
+
+// The applicant withdraws: deletes the application, its analysis, its résumé copy and its index entry.
+export async function DELETE(request, { params }) {
+  try {
+    const { id } = await params
+    const { application, user } = await requireApplicationAccess(id)
+    if (String(application.user) !== String(user.id)) {
+      return NextResponse.json({ error: "Only the applicant can withdraw an application" }, { status: 403 })
+    }
+    try {
+      await aiFetch(`/v1/applications/${id}`, { method: "DELETE" })
+    } catch (err) {
+      if (!(err instanceof AIServiceError && err.status === 404)) throw err
+    }
+    await Application.deleteOne({ _id: id })
+    return NextResponse.json({ message: "Application withdrawn and its data deleted" })
+  } catch (err) {
+    if (err instanceof AIServiceError) return NextResponse.json({ error: err.message }, { status: err.status })
     return accessErrorResponse(err)
   }
 }

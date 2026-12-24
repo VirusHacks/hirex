@@ -34,6 +34,27 @@ SECTION_HEADINGS: dict[str, list[str]] = {
     "responsibilities": ["positions of responsibility", "leadership", "extracurricular", "extra-curricular",
                          "volunteering", "activities"],
     "links": ["links", "profiles", "online profiles"],
+    "other": ["languages", "interests", "hobbies", "references", "reference", "personal details", "personal information",
+              "declaration", "contact", "contact details"],
+}
+
+# Leading words that identify a heading even with extra words ("Education & Qualifications", "Areas of Expertise").
+HEADING_WORDS: dict[str, str] = {
+    "education": "education", "academic": "education", "academics": "education", "qualifications": "education",
+    "experience": "experience", "employment": "experience", "internships": "experience", "internship": "experience",
+    "work": "experience", "professional": "experience", "career": "experience", "additional": "experience",
+    "skills": "skills", "technical": "skills", "expertise": "skills", "competencies": "skills", "areas": "skills",
+    "tools": "skills", "technologies": "skills",
+    "projects": "projects", "project": "projects",
+    "certifications": "certifications", "certificates": "certifications", "courses": "certifications",
+    "licenses": "certifications", "trainings": "certifications", "training": "certifications",
+    "achievements": "achievements", "awards": "achievements", "honors": "achievements", "honours": "achievements",
+    "accomplishments": "achievements",
+    "summary": "summary", "profile": "summary", "objective": "summary", "about": "summary",
+    "publications": "publications", "research": "publications",
+    "leadership": "responsibilities", "volunteering": "responsibilities", "volunteer": "responsibilities",
+    "extracurricular": "responsibilities", "activities": "responsibilities", "positions": "responsibilities",
+    "languages": "other", "interests": "other", "hobbies": "other", "references": "other", "declaration": "other",
 }
 _HEADING_LOOKUP = {v: k for k, vs in SECTION_HEADINGS.items() for v in vs}
 
@@ -152,11 +173,22 @@ def _normalise(text: str) -> str:
 
 # --------------------------------------------------------------------------- segmentation
 def _heading_of(line: str) -> str | None:
-    clean = re.sub(r"[^a-z &-]", "", line.lower()).strip(" &-")
+    clean = re.sub(r"[^a-z &/-]", "", line.lower()).strip(" &/-")
     clean = re.sub(r"\s+", " ", clean)
-    if not clean or len(clean) > 40 or len(line.split()) > 5:
+    if not clean or len(clean) > 45 or len(line.split()) > 5:
         return None
-    return _HEADING_LOOKUP.get(clean) or _HEADING_LOOKUP.get(clean.replace(" and ", " & ").replace(" & ", " and "))
+    exact = _HEADING_LOOKUP.get(clean) or _HEADING_LOOKUP.get(clean.replace(" and ", " & ").replace(" & ", " and "))
+    if exact:
+        return exact
+    # Heading-like formatting (ALL CAPS, Title Case or trailing colon) + a known heading word.
+    raw = line.strip()
+    looks_heading = raw.endswith(":") or raw.isupper() or raw.istitle()
+    words = re.findall(r"[a-z]+", clean)
+    if looks_heading and words and len(words) <= 5:
+        for w in words[:2]:
+            if w in HEADING_WORDS:
+                return HEADING_WORDS[w]
+    return None
 
 
 def segment(text: str) -> tuple[list[dict], list[Chunk]]:
@@ -208,6 +240,46 @@ def segment(text: str) -> tuple[list[dict], list[Chunk]]:
 
 
 # --------------------------------------------------------------------------- public API
+def segment_unstructured(text: str) -> tuple[list[dict], list[Chunk]]:
+    """Fallback: first lines (name/contact) stay in the header; everything else becomes 'body' excerpts."""
+    lines = text.split("\n")
+    cut, pos = 0, 0
+    for i, ln in enumerate(lines[:6]):  # header = leading short lines (name, contact), never prose
+        if len(ln) > 90 or len(ln.split()) >= 7 or i >= 4:
+            break
+        cut, pos = i + 1, pos + len(ln) + 1
+    head_sections, head_chunks = segment("\n".join(lines[:cut])) if cut else ([], [])
+    chunks = [Chunk(id=f"E{i + 1}", section="header", text=c.text, start=c.start, end=c.end)
+              for i, c in enumerate(head_chunks)]
+    body_text = "\n".join(lines[cut:])
+    offset = pos
+    buf: list[tuple[int, str]] = []
+    p = offset
+
+    def flush():
+        if buf:
+            s0, e0 = buf[0][0], buf[-1][0] + len(buf[-1][1])
+            t = text[s0:e0]
+            if len(t.strip()) >= 3:
+                chunks.append(Chunk(id=f"E{len(chunks) + 1}", section="body", text=t, start=s0, end=e0))
+            buf.clear()
+
+    for ln in lines[cut:]:
+        start = p
+        p += len(ln) + 1
+        if not ln.strip():
+            flush()
+            continue
+        is_bullet = bool(re.match(r"^([•\-–*▪●◦]|\d+[.)])\s+", ln))
+        if buf and (is_bullet or (start + len(ln) - buf[0][0]) > 420):
+            flush()
+        buf.append((start, ln))
+    flush()
+    sections = [{"name": "header", "heading": None, "start": 0, "line_count": cut},
+                {"name": "body", "heading": None, "start": offset, "line_count": len(lines) - cut}]
+    return sections, chunks
+
+
 def detect_injection(text: str) -> list[str]:
     low = text.lower()
     return [p for p in INJECTION_PATTERNS if re.search(p, low)]
@@ -251,6 +323,10 @@ def parse_resume(data: bytes, filename: str, content_type: str | None = None) ->
             "so please upload a text-based PDF.")
 
     sections, chunks = segment(text)
+    unstructured = not any(c.section != "header" for c in chunks)
+    if unstructured:
+        sections, chunks = segment_unstructured(text)
+        warnings.append("No section headings recognised; the résumé was analysed as unstructured text.")
     found = {s["name"] for s in sections}
     missing = [s for s in ("skills", "experience", "projects", "education") if s not in found]
     if missing:
@@ -264,8 +340,10 @@ def parse_resume(data: bytes, filename: str, content_type: str | None = None) ->
         "emails": list(dict.fromkeys(EMAIL_RE.findall(header_text)))[:2],
         "phones": [p.strip() for p in PHONE_RE.findall(header_text)][:2],
     }
-    recognised = len(found - {"header"})
+    recognised = len(found - {"header", "body"})
     confidence = round(min(1.0, 0.35 + 0.13 * recognised + (0.1 if len(chunks) >= 8 else 0)), 2)
+    if unstructured:
+        confidence = min(confidence, 0.45)
 
     return ParsedResume(
         sha256=hashlib.sha256(data).hexdigest(),

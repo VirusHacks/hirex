@@ -63,6 +63,16 @@ const applicationSchema = new mongoose.Schema(
       default: "queued",
     },
     analysisError: String,
+    // Audit trail of human status decisions.
+    statusHistory: [
+      {
+        from: String,
+        to: String,
+        by: String,
+        byId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+        at: { type: Date, default: Date.now },
+      },
+    ],
     // Recruiter notes (human-authored, visible only to the company's recruiters).
     notes: [
       {

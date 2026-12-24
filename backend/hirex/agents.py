@@ -43,7 +43,7 @@ log = logging.getLogger("hirex.agents")
 SPECIALIST_SYSTEM = """You are the {label} specialist in an evidence-based résumé review for one job.
 For EACH requirement given, decide a status using ONLY the numbered résumé excerpts:
 - "demonstrated": an experience, project or achievement excerpt shows the candidate actually doing or using it.
-- "related": an excerpt shows closely related work with different wording or an adjacent technology. Explain the link in the rationale.
+- "related": the excerpt shows transferable work that is NOT the requirement itself but would make it quick to pick up: the same kind of tool or practice in a different product (e.g. MySQL work for a PostgreSQL requirement, Azure networking for an AWS requirement, GitLab CI pipelines for a Jenkins requirement). Name the link in the rationale. Use "related" instead of "not_found" whenever such transferable evidence exists.
 - "listed_only": it appears only in a skills or certification list, with no work or project evidence.
 - "not_found": nothing relevant. Absence of evidence is not evidence of inability: write "not evidenced in the résumé".
 Rules:
@@ -206,29 +206,37 @@ def education_node(state):  # Agent 4
                          "reputation.\n")
 
 
+METRIC_RE = re.compile(r"\d+(\.\d+)?\s?(%|x\b|ms\b|s\b|k\b|m\b|tb\b|gb\b|users|requests|transactions|stores|clinics|"
+                       r"downloads|services|teams|minutes|hours|crore|lakh)|\b(award|winner|won|rank(ed)?|accepted at|"
+                       r"published|speaker)\b", re.I)
+
+
 @_timed("assess_achievements")
 def achievements_node(state: AnalysisState) -> dict:
+    """Deterministic: excerpts with a measurable outcome or recognition, ranked by relevance to the role.
+    (Formerly an LLM call; made deterministic so it is reproducible and needs no quota.)"""
+    from . import embeddings
+
     job = _jp(state)
-    chunks = [c for c in state["resume_doc"]["chunks"] if c["section"] in ("achievements", "experience", "projects",
-                                                                            "publications", "responsibilities")]
+    chunks = [c for c in state["resume_doc"]["chunks"]
+              if c["section"] in ("achievements", "experience", "projects", "publications", "responsibilities")
+              and METRIC_RE.search(c["text"])]
     if not chunks:
-        return {"achievements": {"achievements": [], "mode": "skipped"}, "_mode": "skipped"}
-    prompt = (f"JOB ROLE: {job.role}\nRESPONSIBILITIES: {json.dumps(job.responsibilities[:8])}\n\n"
-              f"<resume_excerpts>\n{excerpt_block(chunks)}\n</resume_excerpts>\n\n"
-              "List up to 5 concrete, role-relevant achievements (measurable outcomes, awards, shipped results). "
-              "Each needs evidence_ids, a verbatim quote and why_relevant. Return JSON {\"achievements\": [...]}. "
-              "Return an empty list if none are evidenced.")
-    try:
-        result, model = llm.generate_json(prompt, AchievementAssessment,
-                                          system=SPECIALIST_SYSTEM.format(label="achievements"), max_tokens=3000)
-        return {"achievements": {**result.model_dump(), "mode": "llm", "model": model}, "_mode": "llm"}
-    except (LLMUnavailable, ValueError) as e:
-        # Deterministic: excerpts that contain a number or an award keyword.
-        items = [RelevantItem(title="", evidence_ids=[c["id"]], quote=c["text"][:160],
-                              why_relevant="Contains a measurable outcome or award (deterministic heuristic).")
-                 for c in chunks if re.search(r"\d+\s?(%|x|ms|k\b|users|requests|crore|lakh)|award|winner|rank", c["text"], re.I)]
-        return {"achievements": {"achievements": [i.model_dump() for i in items[:5]], "mode": "deterministic",
-                                 "fallback_reason": str(e)[:200]}, "_mode": "deterministic"}
+        return {"achievements": {"achievements": [], "mode": "deterministic"}, "_mode": "deterministic",
+                "_note": "no quantified outcomes found"}
+    targets = [job.role] + job.responsibilities[:8] + [r.text for r in job.requirements]
+    sims = embeddings.cosine_matrix(embeddings.encode([c["text"] for c in chunks]), embeddings.encode(targets))
+    ranked = []
+    for i, c in enumerate(chunks):
+        j = int(sims[i].argmax())
+        if float(sims[i, j]) >= 0.25:  # role-relevant only
+            ranked.append((float(sims[i, j]), c, targets[j]))
+    ranked.sort(key=lambda x: x[0], reverse=True)
+    items = [RelevantItem(title="", evidence_ids=[c["id"]], quote=c["text"].lstrip("•-* ")[:180],
+                          why_relevant=f"Measurable outcome related to: {t[:80]} (similarity {sim:.2f})").model_dump()
+             for sim, c, t in ranked[:5]]
+    return {"achievements": {"achievements": items, "mode": "deterministic"}, "_mode": "deterministic",
+            "_note": f"{len(items)} role-relevant quantified outcomes"}
 
 
 @_timed("assess_links")
@@ -264,6 +272,23 @@ def verify_node(state: AnalysisState) -> dict:  # Agent 5
         else:
             corrections.append({"specialist": "achievements", "issue": "unsupported_achievement",
                                 "detail": a.get("quote", "")[:100], "action": "dropped"})
+    # Cross-check (harness): compare each model verdict with the independent deterministic retrieval signal.
+    # Retrieval is precision-first (low recall), so only two patterns are flagged:
+    #   unsupported_upgrade: model claims evidence, but none of the cited excerpts surfaced in retrieval at all;
+    #   missed_evidence:     model says not_found, but retrieval found a keyword hit in an experience/project excerpt.
+    retrieval = state.get("retrieval") or {}
+    for v in all_verified:
+        cands = retrieval.get(v.requirement_id, {}).get("candidates", [])
+        surfaced = {c["id"] for c in cands}
+        if v.status in ("demonstrated", "related") and v.evidence_ids and not surfaced & set(v.evidence_ids):
+            issue = "unsupported_upgrade"
+        elif v.status == "not_found" and any(c["lexical"] and c["section"] in ev.CONTEXT_SECTIONS for c in cands):
+            issue = "missed_evidence"
+        else:
+            continue
+        corrections.append({"specialist": "cross_check", "requirement_id": v.requirement_id,
+                            "issue": "model_vs_retrieval_disagreement", "detail": issue,
+                            "action": "flagged for recruiter review"})
     retry_count = state.get("retry_count", 0)
     serious = [c for c in corrections if c["issue"] in ("claim_without_evidence", "quote_not_in_cited_excerpt",
                                                          "invalid_evidence_ids")]
@@ -337,7 +362,7 @@ def synthesize_node(state: AnalysisState) -> dict:  # Agent 6
               "including at least one that probes the depth of a demonstrated claim), key_observations (3-6 short "
               "strings).")
     try:
-        syn, model = llm.generate_json(prompt, Synthesis, system=SYNTH_SYSTEM, temperature=0.2, max_tokens=4000)
+        syn, model = llm.generate_json(prompt, Synthesis, system=SYNTH_SYSTEM, max_tokens=4000)
         return {"synthesis": {**syn.model_dump(), "mode": "llm", "model": model}, "_mode": "llm"}
     except (LLMUnavailable, ValueError) as e:
         log.warning("synthesis fallback: %s", e)
@@ -408,7 +433,12 @@ def quality_node(state: AnalysisState) -> dict:  # Agent 7
     if "deterministic" in modes.values() or syn.get("mode") == "deterministic":
         level -= 1
         reasons.append("Some steps ran in deterministic fallback mode (LLM unavailable).")
-    serious = [c for c in state.get("corrections") or [] if c["issue"] != "list_only_evidence"]
+    serious = [c for c in state.get("corrections") or []
+               if c["issue"] not in ("list_only_evidence", "model_vs_retrieval_disagreement", "years_below_requirement")]
+    disagreements = [c for c in state.get("corrections") or [] if c["issue"] == "model_vs_retrieval_disagreement"]
+    if len(disagreements) >= 3:
+        level -= 1
+        reasons.append(f"{len(disagreements)} model verdicts disagree strongly with the retrieval signal; review them.")
     if len(serious) > 3:
         level -= 1
         reasons.append(f"{len(serious)} model claims failed evidence verification and were corrected.")
@@ -507,9 +537,14 @@ def run_analysis(job: dict, resume_doc: dict) -> dict:
         "achievements": state.get("achievements_verified", []),
         "links": state.get("links", {}),
         "evidence_counts": scores["evidence_counts"],
+        "experience_years": ev.experience_years(resume_doc),  # from dated roles; None if no dates found
         "method": scores["method"],
         "quality": quality,
         "modes": modes,
+        # True when any model-backed step fell back to rules (quota/outage). Re-run later for full quality:
+        # `python -m demo.analyze_pending --degraded` or the "Re-run analysis" button.
+        "degraded": any(modes.get(k) == "deterministic" for k in ("job_analysis", "skills", "experience",
+                                                                   "education", "synthesis")),
         "job_profile": {"role": job_profile.role, "seniority": job_profile.seniority,
                         "responsibilities": job_profile.responsibilities},
         "trace": state["trace"],
