@@ -34,7 +34,8 @@ class VectorStoreUnavailable(RuntimeError):
 def client() -> QdrantClient:
     global _client
     if _client is None:
-        _client = QdrantClient(url=settings.qdrant_url, timeout=5)
+        _client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key,
+                               timeout=10 if settings.qdrant_api_key else 5)
     return _client
 
 

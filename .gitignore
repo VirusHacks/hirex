@@ -9,3 +9,5 @@ backend/data/
 **/.env.local
 **/.venv/
 **/__pycache__/
+**/.env.*
+!**/.env.example

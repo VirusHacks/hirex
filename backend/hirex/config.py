@@ -20,6 +20,11 @@ def _list(name: str, default: str = "") -> list[str]:
 class Settings:
     mongodb_uri: str = os.getenv("MONGODB_URI", "mongodb://localhost:27017/hirex")
     qdrant_url: str = os.getenv("QDRANT_URL", "http://localhost:6333")
+    # Atlas replica-set discovery from a cold container can take several seconds; local Mongo answers at once.
+    mongo_timeout_ms: int = int(os.getenv("MONGO_TIMEOUT_MS", "4000"))
+    qdrant_api_key: str | None = os.getenv("QDRANT_API_KEY") or None      # Qdrant Cloud; empty for local
+    # Set by AWS Lambda itself. When present, analyses are dispatched as asynchronous self-invocations.
+    lambda_function: str | None = os.getenv("AWS_LAMBDA_FUNCTION_NAME") or None
     kafka_bootstrap: str = os.getenv("KAFKA_BOOTSTRAP", "")          # empty → in-process background analyses
     kafka_partitions: int = int(os.getenv("KAFKA_PARTITIONS", "6"))  # max useful analysis workers
     storage_dir: Path = Path(os.getenv("STORAGE_DIR", str(BACKEND_DIR / "data" / "resumes")))
