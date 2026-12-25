@@ -17,7 +17,7 @@ Candidates now ask an AI to tailor their résumé to each job ad. Recruiters ask
 ![MongoDB](https://img.shields.io/badge/MongoDB-excerpts%20·%20analyses-16A34A?logo=mongodb&logoColor=white)
 ![Qdrant](https://img.shields.io/badge/Qdrant-MiniLM%20vectors-DC2626)
 ![Tests](https://img.shields.io/badge/pytest-54%20passing-16A34A)
-![Licence](https://img.shields.io/badge/licence-MIT-141414)
+![Licence](https://img.shields.io/badge/licence-all%20rights%20reserved-141414)
 
 *Screenshots come from the app running locally on 25 December 2026. Tarang Payments, its job ad and its candidates are fictional demo data. Jake's résumé is the public sample from the MIT-licensed "Jake's Resume" LaTeX template, with contact details replaced. A 3:56 demo film walks through everything below; it is attached to the [latest release](../../releases/latest).*
 
@@ -323,4 +323,4 @@ Contracts and examples: [`API.md`](docs/API.md).
 
 ## Licence
 
-HireX is available under the [MIT licence](LICENSE).
+Copyright 2025-2026 VirusHacks. All rights reserved. The code is public so judges and readers can evaluate it; reuse needs written permission. See [LICENSE](LICENSE).
