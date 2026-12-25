@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils"
 
 const STATUS_OPTIONS = ["pending", "reviewing", "shortlisted", "rejected", "hired"]
 
-// Evidence tiers produced by the analysis pipeline (see docs/restoration/FINAL_ARCHITECTURE.md).
+// Evidence tiers produced by the analysis pipeline (see docs/ARCHITECTURE.md).
 const EVIDENCE = {
   demonstrated: { label: "Demonstrated", className: "bg-green-500/10 text-green-700 border-green-200", fill: "hsl(150, 60%, 45%)" },
   related: { label: "Related experience", className: "bg-blue-500/10 text-blue-700 border-blue-200", fill: "hsl(215, 90%, 60%)" },

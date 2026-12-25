@@ -256,5 +256,5 @@ noise.
   40 clean/long résumés, 20 per attack, 10 provider-switch pairs, and 60 real `netsol` pairs.
 - **No human ground truth:** `netsol` labels come from GPT-4o, not human recruiters. We cannot claim accuracy
   against human recruiters, hiring outcomes, or job performance.
-- **What we can claim:** verified, source-grounded claims are listed in [`VIDEO_FACTS.md`](VIDEO_FACTS.md) with their
+- **What we can claim:** verified, source-grounded claims are listed in [`CLAIMS.md`](CLAIMS.md) with their
   exact JSON keys.

@@ -217,7 +217,7 @@ Every number below is reproducible from a script in [`backend/eval`](backend/eva
 
 **Bias audit** ([`backend/fairness`](backend/fairness); IBM AIF360; 240 fictional candidates in two groups; shortlist = top 30%). Swapping only a candidate's name and background changed **0%** of HireX evidence-score decisions; a naive full-text matching scorer flipped **13.3%**, and HireX's raw-similarity scorer 8.3%, which is why talent search is re-ranked by requirement coverage instead. Group metrics, with bootstrap confidence intervals, are in [`reports/latest.md`](backend/fairness/reports/latest.md).
 
-**Where Plain AI is better, and we say so.** On short, clean, unattacked résumés, Plain AI has higher 4-class accuracy (0.785 vs 0.735) and lower score error. HireX's case is ranking, lower false credit (2% vs 8% on clean résumés), robustness to long and gamed résumés, zero unusable replies, and an audit trail. The in-sample attack numbers were measured on sentences the guards were built against; the held-out rows are the honest test of generalisation. Full tables, rejected checks and limits: [`ACCURACY_EVALUATION.md`](docs/restoration/ACCURACY_EVALUATION.md) and [`VIDEO_FACTS.md`](docs/restoration/VIDEO_FACTS.md).
+**Where Plain AI is better, and we say so.** On short, clean, unattacked résumés, Plain AI has higher 4-class accuracy (0.785 vs 0.735) and lower score error. HireX's case is ranking, lower false credit (2% vs 8% on clean résumés), robustness to long and gamed résumés, zero unusable replies, and an audit trail. The in-sample attack numbers were measured on sentences the guards were built against; the held-out rows are the honest test of generalisation. Full tables, rejected checks and limits: [`EVALUATION.md`](docs/EVALUATION.md) and [`CLAIMS.md`](docs/CLAIMS.md).
 
 ## What to rely on
 
@@ -248,7 +248,7 @@ uv venv -p 3.12 backend/.venv && uv pip install -p backend/.venv/bin/python -r b
 (cd backend && for n in 1 2 3; do .venv/bin/python -m hirex.worker --name w$n & done)   # Kafka workers
 ```
 
-Open <http://localhost:3000>. Recruiter `recruiter@tarang.test` · candidate `asha.verma@candidates.test` · password `HireX-demo-2026` (local demo data only). More accounts and scenarios: [`DEMO_SETUP.md`](docs/restoration/DEMO_SETUP.md). To replay Jake's story, `(cd backend && .venv/bin/python -m demo.seed_jake)` creates his account with no résumé; upload `backend/demo/resumes/jake_tailored.pdf`, then `jake.pdf`.
+Open <http://localhost:3000>. Recruiter `recruiter@tarang.test` · candidate `asha.verma@candidates.test` · password `HireX-demo-2026` (local demo data only). More accounts and scenarios: [`DEMO.md`](docs/DEMO.md). To replay Jake's story, `(cd backend && .venv/bin/python -m demo.seed_jake)` creates his account with no résumé; upload `backend/demo/resumes/jake_tailored.pdf`, then `jake.pdf`.
 
 **Models.** Any of `GEMINI_API_KEY(S)`, `GROQ_API_KEY` or `OPENROUTER_API_KEY` (free models work) enables requirement extraction, the specialists, summaries, interview questions and the assistant. Providers are tried in `LLM_PROVIDERS` order. With no key, everything except the assistant still runs on deterministic fallbacks, marked `degraded`. Without `KAFKA_BOOTSTRAP`, analyses run in-process.
 
@@ -286,7 +286,7 @@ The AI service also runs on its own as a REST API. Every `/v1` call carries `X-S
 | `GET` | `/v1/fairness/report` | Latest fairness audit |
 | `GET` | `/health` | Mongo, Qdrant, embedding model, model providers, queue |
 
-Contracts and examples: [`API_CONTRACTS.md`](docs/restoration/API_CONTRACTS.md).
+Contracts and examples: [`API.md`](docs/API.md).
 
 ## Find the code
 
@@ -302,12 +302,25 @@ Contracts and examples: [`API_CONTRACTS.md`](docs/restoration/API_CONTRACTS.md).
 | [`frontend/src/app/admin`](frontend/src/app/admin) | Recruiter pages: applications, applicant detail, analytics |
 | [`frontend/src/app/dashboard`](frontend/src/app/dashboard) · [`components/jobs`](frontend/src/components/jobs) | Candidate dashboard, recommendations, Check my résumé, apply |
 | [`frontend/src/app/api`](frontend/src/app/api) · [`lib/access.js`](frontend/src/lib/access.js) | Next.js routes and tenant checks in front of the AI service |
-| [`docs/restoration`](docs/restoration) | Architecture, audit, accuracy, fairness, health report, API contracts |
+| [`docs`](docs) | Architecture, evaluation, fairness, verified claims, API, demo setup, models, deployment |
 | [`video-production`](video-production) | How the demo film was made: capture scripts, HyperFrames build, voice |
 | [`docs/readme`](docs/readme) | How the images on this page are made: [`shots.py`](docs/readme/shots.py) cuts them, [`figures.py`](docs/readme/figures.py) draws the collages |
 
 **Working on this repo with an AI assistant?** Start with [`AGENTS.md`](AGENTS.md): layout, commands, invariants, and what not to change.
 
-## History
+## Documentation
 
-HireX began as a hackathon project whose backend (an n8n workflow) was lost. In December 2026 it was restored and rebuilt as the evidence-based service above; [`docs/restoration`](docs/restoration) records the audit and what is original versus new. Earlier READMEs are kept in [`docs/legacy`](docs/legacy): the 2025 hackathon version ([`README_v1.md`](docs/legacy/README_v1.md)) and the first restoration version ([`README_v2.md`](docs/legacy/README_v2.md)). HireX is available under the [MIT licence](LICENSE).
+| Document | What it covers |
+| --- | --- |
+| [`ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Every component, from upload to cited score, with diagrams and design decisions |
+| [`EVALUATION.md`](docs/EVALUATION.md) | All accuracy measurements, including rejected checks and limits |
+| [`FAIRNESS.md`](docs/FAIRNESS.md) | The AIF360 audit: dataset, metrics, results and what they don't prove |
+| [`CLAIMS.md`](docs/CLAIMS.md) | Every number HireX may quote, with its report and JSON key, and what not to claim |
+| [`API.md`](docs/API.md) | REST contracts and the stored analysis format |
+| [`DEMO.md`](docs/DEMO.md) | Demo accounts and scenarios |
+| [`MODELS.md`](docs/MODELS.md) | Embeddings, model providers, and how model output is validated |
+| [`DEPLOYMENT.md`](docs/DEPLOYMENT.md) | The live deployment on AWS Lambda, MongoDB Atlas and Vercel |
+
+## Licence
+
+HireX is available under the [MIT licence](LICENSE).

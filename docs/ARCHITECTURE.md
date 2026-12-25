@@ -1,31 +1,31 @@
-# HireX: final architecture (restored, December 2026)
+# HireX architecture
 
-Provenance legend: **[R]** recovered from the original project · **[E]** previously experimental (notebook),
-now productionised · **[G]** adapted from the sibling gen-ed project · **[N]** newly built in this restoration.
+How the pieces fit together, from upload to cited score. The live deployment (Lambda, Atlas, Vercel) is described in
+[`DEPLOYMENT.md`](DEPLOYMENT.md); this document describes the system itself.
 
 ## 1. Overall system
 
 ```mermaid
 flowchart LR
   subgraph Browser
-    C[Candidate pages R]:::r
-    RC[Recruiter dashboard R]:::r
+    C[Candidate pages]
+    RC[Recruiter dashboard]
   end
   subgraph Next["Next.js 15 (frontend/)"]
-    AUTH[NextAuth + access guards N]
-    API[/API routes R, hardened N/]
+    AUTH[NextAuth + access guards]
+    API[/API routes/]
   end
-  subgraph AI["HireX AI service (backend/hirex, FastAPI) N"]
-    PARSE[Résumé ingestion N]
-    GRAPH[LangGraph analysis G+N]
-    RET[Bidirectional retrieval E]
-    ASSIST[Grounded assistant N]
+  subgraph AI["HireX AI service (backend/hirex, FastAPI)"]
+    PARSE[Résumé ingestion]
+    GRAPH[LangGraph analysis]
+    RET[Bidirectional retrieval]
+    ASSIST[Grounded assistant]
   end
   MONGO[(MongoDB 7: users, companies, jobs, applications, resumedocs)]
-  QD[(Qdrant: hirex_jobs, hirex_applications) E]
-  FS[(Local résumé storage N)]
-  EMB[all-MiniLM-L6-v2, local E]
-  LLM{{LLM chain: Gemini → Groq → OpenRouter, behind a cache + validation harness N}}
+  QD[(Qdrant or Atlas Vector Search: jobs, applications)]
+  FS[(Local résumé storage)]
+  EMB[all-MiniLM-L6-v2, local]
+  LLM{{LLM chain: Gemini → Groq → OpenRouter, behind a cache + validation harness}}
   C & RC --> AUTH --> API
   API -- X-Service-Token --> PARSE & GRAPH & RET & ASSIST
   API --> MONGO
@@ -33,14 +33,12 @@ flowchart LR
   GRAPH --> MONGO & EMB & LLM
   RET --> QD & EMB
   ASSIST --> MONGO & LLM
-  classDef r fill:#e8f4ff,stroke:#3b82f6;
 ```
 
 **Decision: one Python service, not microservices.** ML, embeddings and LangGraph are Python-native.
-Next.js keeps auth, tenancy and UI. Kafka, Redis and Kubernetes were rejected as unneeded at this
-scale. Analysis runs as a FastAPI background task with status polling. *Limitation:* in-process
-tasks are lost if the service restarts mid-analysis. The application stays `processing` and the
-recruiter can press **Re-run analysis**. A durable queue is future work.
+Next.js keeps auth, tenancy and UI. Slow analyses leave the request: they are events on Kafka consumed by a worker
+group (section 11), or asynchronous Lambda invocations in the deployment, with an in-process fallback so a request
+is never dropped.
 
 ## 2. Résumé ingestion
 
@@ -109,7 +107,7 @@ flowchart TD
 - **Scoring:** credit is demonstrated 1.0, related 0.6, listed_only 0.25, not_found 0, with required items weighted 1.0 and preferred 0.5. Cumulative weights are experience 0.45, skills 0.35, education 0.10 (only if required), achievements 0.10. Links are excluded. *This is evidence coverage, not a prediction.*
 - **Quality gate:** removes strengths that lack evidence IDs, contradictions, protected-attribute and hiring-decision sentences; checks schema and numeric ranges; rates reliability from parse confidence, fallback modes, correction count and injection flags.
 - **Why not seven LLM calls:** verification, scoring, achievements and quality are deterministic, which makes them cheaper, testable and reproducible. A typical analysis makes 2–3 LLM calls (skills, experience, synthesis; education only when required), plus 1 per new job and 1 per new résumé, both cached.
-- **Determinism harness:** a validated-only response cache, temperature 0 with a fixed seed, deterministic format normalisation, one repair, escalation to the next provider, then a rules fallback marked `degraded`. See MODEL_AND_EMBEDDING_NOTES.
+- **Determinism harness:** a validated-only response cache, temperature 0 with a fixed seed, deterministic format normalisation, one repair, escalation to the next provider, then a rules fallback marked `degraded`. See [`MODELS.md`](MODELS.md).
 
 ## 7. Application lifecycle
 
@@ -137,7 +135,7 @@ context. When no application is selected, it uses the top 3 analysed applicants 
 text is marked untrusted, and injection-flagged résumés are called out.
 
 ## 9. Fairness evaluation workflow
-See `FAIRNESS_EVALUATION.md`. In short: a separate script generates a synthetic population with
+See [`FAIRNESS.md`](FAIRNESS.md). In short: a separate script generates a synthetic population with
 equal qualification, scores it with the production evidence/embedding layer, computes AIF360 metrics
 with bootstrap CIs and name-swap counterfactuals, and demonstrates Reject Option Classification.
 It is never run on real applicants or used to score individuals.
@@ -178,8 +176,8 @@ per-requirement status, cited line, job-ad echo and an honest tip; stored per (r
 ## Component rationale (short)
 | Component | Problem | Alternatives considered | Why chosen | Limits |
 |---|---|---|---|---|
-| FastAPI service | n8n gone; ML in Python | Next.js-only (no Python ML), local n8n (no workflow export) | version-controlled, testable | single process |
+| FastAPI service | ML and agents are Python-native | Next.js-only (no Python ML), a workflow tool | version-controlled, testable | one more service to run |
 | LangGraph | multi-step agentic flow with retry | plain functions | explicit graph, parallel superstep, conditional retry, trace | no checkpointing (not needed; idempotent re-run instead) |
-| MiniLM + Qdrant | reproducible retrieval | OpenAI embeddings, FAISS | original notebook choice, free, local; Qdrant gives filtering and persistence | 256-token limit; modest recall |
-| Gemini | reasoning steps | OpenAI (no key), local LLM | user's existing keys; gen-ed client already hardened | external dependency, 503 spikes, latency |
-| Deterministic scoring | explainable, stable numbers | LLM scores (n8n, gen-ed) | auditable formula, unit-tested | coarse credit levels |
+| MiniLM + Qdrant / Atlas Vector Search | reproducible retrieval | OpenAI embeddings, FAISS | free, local, reproducible; filtering and persistence | 256-token limit; modest recall |
+| Gemini → Groq → OpenRouter | reasoning steps | one provider, local LLM | free tiers, failover across providers | external dependency, rate limits, latency |
+| Deterministic scoring | explainable, stable numbers | model-produced scores | auditable formula, unit-tested | coarse credit levels |

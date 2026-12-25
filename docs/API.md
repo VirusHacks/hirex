@@ -34,7 +34,7 @@ Errors are `{error}` with 400/401/403/404/409/413/415/422/503/504.
 | `POST /v1/admin/reindex` | rebuild both vector indexes |
 | `GET /v1/fairness/report` | latest AIF360 audit JSON |
 
-## Persisted `Application.aiAnalysis` (superset of the original n8n output)
+## Persisted `Application.aiAnalysis`
 
 ```jsonc
 {
@@ -60,6 +60,6 @@ Errors are `{error}` with 400/401/403/404/409/413/415/422/503/504.
 ```
 
 `Application.cosine` holds `requirement_coverage` (cosine-based, robust to unrelated content; see
-`FAIRNESS_EVALUATION.md`). `education_certifications` is `null` when the job states no education
+[`FAIRNESS.md`](FAIRNESS.md)). `education_certifications` is `null` when the job states no education
 requirement. Other new fields: `resumeDoc`, `analysisStatus` (queued, processing, complete or
 failed), `analysisError`, `notes[]`, and a unique index on (job, user).

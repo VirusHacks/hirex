@@ -37,8 +37,7 @@ backend/
   eval/                  reproducible evaluations; reports/ holds the latest JSON/MD results
   fairness/              IBM AIF360 audit
   demo/                  fictional dataset, résumé renderer, seed scripts (seed.py, seed_jake.py)
-  legacy/                the original Flask cosine service, kept for reference only
-docs/restoration/        architecture, audit, accuracy, fairness, API contracts, verified facts
+docs/                    ARCHITECTURE, EVALUATION, FAIRNESS, CLAIMS (verified numbers), API, DEMO, MODELS
 docs/DEPLOYMENT.md       the live deployment: Lambda + Atlas (data and vectors) + Vercel
 docs/readme/             README images and the scripts that build them
 video-production/        how the demo film was made (sources only; media stays local)
@@ -86,7 +85,7 @@ The Python env has no `pip`; install with `uv pip install --python backend/.venv
 ## Claims and numbers
 
 Any number quoted in docs, UI copy or the film must come from a report in `backend/eval/reports` or
-`backend/fairness/reports`. [`docs/restoration/VIDEO_FACTS.md`](docs/restoration/VIDEO_FACTS.md) lists each verified
+`backend/fairness/reports`. [`docs/CLAIMS.md`](docs/CLAIMS.md) lists each verified
 number with its JSON key, and a **"Do NOT claim"** list (for example: Plain AI is more accurate on short clean
 résumés; the in-sample attack numbers are not generalisation results). Respect it.
 

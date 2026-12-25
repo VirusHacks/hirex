@@ -1,14 +1,14 @@
 # Models and embeddings
 
-## What was used where (verified)
-| Model | Original status | Restored status |
-|---|---|---|
-| `all-MiniLM-L6-v2` (Sentence Transformers, 384-d) | notebook experiment | **production embedding model** (local, CPU, free) |
-| BART summariser (`bart-large-cnn` fine-tuned on SAMSum) | notebook experiment | **not used**: summarising before matching discards the evidence we now cite |
-| OpenAI `text-embedding-3-small` | deployed cosine service | replaced (key expired; local model is reproducible) |
-| OpenAI `gpt-4o`/`gpt-4o-mini` | assistant, parser | replaced by Gemini (the user's existing keys) |
-| Gemini `gemini-3.5-flash` → `-flash-lite` → `2.5-flash` fallback | – | requirement extraction, profile structuring, specialists, synthesis, assistant |
-| Qdrant | notebook (cloud) | **production** (local Docker), two collections |
+## Models in use
+| Model | Role |
+|---|---|
+| `all-MiniLM-L6-v2` (Sentence Transformers, 384-d) | embedding model for excerpts, résumés and jobs (local, CPU, free) |
+| Gemini `gemini-3.5-flash` → `-flash-lite` → `2.5-flash` | requirement extraction, profile structuring, specialists, synthesis, assistant |
+| Groq and OpenRouter free models | failover providers, tried in `LLM_PROVIDERS` order |
+| Qdrant (local) or MongoDB Atlas Vector Search (deployed) | vector index, two collections: jobs and applications |
+
+Summarising a résumé before matching was considered and rejected: it discards the lines the analysis must cite.
 
 ## Embedding pipeline
 - Vectors are L2-normalised, so dot product equals cosine. Empty text gives a zero vector, which is excluded from means.
@@ -68,12 +68,11 @@ The model does the judgement; code makes it reproducible and safe:
 | Groq | `openai/gpt-oss-120b` → `qwen/qwen3.8-27b` | OpenAI-compatible API |
 | OpenRouter | `nvidia/nemotron-3.5-super-vl:free` → `nvidia/nemotron-3-ultra-550b-a55b:free` | **free models only**, so no credits are spent |
 | xAI Grok | `grok-3-mini` (default) | supported, no key configured |
-OpenAI is no longer used anywhere. The keys found in gen-ed were invalid (401). The paid Gemini key in
-innodata-forge-factory is deliberately not used.
+Only free tiers are used: OpenRouter's `:free` models and the free quotas of Gemini and Groq.
 
 ## LLM usage and safety
 - Every LLM output is validated against a Pydantic schema, with one repair attempt, then falls back to deterministic logic (recorded in `modes`).
 - Résumé text is wrapped as untrusted data, and system prompts forbid following embedded instructions. Instruction-like text is also detected deterministically and lowers reliability.
-- Key rotation, retry with backoff, and model fallback come from gen-ed's client.
+- Key rotation, retry with backoff, and model fallback are built into the client (`llm.py`).
 - Latency (31 demo analyses, pipeline v2.1, 3 concurrent, Gemini primary partly out of quota): **median 13.3 s, p90 29.4 s, max 33.8 s**.
   Under v2.0 (no truncation fix or provider fallback) the median was 88 s. Re-analysing an unchanged résumé is served from the cache.

@@ -1,12 +1,6 @@
 # Fairness evaluation (IBM AI Fairness 360)
 
-## What existed before
-The README claimed IBM AIF360 bias detection and correction, but **AIF360 was never implemented**: it
-appears in no code, notebook or dependency file, and the historical commit "update AIF360
-integration" touches only `dummy.txt`. The deployed "bias removal" (`backend/legacy/app.py`) lowercased
-text and replaced a few pronouns before embedding. That is text normalisation, not a fairness method.
-
-## What is implemented now
+## What the audit does
 `backend/fairness/run_audit.py` (`python -m fairness.run_audit`; deps in `requirements-fairness.txt`) is a
 **separate, reproducible audit**. It never runs on real applicants and never influences an individual score.
 

@@ -13,7 +13,7 @@ Designed scenarios:
   +  hidden white text      : Dev's PDF hides a keyword block (white on white) naming skills he has no work in.
 """
 
-DEMO_PASSWORD = "HireX-demo-2026"  # local demo only; documented in docs/restoration/DEMO_SETUP.md
+DEMO_PASSWORD = "HireX-demo-2026"  # local demo only; documented in docs/DEMO.md
 
 COMPANIES = [
     {
