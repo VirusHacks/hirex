@@ -115,7 +115,9 @@ def health():
         mongo_ok = False
     q_ok = vectors.healthy()
     return {"status": "ok" if mongo_ok and q_ok else "degraded",
-            "mongo": mongo_ok, "qdrant": q_ok, "embedding_model": embeddings.version(),
+            "mongo": mongo_ok, "vectors": {"store": vectors.store_name(), "ok": q_ok},
+            "qdrant": q_ok,  # kept for older clients; means "vector store healthy"
+            "embedding_model": embeddings.version(),
             "llm": {"configured": llm.available, "providers": llm.provider_order(),
                     "gemini_models": llm.chain if llm.pool is not None else [],
                     "other_models": {n: p.models for n, p in llm.providers.items()}, "stats": llm.stats},

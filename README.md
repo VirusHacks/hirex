@@ -4,6 +4,8 @@
 
 Candidates now ask an AI to tailor their résumé to each job ad. Recruiters ask an AI to screen the pile. When both sides use AI, the screen stops measuring the person and starts measuring how well the résumé was written for the screen. HireX keeps the model but takes away its last word: the model judges evidence, plain code checks every citation, and a fixed formula computes the score.
 
+**Live demo:** <https://hirex-dusky.vercel.app> (fictional data; the first request after a quiet spell wakes the AI service and can take up to a minute) · **Demo film:** [latest release](../../releases/latest)
+
 [AI versus AI](#ai-versus-ai) · [Recruiter side](#see-it-work-recruiter-side) · [Candidate side](#candidate-side) · [How the AI works](#how-the-ai-works) · [Architecture](#architecture) · [Measured](#measured) · [What to rely on](#what-to-rely-on) · [Run it locally](#run-it-locally) · [API](#api) · [Find the code](#find-the-code) · [For AI agents](AGENTS.md)
 
 [![HireX. A recruiter's requirement-by-requirement evidence view with job-ad echo notes, and a candidate's Check my résumé result showing the same four flagged lines.](docs/readme/hero.jpg)](docs/readme/hero.jpg)
@@ -182,12 +184,12 @@ sequenceDiagram
 | **Agents** | LangGraph | 12-node analysis graph, 5 parallel specialists, retry on failed verification | [`agents.py`](backend/hirex/agents.py) |
 | **Verification** | Plain Python | Citation checks, tiering, scoring formula, job-ad echo | [`evidence.py`](backend/hirex/evidence.py) |
 | **Embeddings** | sentence-transformers `all-MiniLM-L6-v2` (384-d) | Retrieval per requirement; search in both directions | [`embeddings.py`](backend/hirex/embeddings.py) |
-| **Vectors** | Qdrant | Résumé and job vectors | [`vectors.py`](backend/hirex/vectors.py) |
+| **Vectors** | Qdrant (local) · MongoDB Atlas Vector Search (deployed, `VECTOR_STORE=atlas`) | Résumé and job vectors, same API for both | [`vectors.py`](backend/hirex/vectors.py) |
 | **Queue** | Apache Kafka 3.9 (KRaft) · confluent-kafka | Analysis requests, worker group, completion events | [`queue.py`](backend/hirex/queue.py) · [`worker.py`](backend/hirex/worker.py) |
 | **Models** | Gemini 3.5 Flash family · Groq · OpenRouter free models | Requirement extraction, specialists, synthesis, assistant | [`llm.py`](backend/hirex/llm.py) · [`config.py`](backend/hirex/config.py) |
 | **Fairness** | IBM AIF360 | Counterfactual and group-fairness audit | [`backend/fairness`](backend/fairness) |
 | **Quality** | pytest · Playwright · evaluation harness | 54 backend tests, browser E2E, reproducible evaluations | [`backend/tests`](backend/tests) · [`backend/eval`](backend/eval) |
-| **Delivery** | Docker Compose | Mongo, Qdrant, Kafka; optional full stack | [`docker-compose.yml`](docker-compose.yml) |
+| **Delivery** | Docker Compose · AWS Lambda · Vercel | Local stack; the live demo runs on Lambda + Atlas + Vercel | [`docker-compose.yml`](docker-compose.yml) · [`DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
 
 ## Measured
 
@@ -251,6 +253,8 @@ Open <http://localhost:3000>. Recruiter `recruiter@tarang.test` · candidate `as
 **Models.** Any of `GEMINI_API_KEY(S)`, `GROQ_API_KEY` or `OPENROUTER_API_KEY` (free models work) enables requirement extraction, the specialists, summaries, interview questions and the assistant. Providers are tried in `LLM_PROVIDERS` order. With no key, everything except the assistant still runs on deterministic fallbacks, marked `degraded`. Without `KAFKA_BOOTSTRAP`, analyses run in-process.
 
 **Full Docker:** `docker compose --profile full up --build` (the embedding model is baked into the AI image).
+
+**Deploying:** the live demo runs the AI service on AWS Lambda (analyses dispatched as asynchronous self-invocations), MongoDB Atlas for data **and** vectors (`VECTOR_STORE=atlas`), and the web app on Vercel, all in `us-east-1`. Steps, environment and costs: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ### Checks
 

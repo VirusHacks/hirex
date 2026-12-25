@@ -19,6 +19,8 @@ def _list(name: str, default: str = "") -> list[str]:
 @dataclass(frozen=True)
 class Settings:
     mongodb_uri: str = os.getenv("MONGODB_URI", "mongodb://localhost:27017/hirex")
+    # "qdrant" (default, local dev and Docker) or "atlas" (MongoDB Atlas Vector Search: one database for everything)
+    vector_store: str = os.getenv("VECTOR_STORE", "qdrant").strip().lower()
     qdrant_url: str = os.getenv("QDRANT_URL", "http://localhost:6333")
     # Atlas replica-set discovery from a cold container can take several seconds; local Mongo answers at once.
     mongo_timeout_ms: int = int(os.getenv("MONGO_TIMEOUT_MS", "4000"))

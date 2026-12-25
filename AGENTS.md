@@ -29,7 +29,7 @@ backend/
     llm.py               provider failover, schema validation and repair, validated cache
     understanding.py     job requirement extraction, résumé profile
     parsing.py           PDF/DOCX → excerpts
-    embeddings.py        MiniLM embeddings; vectors.py: Qdrant
+    embeddings.py        MiniLM embeddings; vectors.py: Qdrant or Atlas Vector Search (VECTOR_STORE)
     queue.py, worker.py  Kafka producer/topics and the consumer-group worker
     service.py           ingestion, search, résumé check, assistant
     config.py            all settings from env (frozen dataclass)
@@ -39,6 +39,7 @@ backend/
   demo/                  fictional dataset, résumé renderer, seed scripts (seed.py, seed_jake.py)
   legacy/                the original Flask cosine service, kept for reference only
 docs/restoration/        architecture, audit, accuracy, fairness, API contracts, verified facts
+docs/DEPLOYMENT.md       the live deployment: Lambda + Atlas (data and vectors) + Vercel
 docs/readme/             README images and the scripts that build them
 video-production/        how the demo film was made (sources only; media stays local)
 ```
@@ -77,7 +78,9 @@ The Python env has no `pip`; install with `uv pip install --python backend/.venv
    service. The AI service requires `X-Service-Token`.
 9. **No secrets in git.** Keys live in `backend/.env` and `frontend/.env.local` (both ignored). Never print them,
    never commit them, never hardcode them. Use only free model tiers unless the owner says otherwise.
-10. **Version bumps.** Changing a prompt: bump `prompt_version` in `config.py` (it keys the LLM cache). Changing
+10. **Two deploy targets.** `vectors.py` must keep the same behaviour on Qdrant and on Atlas Vector Search (raw
+    cosine scores, tenant filters). On Lambda nothing may run after a response: use `queue.invoke_analysis`.
+11. **Version bumps.** Changing a prompt: bump `prompt_version` in `config.py` (it keys the LLM cache). Changing
     post-processing only: bump `pipeline_version`.
 
 ## Claims and numbers
