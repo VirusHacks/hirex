@@ -6,6 +6,7 @@ import { Sparkles, Loader2, ChevronDown, ChevronUp } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import ResumeCheck from "@/components/jobs/ResumeCheck"
 
 // Candidate → jobs semantic retrieval (HireX AI service). Explains each match with the résumé
 // excerpts closest to the job's requirements, and shows the least-covered requirements as gaps.
@@ -98,11 +99,14 @@ export default function RecommendedJobs({ jobs = [], onApply }) {
                     )}
                   </div>
                 )}
-                {onApply && (
-                  <Button size="sm" className="mt-3" onClick={() => onApply(full)}>
-                    Apply
-                  </Button>
-                )}
+                <div className="mt-3 flex gap-2">
+                  <ResumeCheck jobId={r.jobId} jobTitle={r.title} />
+                  {onApply && (
+                    <Button size="sm" onClick={() => onApply(full)}>
+                      Apply
+                    </Button>
+                  )}
+                </div>
               </div>
             )
           })}

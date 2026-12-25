@@ -145,8 +145,11 @@ def test_interrupted_analyses_are_requeued_on_startup(monkeypatch):
     from hirex import api, service
     from hirex.store import db
 
+    from hirex import queue
+
     called = []
     monkeypatch.setattr(service, "analyze_application", lambda app_id: called.append(app_id))
+    monkeypatch.setattr(queue, "enabled", lambda: False)                  # in-process mode
     doc = {"_id": ObjectId(), "job": ObjectId(), "user": ObjectId(), "company": ObjectId(), "fullName": "Restart Test",
            "email": "restart@example.test", "phone": "0", "analysisStatus": "processing"}
     db().applications.insert_one(doc)
@@ -157,6 +160,11 @@ def test_interrupted_analyses_are_requeued_on_startup(monkeypatch):
                 break
             _t.sleep(0.05)
         assert str(doc["_id"]) in called
+        published = []                                                    # Kafka mode: re-published, not run inline
+        monkeypatch.setattr(queue, "enabled", lambda: True)
+        monkeypatch.setattr(queue, "enqueue_analysis", lambda app_id, reason="": published.append((app_id, reason)))
+        api._requeue_interrupted()
+        assert (str(doc["_id"]), "restart-recovery") in published
     finally:
         db().applications.delete_one({"_id": doc["_id"]})
 
@@ -183,3 +191,29 @@ def test_withdraw_deletes_resume_doc_vector_and_unshared_file(client, sample_pdf
         assert not (settings.storage_dir / doc["filePath"]).exists()
     finally:
         db().applications.delete_one({"_id": app_id})
+
+
+def test_resume_check_candidate_self_check(client, no_llm):
+    """Candidate self-check: own profile résumé vs one job, every verdict cites an excerpt, tips are honest,
+    a keyword-only skill is never 'demonstrated', and a user without a résumé gets a clear status."""
+    from hirex.store import db
+
+    d = db()
+    asha = d.users.find_one({"email": "asha.verma@candidates.test"})
+    pay = d.jobs.find_one({"title": "Backend Software Engineer — Payments"})
+    d.resumechecks.delete_many({"job": pay["_id"]})
+    r = client.post(f"/v1/candidates/{asha['_id']}/check", headers=H(), json={"job_id": str(pay["_id"])})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["status"] == "ok" and 0 <= body["score"] <= 100 and body["requirements"]
+    for q in body["requirements"]:
+        assert q["status"] in ("demonstrated", "related", "listed_only", "not_found")
+        if q["status"] in ("demonstrated", "related"):
+            assert q["excerpt"] and q["quote"]          # every credited requirement cites a line
+        if q["status"] != "demonstrated":
+            assert q["tip"]
+    assert set(body["improve_first"]) <= {q["id"] for q in body["requirements"] if q["status"] != "demonstrated"}
+    none = client.post("/v1/candidates/000000000000000000000000/check", headers=H(), json={"job_id": str(pay["_id"])})
+    assert none.json()["status"] == "no_resume"
+    missing = client.post(f"/v1/candidates/{asha['_id']}/check", headers=H(), json={"job_id": "000000000000000000000000"})
+    assert missing.status_code == 404

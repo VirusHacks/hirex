@@ -180,3 +180,23 @@ def test_bare_skill_assertion_in_experience_downgraded_to_listed_only():
     )
     assert out[0].status == "listed_only"
     assert any(c["issue"] == "assertion_without_work" for c in corr)
+
+
+def test_jd_echo_flags_lines_copying_distinctive_ad_phrases():
+    from hirex import evidence as ev
+
+    job = {"description": "Build the internal APIs behind merchant onboarding and reporting.",
+           "requirements": "Building REST APIs in Python with FastAPI or Flask\nWriting automated tests (pytest or similar)",
+           "responsibilities": "Own background jobs for reporting exports"}
+    others = ["Building REST APIs in Go for payments", "Design REST APIs and write automated tests in Java"]
+    chunks = [
+        {"id": "E1", "section": "header", "text": "merchant onboarding and reporting"},
+        {"id": "E2", "section": "experience", "text": "• Built REST APIs in Flask for a campus app"},
+        {"id": "E3", "section": "projects", "text": "• Served backend services for merchant onboarding and reporting"},
+        {"id": "E4", "section": "skills", "text": "Skills: merchant onboarding and reporting, pytest"},
+        {"id": "E5", "section": "experience", "text": "• Wrote automated tests using pytest for every endpoint"},
+    ]
+    out = ev.jd_echo(job, chunks, others)
+    assert set(out) == {"E3", "E5"}                 # header and skills lists never flagged; generic phrasing not flagged
+    assert out["E3"] == ["merchant onboarding and reporting"]
+    assert "pytest" in out["E5"][0]

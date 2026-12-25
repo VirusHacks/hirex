@@ -23,7 +23,7 @@ export default function ApplicationModal({ job, userProfile, onClose }) {
   const [formData, setFormData] = useState({
     fullName: userProfile?.name || "",
     email: userProfile?.email || "",
-    phone: userProfile?.phone || "",
+    phone: userProfile?.phone || userProfile?.phoneNumber || "",
     resume: userProfile?.resume || null,
   })
   const [errors, setErrors] = useState({})

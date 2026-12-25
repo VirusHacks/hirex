@@ -20,6 +20,8 @@ def _list(name: str, default: str = "") -> list[str]:
 class Settings:
     mongodb_uri: str = os.getenv("MONGODB_URI", "mongodb://localhost:27017/hirex")
     qdrant_url: str = os.getenv("QDRANT_URL", "http://localhost:6333")
+    kafka_bootstrap: str = os.getenv("KAFKA_BOOTSTRAP", "")          # empty → in-process background analyses
+    kafka_partitions: int = int(os.getenv("KAFKA_PARTITIONS", "6"))  # max useful analysis workers
     storage_dir: Path = Path(os.getenv("STORAGE_DIR", str(BACKEND_DIR / "data" / "resumes")))
     # Shared secret between the Next.js server and this service. Empty = dev mode (no check).
     service_token: str = os.getenv("HIREX_SERVICE_TOKEN", "")
@@ -49,10 +51,14 @@ class Settings:
         _list("GROQ_API_KEYS") + _list("GROQ_API_KEY"))))
     groq_models: list[str] = field(default_factory=lambda: _list("GROQ_MODELS", "llama-3.3-70b-versatile"))
     compat_timeout_s: float = float(os.getenv("LLM_REQUEST_TIMEOUT", "60"))
+    llm_cache: bool = os.getenv("LLM_CACHE", "on").lower() not in ("off", "0", "false", "no")  # off: always call the model
 
     max_upload_bytes: int = int(os.getenv("MAX_UPLOAD_MB", "5")) * 1024 * 1024
     # Pipeline version is stored with every analysis so stale results can be detected.
-    pipeline_version: str = "hirex-analysis/2.2"
+    pipeline_version: str = "hirex-analysis/2.3"
+    # LLM answers are cached per prompt version, not per pipeline version: deterministic post-processing changes
+    # (like 2.3's job-description echo flags) must not invalidate model answers. Bump this when any prompt changes.
+    prompt_version: str = "hirex-analysis/2.2"
 
     @property
     def llm_enabled(self) -> bool:

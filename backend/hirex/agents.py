@@ -507,6 +507,25 @@ def build_graph():
 _graph = None
 
 
+ECHO_NOTABLE = 2   # lines; 2.1% of 799 real résumés reach this (eval/run_jd_echo.py)
+
+
+def _jd_echo(job: dict, resume_doc: dict) -> dict:
+    """Job-ad echo flags (deterministic). Background = every other job ad in the store."""
+    try:
+        from .store import db
+
+        others = [ev.job_text(j) for j in db().jobs.find({"_id": {"$ne": job.get("_id")}},
+                                                          {"description": 1, "requirements": 1, "responsibilities": 1})]
+    except Exception:
+        others = []
+    try:
+        return ev.jd_echo(job, resume_doc["chunks"], others)
+    except Exception as e:  # never fail an analysis over an advisory flag
+        log.warning("jd echo skipped: %s", e)
+        return {}
+
+
 def run_analysis(job: dict, resume_doc: dict) -> dict:
     """Execute the graph and assemble the persisted `aiAnalysis` document."""
     global _graph
@@ -518,6 +537,7 @@ def run_analysis(job: dict, resume_doc: dict) -> dict:
     by_id = {c["id"]: c for c in resume_doc["chunks"]}
     vmap = {v["requirement_id"]: v for v in state["verified"]}
     retrieval = state["retrieval"]
+    echo = _jd_echo(job, resume_doc)
     requirements = []
     for r in job_profile.requirements:
         v = vmap.get(r.id, {})
@@ -527,8 +547,24 @@ def run_analysis(job: dict, resume_doc: dict) -> dict:
             "evidence": [{"id": e, "section": by_id[e]["section"], "text": by_id[e]["text"][:400]}
                          for e in v.get("evidence_ids", []) if e in by_id],
             "best_similarity": retrieval.get(r.id, {}).get("best_similarity"),
+            "echo": [p for e in v.get("evidence_ids", []) for p in echo.get(e, [])]
+                    if v.get("status") in ("demonstrated", "related") else [],
         })
     syn, scores, quality = state["synthesis"], state["scores"], state["quality"]
+    clarifications = list(syn.get("clarifications", []))
+    for r in requirements:
+        if r["echo"]:
+            clarifications.append({"requirement": r["text"], "source": "jd_echo",
+                                   "what_to_clarify": f"The cited line repeats the job ad's wording (“{r['echo'][0]}”). "
+                                                      "Ask for a concrete example of this work."})
+    echo_summary = {"lines": [{"excerpt": e, "phrases": p, "text": by_id[e]["text"][:240]} for e, p in echo.items() if e in by_id],
+                    "count": len(echo), "notable": len(echo) >= ECHO_NOTABLE}
+    if echo_summary["notable"]:
+        rel = dict(quality.get("reliability") or {"level": "high", "reasons": []})
+        rel["reasons"] = list(rel.get("reasons", [])) + [
+            f"Résumé repeats distinctive phrases from this job ad in {len(echo)} places (about 2% of real résumés "
+            f"do this 2+ times): verify those lines in the interview."]
+        quality = {**quality, "reliability": rel}
     relevant_projects = []
     for p in (state.get("experience") or {}).get("relevant_projects", []):
         ids = [e for e in p.get("evidence_ids", []) if e in by_id]
@@ -547,7 +583,8 @@ def run_analysis(job: dict, resume_doc: dict) -> dict:
         # --- evidence-based extensions ---
         "requirements": requirements,
         "strengths": syn.get("strengths", []),
-        "clarifications": syn.get("clarifications", []),
+        "clarifications": clarifications,
+        "jd_echo": echo_summary,
         "interview_questions": syn.get("interview_questions", []),
         "relevant_projects": relevant_projects,
         "achievements": state.get("achievements_verified", []),

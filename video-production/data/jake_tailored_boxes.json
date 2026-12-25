@@ -1,0 +1,34 @@
+{
+ "page_w": 1530,
+ "page_h": 1980,
+ "boxes": [
+  {
+   "phrase": "Wrote automated tests using pytest",
+   "x": 188.0,
+   "y": 669.7,
+   "w": 350.0,
+   "h": 25.0
+  },
+  {
+   "phrase": "deployment to cloud platforms",
+   "x": 1089.9,
+   "y": 1389.9,
+   "w": 307.6,
+   "h": 25.0
+  },
+  {
+   "phrase": "maintained production monitoring",
+   "x": 808.0,
+   "y": 1012.2,
+   "w": 343.0,
+   "h": 25.0
+  },
+  {
+   "phrase": "merchant onboarding and reporting",
+   "x": 993.5,
+   "y": 1296.2,
+   "w": 353.4,
+   "h": 25.0
+  }
+ ]
+}

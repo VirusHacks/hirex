@@ -153,6 +153,28 @@ It is never run on real applicants or used to score individuals.
 | AI service down | Next returns 503 with a clear message; the application is marked `failed`, retry available |
 | Mongo down | health reports `degraded`; Next `dbConnect` errors without killing the server |
 
+## 11. Job queue on Kafka (2.3)
+`POST /v1/applications/{id}/analyze` publishes an event to `hirex.analysis.requests` (key = application id, 6
+partitions; idempotent producer, acks=all, flushed before the 202). Worker processes (`hirex/worker.py`) form the
+consumer group `hirex-analysis-workers`, run `service.analyze_application`, commit the offset only after the result is
+saved (at-least-once) and publish `hirex.analysis.completed`. A redelivered request for an application analysed after
+the request was made is skipped. On API restart, interrupted analyses are re-published. If Kafka refuses a request the
+API analyses in-process rather than dropping it; without `KAFKA_BOOTSTRAP` everything runs in-process.
+Throughput (`eval/run_queue_benchmark.py`): 12 real analyses, 1 worker 150.5 s, 3 workers 38.2 s.
+LLM answers are cached per **prompt version** (`settings.prompt_version`), not pipeline version, so deterministic
+post-processing changes do not invalidate model answers.
+
+## 12. Job-ad echo flag (2.3)
+`evidence.jd_echo` marks work/summary lines that share a three-content-word phrase distinctive to the job ad (absent
+from every other ad). Flags attach to requirements whose evidence relies on those lines, add an interview
+clarification, and at two or more lines add a reliability note. The score is unchanged: echo is a reason to ask, not
+proof. Base rate on 799 real résumés vs their own ads: 93.2% zero lines, 4.6% one, 2.1% two or more
+(`eval/run_jd_echo.py`).
+
+## 13. Candidate résumé check (2.3)
+`POST /v1/candidates/{id}/check` runs the same graph on the candidate's own profile résumé against one job and returns
+per-requirement status, cited line, job-ad echo and an honest tip; stored per (résumé, job, pipeline version).
+
 ## Component rationale (short)
 | Component | Problem | Alternatives considered | Why chosen | Limits |
 |---|---|---|---|---|

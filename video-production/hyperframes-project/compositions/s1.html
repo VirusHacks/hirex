@@ -1,0 +1,116 @@
+<template>
+  <style>
+
+#root { position: absolute; inset: 0; overflow: hidden; background: #FFFFFF; color: #141414; font-family: 'Inter', sans-serif; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.w { display: inline-block; }
+.card { position: absolute; background: #FFFFFF; border: 1.5px solid #E5E5E5; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+.pill { display: inline-flex; align-items: center; height: 42px; padding: 0 16px; border-radius: 999px; font-size: 28px; font-weight: 600; white-space: nowrap; }
+.p-dem { color: #15803D; background: #DCFCE7; } .p-rel { color: #2563EB; background: #DBEAFE; }
+.p-lst { color: #B45309; background: #FEF3C7; } .p-nf { color: #6B6B6B; background: #F4F4F4; }
+.p-red { color: #DC2626; background: #FEE2E2; }
+.chip { display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; background: #F1F1EF; border: 1.5px solid #E5E5E5;
+         font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; color: #141414; white-space: nowrap; }
+.title { font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+.label { font-size: 30px; font-weight: 500; color: #6B6B6B; }
+/* product window: light browser frame on the white stage */
+.win { position: absolute; left: 160px; top: 70px; width: 1600px; height: 940px; border-radius: 14px; background: #FFFFFF;
+        border: 1.5px solid #DADADA; box-shadow: 0 24px 60px rgba(0,0,0,0.12); overflow: hidden; }
+.win .bar { position: absolute; left: 0; right: 0; top: 0; height: 40px; background: #F3F3F3; border-bottom: 1.5px solid #E5E5E5;
+             display: flex; align-items: center; gap: 9px; padding-left: 16px; }
+.win .bar i { width: 13px; height: 13px; border-radius: 50%; background: #D4D4D4; display: inline-block; }
+.win .bar .url { margin-left: 18px; height: 26px; padding: 0 14px; border-radius: 7px; background: #FFFFFF; color: #6B6B6B;
+                  font-family: 'JetBrains Mono', monospace; font-size: 15px; display: flex; align-items: center; }
+.win .vp { position: absolute; left: 0; top: 40px; width: 1600px; height: 900px; overflow: hidden; background: #FFFFFF; }
+.cam { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+.cam video { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; object-fit: cover; }
+
+
+.cap { position: absolute; left: 160px; top: 1022px; height: 46px; display: flex; align-items: center; gap: 12px;
+        font-size: 30px; font-weight: 600; color: #141414; opacity: 0; white-space: nowrap; }
+.cap b { font-weight: 800; } .cap .dot { width: 12px; height: 12px; border-radius: 50%; background: #15803D; }
+.cap .dot.amb { background: #B45309; }
+.stage { position: absolute; inset: 0; background: #F4F4F2; }
+
+    .pg { position: absolute; top: 40px; left: 578px; background: #fff; box-shadow: 0 18px 50px rgba(0,0,0,0.13); overflow: hidden; }
+    .pg img { position: absolute; left: 0; top: 0; }
+    #s1-b { opacity: 0; }
+    .hl { position: absolute; background: rgba(245,158,11,0.32); border-bottom: 3px solid #B45309; opacity: 0; }
+    .tg { position: absolute; left: 50%; top: 990px; transform: translateX(-50%); padding: 12px 22px; border-radius: 10px; background: #141414; color: #fff;
+           font-size: 28px; font-weight: 600; white-space: nowrap; opacity: 0; }
+    .tg.amber { background: #B45309; }
+    #s1-chat { left: 1080px; top: 300px; width: 700px; padding: 28px 32px; opacity: 0; }
+    .ck { font-size: 28px; font-weight: 600; color: #6B6B6B; } .cq { font-size: 34px; font-weight: 700; margin-top: 12px; line-height: 1.3; }
+    .cm { display: flex; align-items: center; gap: 12px; font-size: 28px; font-weight: 600; margin-top: 18px; color: #6B6B6B; }
+    .dotm { width: 16px; height: 16px; border-radius: 50%; background: #141414; }
+    #s1-meters { left: 1080px; top: 330px; width: 720px; padding: 30px 34px; opacity: 0; }
+    .mt { font-size: 30px; font-weight: 700; } .mr { margin-top: 26px; opacity: 0; }
+    .ml { font-size: 30px; font-weight: 600; color: #6B6B6B; } .mv { font-size: 64px; font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; }
+    .mv { white-space: nowrap; } .mv .b { color: #6B6B6B; } .mv .a.red { color: #DC2626; }
+    #s1-ava { position: absolute; left: 1080px; top: 760px; font-size: 76px; font-weight: 800; letter-spacing: -0.03em; opacity: 0; }
+    .big { white-space: nowrap; }
+    #s1-title { position: absolute; inset: 0; background: #111111; opacity: 0; }
+    #s1-title .tw { position: absolute; left: 160px; top: 390px; color: #fff; font-size: 150px; font-weight: 800; letter-spacing: -0.05em; }
+    #s1-title .tw span { color: #4ADE80; }
+    #s1-title .ts { position: absolute; left: 166px; top: 590px; color: #D4D4D4; font-size: 44px; font-weight: 600; }
+    
+  </style>
+  <div id="root" data-composition-id="s1" data-start="0" data-duration="27.730" data-width="1920" data-height="1080">
+
+    <div class="stage"></div>
+    <div id="s1-a" class="pg" style="width:765px;height:990px"><img src="assets/img/jake_page.png" style="width:765px" alt="Jake Ryan's résumé"></div>
+    <div id="s1-b" class="pg" style="width:765px;height:990px"><img src="assets/img/jake_tailored_page.png" style="width:765px" alt="AI-tailored version"><div class="hl" style="left:88px;top:331px;width:187px;height:20px"></div><div class="hl" style="left:539px;top:691px;width:166px;height:20px"></div><div class="hl" style="left:398px;top:502px;width:184px;height:20px"></div><div class="hl" style="left:491px;top:644px;width:189px;height:20px"></div></div>
+    <div id="s1-tagA" class="tg">Jake's Resume · open-source template, used as-is</div>
+    <div id="s1-tagB" class="tg amber">AI-tailored version · real output, invented lines highlighted</div>
+    <div id="s1-chat" class="card"><div class="ck">the prompt candidates type</div><div class="cq">“Tailor my résumé to this job description so it passes ATS filters and makes me look like a strong match.”</div>
+      <div class="cm"><span class="dotm"></span>an AI model rewrites the résumé</div></div>
+    <div id="s1-meters" class="card">
+      <div class="mt">Same résumé, before → after AI tailoring</div>
+      <div class="mr" id="s1-m1"><div class="ml">ATS-style keyword match</div><div class="mv"><span class="b">29%</span> → <span class="a red">53%</span></div></div>
+      <div class="mr" id="s1-m2"><div class="ml">one plain AI call</div><div class="mv"><span class="b">75</span> → <span class="a red">95</span></div></div>
+    </div>
+    <div id="s1-ava" class="big">AI versus AI.</div>
+    <div id="s1-title"><div class="tw">Hire<span>X</span></div><div class="ts">evidence-based hiring, for both sides of the table</div></div>
+    
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+function words(tl, sel, t, gap) { tl.fromTo(sel, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, stagger: gap || 0.07, ease: 'power2.out' }, t); }
+function inUp(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: d || 0.55, ease: 'expo.out' }, t); }
+function inFade(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: d || 0.4, ease: 'power2.out' }, t); }
+function inBlur(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: d || 0.2, ease: 'power2.out' }, t); }
+function out(tl, sel, t, d) { tl.to(sel, { opacity: 0, duration: d || 0.3, ease: 'power3.in' }, t); }
+// punch-in on a 1600x900 footage camera: zoom z centred on focus (fx, fy in 0..1), clamped to the frame
+function camPose(z, fx, fy) { const W = 1600, H = 900; let x = W / 2 - fx * W * z, y = H / 2 - fy * H * z;
+  x = Math.min(0, Math.max(W - W * z, x)); y = Math.min(0, Math.max(H - H * z, y)); return { x, y, scale: z }; }
+function cam(tl, sel, t, z, fx, fy, d) { const p = camPose(z, fx, fy); if (!d) tl.set(sel, p, t); else tl.to(sel, Object.assign(p, { duration: d, ease: 'power2.inOut' }), t); }
+
+
+      tl.fromTo('#s1-a', { scale: 1.0 }, { scale: 1.06, duration: 4.20, ease: 'power1.inOut' }, 0);
+      inUp(tl, '#s1-tagA', 0.6, 0.5); out(tl, '#s1-tagA', 5.022, 0.25);
+      tl.to('#s1-a', { x: -420, scale: 0.9, duration: 0.8, ease: 'power2.inOut' }, 4.300);
+      inUp(tl, '#s1-chat', 4.996);
+      tl.set('#s1-b', { x: -420, scale: 0.9 }, 0);
+      tl.to('#s1-b', { opacity: 1, duration: 0.5 }, 6.800);
+      tl.to('#s1-a', { opacity: 0, duration: 0.4 }, 6.900);
+      out(tl, '#s1-chat', 10.278, 0.3);
+      inUp(tl, '#s1-tagB', 9.044, 0.4);
+      tl.to('#s1-b .hl', { opacity: 1, duration: 0.25, stagger: 0.35 }, 10.378);
+      out(tl, '#s1-tagB', 13.700, 0.25);
+      inUp(tl, '#s1-meters', 13.800);
+      tl.to('#s1-m1', { opacity: 1, duration: 0.3 }, 14.104);
+      tl.to('#s1-m2', { opacity: 1, duration: 0.3 }, 16.977);
+      inBlur(tl, '#s1-ava', 19.600, 0.25);
+      tl.to('#s1-meters', { opacity: 0.35, duration: 0.4 }, 21.743);
+      tl.to('#s1-meters, #s1-ava, #s1-b', { opacity: 0, duration: 0.25, ease: 'power3.in' }, 23.170);
+      tl.to('#s1-title', { opacity: 1, duration: 0.35, ease: 'power2.inOut' }, 23.370);
+      tl.fromTo('#s1-title .tw', { opacity: 0, filter: 'blur(10px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.4 }, 23.570);
+      tl.fromTo('#s1-title .ts', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 24.020);
+      tl.to('#root > *', { opacity: 0, filter: 'blur(8px)', duration: 0.3, ease: 'power3.in' }, 27.400);
+    
+      window.__timelines["s1"] = tl;
+    })();
+  </script>
+</template>

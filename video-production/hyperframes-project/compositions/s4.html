@@ -1,0 +1,73 @@
+<template>
+  <style>
+
+#root { position: absolute; inset: 0; overflow: hidden; background: #FFFFFF; color: #141414; font-family: 'Inter', sans-serif; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.w { display: inline-block; }
+.card { position: absolute; background: #FFFFFF; border: 1.5px solid #E5E5E5; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+.pill { display: inline-flex; align-items: center; height: 42px; padding: 0 16px; border-radius: 999px; font-size: 28px; font-weight: 600; white-space: nowrap; }
+.p-dem { color: #15803D; background: #DCFCE7; } .p-rel { color: #2563EB; background: #DBEAFE; }
+.p-lst { color: #B45309; background: #FEF3C7; } .p-nf { color: #6B6B6B; background: #F4F4F4; }
+.p-red { color: #DC2626; background: #FEE2E2; }
+.chip { display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; background: #F1F1EF; border: 1.5px solid #E5E5E5;
+         font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; color: #141414; white-space: nowrap; }
+.title { font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+.label { font-size: 30px; font-weight: 500; color: #6B6B6B; }
+/* product window: light browser frame on the white stage */
+.win { position: absolute; left: 160px; top: 70px; width: 1600px; height: 940px; border-radius: 14px; background: #FFFFFF;
+        border: 1.5px solid #DADADA; box-shadow: 0 24px 60px rgba(0,0,0,0.12); overflow: hidden; }
+.win .bar { position: absolute; left: 0; right: 0; top: 0; height: 40px; background: #F3F3F3; border-bottom: 1.5px solid #E5E5E5;
+             display: flex; align-items: center; gap: 9px; padding-left: 16px; }
+.win .bar i { width: 13px; height: 13px; border-radius: 50%; background: #D4D4D4; display: inline-block; }
+.win .bar .url { margin-left: 18px; height: 26px; padding: 0 14px; border-radius: 7px; background: #FFFFFF; color: #6B6B6B;
+                  font-family: 'JetBrains Mono', monospace; font-size: 15px; display: flex; align-items: center; }
+.win .vp { position: absolute; left: 0; top: 40px; width: 1600px; height: 900px; overflow: hidden; background: #FFFFFF; }
+.cam { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+.cam video { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; object-fit: cover; }
+
+
+    #s4-h { position: absolute; left: 140px; top: 150px; } .t4 { font-size: 64px; font-weight: 700; letter-spacing: -0.03em; }
+    .s4 { font-size: 30px; color: #6B6B6B; margin-top: 14px; font-weight: 500; opacity: 0; }
+    .row4 { position: absolute; left: 140px; width: 1640px; opacity: 0; } #s4-r1 { top: 430px; } #s4-r2 { top: 620px; }
+    .l4 { font-size: 38px; font-weight: 700; margin-bottom: 14px; } .tr { display: flex; align-items: center; height: 70px; }
+    .bf { height: 64px; border-radius: 8px; transform-origin: 0 50%; } .bf.red { background: #DC2626; } .bf.grn { background: #15803D; }
+    .v4 { font-size: 60px; font-weight: 800; margin-left: 22px; } .v4.g { color: #15803D; }
+    .ft { position: absolute; left: 140px; top: 860px; font-size: 32px; color: #6B6B6B; font-weight: 600; opacity: 0; }
+    
+  </style>
+  <div id="root" data-composition-id="s4" data-start="0" data-duration="11.400" data-width="1920" data-height="1080">
+
+    <div id="s4-h"><div class="t4">Does the shortlist change if only the name changes?</div>
+      <div class="s4">IBM AIF360 audit · 240 fictional candidates · counterfactual twins · shortlist = top 30%</div></div>
+    <div class="row4" id="s4-r1"><div class="l4">naive text-matching scorer</div><div class="tr"><div class="bf red" style="width:910px"></div><span class="v4">13%</span></div></div>
+    <div class="row4" id="s4-r2"><div class="l4">HireX evidence score</div><div class="tr"><div class="bf grn" style="width:6px"></div><span class="v4 g">0%</span></div></div>
+    <div class="ft">decisions that flipped when name &amp; background were swapped</div>
+    
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+function words(tl, sel, t, gap) { tl.fromTo(sel, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, stagger: gap || 0.07, ease: 'power2.out' }, t); }
+function inUp(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: d || 0.55, ease: 'expo.out' }, t); }
+function inFade(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: d || 0.4, ease: 'power2.out' }, t); }
+function inBlur(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: d || 0.2, ease: 'power2.out' }, t); }
+function out(tl, sel, t, d) { tl.to(sel, { opacity: 0, duration: d || 0.3, ease: 'power3.in' }, t); }
+// punch-in on a 1600x900 footage camera: zoom z centred on focus (fx, fy in 0..1), clamped to the frame
+function camPose(z, fx, fy) { const W = 1600, H = 900; let x = W / 2 - fx * W * z, y = H / 2 - fy * H * z;
+  x = Math.min(0, Math.max(W - W * z, x)); y = Math.min(0, Math.max(H - H * z, y)); return { x, y, scale: z }; }
+function cam(tl, sel, t, z, fx, fy, d) { const p = camPose(z, fx, fy); if (!d) tl.set(sel, p, t); else tl.to(sel, Object.assign(p, { duration: d, ease: 'power2.inOut' }), t); }
+
+
+      words(tl, '#s4-h .t4', 0.2);
+      inFade(tl, '#s4-h .s4', 2.890);
+      inFade(tl, '.ft', 4.600);
+      tl.to('#s4-r2', { opacity: 1, duration: 0.3 }, 6.140);
+      tl.to('#s4-r1', { opacity: 1, duration: 0.3 }, 7.930);
+      tl.fromTo('#s4-r1 .bf', { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'expo.out' }, 9.260);
+      tl.to('#s4-h, .row4, .ft', { opacity: 0, filter: 'blur(8px)', duration: 0.3, ease: 'power3.in' }, 11.070);
+    
+      window.__timelines["s4"] = tl;
+    })();
+  </script>
+</template>

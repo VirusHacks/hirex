@@ -366,6 +366,63 @@ def verify(verdicts: list[Verdict], resume_doc: dict, job: JobProfile) -> tuple[
     return out, corrections
 
 
+# ============================================================================ job-description echo (2.3)
+# AI "tailoring" tools rewrite résumés with the job ad's own phrases, sometimes inventing work. No text screener can
+# prove a claim false, but a work line that repeats a phrase distinctive to THIS job ad is worth asking about. This is a
+# recruiter-facing flag (shown with the shared phrase, added to "clarify in interview"); it never changes the score.
+_ECHO_STOP = set("""a an and or of the in on for with to from by as at is are be been was were this that these those it its
+our your their his her we you they i me my us using use used via into over under across within without about after before
+during while than then so such also other another any all each every more most some no not only own same very can will
+would should could may might must have has had do does did done make made get got like etc e g eg ie similar plus good
+nice have strong experience experienced years year ability skills skill knowledge team teams work working worked""".split())
+
+
+def _stem(w: str) -> str:
+    for suf in ("ations", "ation", "ments", "ment", "ings", "ing", "ies", "ed", "es", "s"):
+        if len(w) > len(suf) + 3 and w.endswith(suf):
+            return w[: -len(suf)] + ("y" if suf == "ies" else "")
+    return w
+
+
+def _content_tokens(text: str) -> list[tuple[str, int, int]]:
+    """(stem, start, end) for each content word."""
+    return [(_stem(m.group(0)), m.start(), m.end()) for m in re.finditer(r"[a-z][a-z0-9+#]*", text.lower())
+            if m.group(0) not in _ECHO_STOP and len(m.group(0)) > 1]
+
+
+def _trigrams(tokens) -> set:
+    st = [t[0] for t in tokens]
+    return {tuple(st[i:i + 3]) for i in range(len(st) - 2)}
+
+
+def job_text(job: dict) -> str:
+    return " \n".join(str(job.get(k) or "") for k in ("description", "requirements", "responsibilities"))
+
+
+def jd_echo(job: dict, chunks: list[dict], other_job_texts: list[str]) -> dict[str, list[str]]:
+    """{excerpt_id: [phrases]} for work/summary excerpts sharing a three-content-word phrase that is distinctive to
+    this job's ad (absent from every other job's ad). Phrases are returned as written in the résumé."""
+    distinctive = _trigrams(_content_tokens(job_text(job)))
+    for t in other_job_texts:
+        distinctive -= _trigrams(_content_tokens(t))
+    out: dict[str, list[str]] = {}
+    for c in chunks:
+        if c["section"] in EXCLUDED_SECTIONS or c["section"] in LIST_SECTIONS:
+            continue
+        toks = _content_tokens(c["text"])
+        spans = [(toks[i][1], toks[i + 2][2]) for i in range(len(toks) - 2)
+                 if (toks[i][0], toks[i + 1][0], toks[i + 2][0]) in distinctive]
+        merged: list[list[int]] = []
+        for a0, a1 in spans:                       # overlapping matches become one phrase
+            if merged and a0 <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], a1)
+            else:
+                merged.append([a0, a1])
+        if merged:
+            out[c["id"]] = [" ".join(c["text"][a0:a1].split()) for a0, a1 in merged][:3]
+    return out
+
+
 # ============================================================================ scoring
 def _section_score(reqs: list[Requirement], verdicts: dict[str, Verdict]) -> float | None:
     num = den = 0.0

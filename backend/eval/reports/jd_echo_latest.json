@@ -1,0 +1,50 @@
+{
+  "generated_at": "2026-12-25T04:21:05.235100+00:00",
+  "real_resumes_vs_their_job_ad": {
+    "resumes": 799,
+    "lines_flagged_per_resume": {
+      "0": 745,
+      "1": 37,
+      "2": 9,
+      "3": 7,
+      "4+": 1
+    },
+    "share_with_0": 0.932,
+    "share_with_1": 0.046,
+    "share_with_2_or_more": 0.021
+  },
+  "demo_applications_excluding_hidden_text_case": {
+    "resumes": 36,
+    "lines_flagged_per_resume": {
+      "0": 29,
+      "1": 7
+    },
+    "share_with_0": 0.806,
+    "share_with_1": 0.194,
+    "share_with_2_or_more": 0.0
+  },
+  "jake": {
+    "jake": {
+      "lines_flagged": 0,
+      "phrases": {}
+    },
+    "jake_tailored": {
+      "lines_flagged": 4,
+      "phrases": {
+        "E7": [
+          "FastAPI, Flask, and PostgreSQL"
+        ],
+        "E9": [
+          "automated tests using pytest"
+        ],
+        "E22": [
+          "merchant onboarding and reporting"
+        ],
+        "E25": [
+          "deployment to cloud platforms (AWS/GCP"
+        ]
+      }
+    }
+  },
+  "note": "netsol job ads are free text; demo ads have description, requirements and responsibilities. A flag asks the recruiter to verify a line; it does not change the score."
+}

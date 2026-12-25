@@ -238,6 +238,55 @@ def recommend_jobs(user_id: str, top_k: int = 8) -> dict:
                     "not a probability of success."}
 
 
+TIPS = {
+    "demonstrated": "Shown by your own work. Recruiters will see this line as the evidence.",
+    "related": "Related experience found. If you have worked with this directly, describe that work in a bullet.",
+    "listed_only": "Named in your skills, but no project or job shows it. If you have used it, add a bullet about "
+                   "what you built with it.",
+    "not_found": "Not found in your résumé. If you have this experience, describe it in a project or role; if you "
+                 "don't, it's a gap worth knowing before you apply.",
+}
+
+
+def check_resume(user_id: str, job_id: str) -> dict:
+    """Candidate self-check: the same evidence pipeline the recruiter sees, run on the candidate's own profile résumé
+    against one job, with an honest tip per requirement. Stored per (résumé, job, pipeline version)."""
+    doc = db().resumedocs.find_one({"user": oid(user_id)}, sort=[("createdAt", -1)])
+    if not doc:
+        return {"status": "no_resume"}
+    job = db().jobs.find_one({"_id": oid(job_id), "isActive": {"$ne": False}})
+    if not job:
+        raise KeyError("job not found")
+    key = {"resume": doc["_id"], "job": job["_id"], "pipeline_version": settings.pipeline_version}
+    hit = db().resumechecks.find_one(key)
+    if hit:
+        return hit["result"]
+    a = run_analysis(job, doc)
+    company = db().companies.find_one({"_id": job.get("company")}, {"name": 1})
+    reqs = []
+    for r in a["requirements"]:
+        ev = r.get("evidence") or []
+        reqs.append({"id": r["id"], "text": r["text"], "importance": r.get("importance"), "status": r["status"],
+                     "quote": r.get("quote", "") if r["status"] in ("demonstrated", "related", "listed_only") else "",
+                     "excerpt": ev[0]["id"] if ev else None, "section": ev[0].get("section") if ev else None,
+                     "tip": TIPS.get(r["status"], ""), "echo": r.get("echo", [])})
+    order = {"not_found": 0, "listed_only": 1, "related": 2, "demonstrated": 3}
+    result = {
+        "status": "ok", "job": {"id": str(job["_id"]), "title": job.get("title"), "company": (company or {}).get("name")},
+        "resume": {"id": str(doc["_id"]), "filename": doc.get("filename")},
+        "score": a["cumulative_ranking_score"], "counts": a.get("evidence_counts"),
+        "requirements": reqs, "improve_first": [r["id"] for r in sorted(reqs, key=lambda r: (0 if r["importance"] == "required" else 1,
+                                                order.get(r["status"], 9))) if r["status"] != "demonstrated"][:3],
+        "jd_echo": a.get("jd_echo"),
+        "degraded": a.get("degraded", False), "pipeline_version": a.get("pipeline_version"),
+        "note": "This is the same evidence check recruiters see. Only work you describe counts: hidden text and "
+                "keyword lists are treated as listed, not demonstrated.",
+    }
+    if not result["degraded"]:
+        db().resumechecks.update_one(key, {"$set": {**key, "result": result, "createdAt": _now()}}, upsert=True)
+    return result
+
+
 def search_candidates(job_id: str, scope: str = "company", top_k: int = 10) -> dict:
     """Direction A: job → relevant applicants. Tenant-scoped to the job's company (or the job itself)."""
     job = db().jobs.find_one({"_id": oid(job_id)})
@@ -304,6 +353,12 @@ def _app_context(app: dict, tag: str, query: str) -> str:
                          + (f" ({ids}) \"{r.get('quote', '')[:140]}\"" if ids else ""))
         if a.get("quality", {}).get("reliability"):
             lines.append(f"Reliability: {json.dumps(a['quality']['reliability'])}")
+        echo = (a.get("jd_echo") or {}).get("lines") or []
+        if echo:
+            lines.append("Lines that repeat distinctive phrases from this job ad (verify in interview; this does not "
+                         "prove them false):")
+            for e in echo:
+                lines.append(f"- {tag}:{e['excerpt']} shares “{'”, “'.join(e['phrases'])}”")
     else:
         lines.append(f"Analysis status: {app.get('analysisStatus', 'not analysed')}")
     doc = get_resume_doc(str(app["resumeDoc"])) if app.get("resumeDoc") else None

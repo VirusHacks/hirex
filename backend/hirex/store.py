@@ -34,6 +34,7 @@ def ensure_indexes() -> None:
     d = db()
     d.resumedocs.create_index("sha256")
     d.resumedocs.create_index([("user", 1), ("createdAt", -1)])
+    d.resumechecks.create_index([("resume", 1), ("job", 1), ("pipeline_version", 1)], unique=True)
     # One application per (job, user): enforces duplicate-submission protection at the DB level.
     try:
         d.applications.create_index([("job", 1), ("user", 1)], unique=True, name="uniq_job_user")

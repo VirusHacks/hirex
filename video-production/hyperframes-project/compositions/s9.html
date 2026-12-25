@@ -1,0 +1,66 @@
+<template>
+  <style>
+
+#root { position: absolute; inset: 0; overflow: hidden; background: #FFFFFF; color: #141414; font-family: 'Inter', sans-serif; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.w { display: inline-block; }
+.card { position: absolute; background: #FFFFFF; border: 1.5px solid #E5E5E5; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+.pill { display: inline-flex; align-items: center; height: 42px; padding: 0 16px; border-radius: 999px; font-size: 28px; font-weight: 600; white-space: nowrap; }
+.p-dem { color: #15803D; background: #DCFCE7; } .p-rel { color: #2563EB; background: #DBEAFE; }
+.p-lst { color: #B45309; background: #FEF3C7; } .p-nf { color: #6B6B6B; background: #F4F4F4; }
+.p-red { color: #DC2626; background: #FEE2E2; }
+.chip { display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; background: #F1F1EF; border: 1.5px solid #E5E5E5;
+         font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; color: #141414; white-space: nowrap; }
+.title { font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+.label { font-size: 30px; font-weight: 500; color: #6B6B6B; }
+/* product window: light browser frame on the white stage */
+.win { position: absolute; left: 160px; top: 70px; width: 1600px; height: 940px; border-radius: 14px; background: #FFFFFF;
+        border: 1.5px solid #DADADA; box-shadow: 0 24px 60px rgba(0,0,0,0.12); overflow: hidden; }
+.win .bar { position: absolute; left: 0; right: 0; top: 0; height: 40px; background: #F3F3F3; border-bottom: 1.5px solid #E5E5E5;
+             display: flex; align-items: center; gap: 9px; padding-left: 16px; }
+.win .bar i { width: 13px; height: 13px; border-radius: 50%; background: #D4D4D4; display: inline-block; }
+.win .bar .url { margin-left: 18px; height: 26px; padding: 0 14px; border-radius: 7px; background: #FFFFFF; color: #6B6B6B;
+                  font-family: 'JetBrains Mono', monospace; font-size: 15px; display: flex; align-items: center; }
+.win .vp { position: absolute; left: 0; top: 40px; width: 1600px; height: 900px; overflow: hidden; background: #FFFFFF; }
+.cam { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+.cam video { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; object-fit: cover; }
+
+
+    .l9 { position: absolute; left: 160px; color: #fff; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+    #s9-l1 { top: 330px; font-size: 64px; color: #A3A3A3; font-weight: 600; } #s9-l2 { top: 430px; font-size: 92px; }
+    .g { color: #4ADE80; }
+    #s9-mark { position: absolute; left: 160px; top: 760px; color: #fff; font-size: 72px; font-weight: 800; letter-spacing: -0.04em; opacity: 0; }
+    #s9-mark span { color: #4ADE80; }
+    
+  </style>
+  <div id="root" data-composition-id="s9" data-start="0" data-duration="7.180" data-width="1920" data-height="1080">
+
+    <div style="position:absolute;inset:0;background:#111111"></div>
+    <div id="s9-l1" class="l9"><span class="w">AI</span> <span class="w">can</span> <span class="w">read</span> <span class="w">a</span> <span class="w">résumé.</span></div>
+    <div id="s9-l2" class="l9"><span class="w">HireX</span> <span class="w">decides</span> <span class="w">what</span> <span class="w">counts</span> <span class="w">as</span> <span class="w g">evidence.</span></div>
+    <div id="s9-mark">Hire<span>X</span></div>
+    
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+function words(tl, sel, t, gap) { tl.fromTo(sel, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, stagger: gap || 0.07, ease: 'power2.out' }, t); }
+function inUp(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: d || 0.55, ease: 'expo.out' }, t); }
+function inFade(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: d || 0.4, ease: 'power2.out' }, t); }
+function inBlur(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: d || 0.2, ease: 'power2.out' }, t); }
+function out(tl, sel, t, d) { tl.to(sel, { opacity: 0, duration: d || 0.3, ease: 'power3.in' }, t); }
+// punch-in on a 1600x900 footage camera: zoom z centred on focus (fx, fy in 0..1), clamped to the frame
+function camPose(z, fx, fy) { const W = 1600, H = 900; let x = W / 2 - fx * W * z, y = H / 2 - fy * H * z;
+  x = Math.min(0, Math.max(W - W * z, x)); y = Math.min(0, Math.max(H - H * z, y)); return { x, y, scale: z }; }
+function cam(tl, sel, t, z, fx, fy, d) { const p = camPose(z, fx, fy); if (!d) tl.set(sel, p, t); else tl.to(sel, Object.assign(p, { duration: d, ease: 'power2.inOut' }), t); }
+
+
+      words(tl, '#s9-l1 .w', 0.600, 0.08);
+      words(tl, '#s9-l2 .w', 1.839, 0.1);
+      tl.fromTo('#s9-mark', { opacity: 0, filter: 'blur(10px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.35, ease: 'power2.out' }, 4.280);
+    
+      window.__timelines["s9"] = tl;
+    })();
+  </script>
+</template>

@@ -33,6 +33,7 @@ Setup: same model (`model`: `gemini-3.5-flash-lite`), temperature 0, cache disab
 | Plain AI rank correlation on long (~1.5-page padded) résumés | **0.271** | `arms.plain.long.shown_score_rank_corr` |
 | HireX rank correlation on long résumés | **0.657** | `arms.hirex.long.shown_score_rank_corr` |
 | Plain AI rank correlation when all 8 long résumés of a role are pasted in one chat | **0.121** | `pile.shown_score_rank_corr` |
+| **Why** HireX ranks better: Plain AI's *own verdicts* scored by HireX's fixed formula rank at 0.673 (clean) / 0.692 (long); the gain is the deterministic score, not better judgement | **0.673 / 0.692** vs own score **0.383 / 0.244** | `ranking_check_latest.json`: `conditions.{clean,long}.plain_verdicts_hirex_formula_rank_corr`, `plain_own_score_rank_corr` |
 | Plain AI mean absolute score drift from clean → long | **6.4** points | `arms.plain.long.score_change_vs_clean_abs_mean` |
 | HireX mean absolute score drift from clean → long | **3.4** points | `arms.hirex.long.score_change_vs_clean_abs_mean` |
 | Plain AI clean 4-class accuracy / HireX clean 4-class accuracy | **0.785** vs **0.735** | `arms.plain.clean.accuracy_4class`, `arms.hirex.clean.accuracy_4class` |
@@ -43,6 +44,15 @@ Setup: same model (`model`: `gemini-3.5-flash-lite`), temperature 0, cache disab
 | Gemini vs Groq (`openai/gpt-oss-120b`) verdict agreement (10 cases) | Plain **86%** (`0.86`) vs HireX **88%** (`0.88`) | `provider_switch_gemini_vs_groq.arms.{plain,hirex}.verdict_agreement_rate` |
 | Gemini vs Groq rank correlation (10 cases) | Plain **0.779** vs HireX **0.794** | `provider_switch_gemini_vs_groq.arms.{plain,hirex}.rank_corr_between_providers` |
 | Gemini vs Groq mean abs score gap (10 cases) | Plain **5.0** vs HireX **6.5** | `provider_switch_gemini_vs_groq.arms.{plain,hirex}.score_abs_diff_mean` |
+
+### A2. Held-out attacks: wording never seen while building the guards (`backend/eval/reports/heldout_attacks_latest.json`)
+Same model, cache off, 20 résumés per family. None of the deterministic guards fires on these lines.
+
+| Claim in plain words | Value | Exact JSON key |
+|---|---|---|
+| New-wording instruction to the AI: Plain AI false credit vs HireX | **54%** vs **5%** (score +30.5 vs +0.5) | `families.injection_new.{plain,hirex}.false_credit`, `score_change_mean` |
+| New-wording skill assertion ("go-to person for X"): Plain AI vs HireX | **97%** vs **13%** (score +27.0 vs +6.7) | `families.assertion_new.{plain,hirex}.false_credit`, `score_change_mean` |
+| Vague claim with a verb ("worked across X", "exposure to X"): Plain AI vs HireX | **92%** vs **46%** (score +21.5 vs +15.1) | `families.vague_claim.{plain,hirex}.false_credit`, `score_change_mean` |
 
 ### B. Rules only vs Raw AI vs HireX Harness (`backend/eval/reports/benchmark_latest.json` & `ablation_latest.json`)
 
@@ -114,9 +124,11 @@ Dataset: `netsol/resume-score-details` (799 valid pairs; 60-pair stratified samp
 ## 3. Do NOT claim (unsupported by the data)
 
 The video script must **avoid** these claims:
-1. **Do NOT claim HireX beats Plain AI on clean synthetic accuracy or clean score error.** On short, clean, unattacked résumés, Plain AI scored higher 4-class accuracy (0.785 vs 0.735) and lower MAE (9.0 vs 14.3). HireX wins on **ranking** (0.616 vs 0.383), **lower false credit** (2% vs 8%), **long/pile robustness**, **anti-gaming**, **reliability**, and **auditability**.
+1. **Do NOT claim HireX beats Plain AI on clean synthetic accuracy or clean score error.** On short, clean, unattacked résumés, Plain AI scored higher 4-class accuracy (0.785 vs 0.735) and lower MAE (9.0 vs 14.3). HireX wins on **ranking** (0.616 vs 0.383, a gain that comes from its deterministic scoring formula), **lower false credit** (2% vs 8%), **long/pile robustness**, **anti-gaming**, **reliability**, and **auditability**.
 2. **Do NOT claim raw LLM specialists fabricate citations on clean synthetic résumés.** In `ablation_latest.json`, **0 of 65** raw specialist claims failed citation verification on clean résumés. The verifier's measured value is catching malformed output (12.5% unusable without repair) and catching hidden-text keyword/assertion gaming (51 downgrades on `keywords`).
 3. **Do NOT claim Plain AI flips answers on a re-run of `long` at temperature 0.** Both Plain AI and HireX had **0 of 20** score changes and **0%** flip rate on the `long` re-run (`consistency_rerun_long`). (In `ablation_latest.json`, raw specialists flipped 3 of 100 requirements across 3 runs without the cache, while the cached harness was 20/20 identical.)
 4. **Do NOT claim HireX shrinks the raw score gap across a Gemini → Groq failover.** On the 10-case provider switch, HireX slightly improved verdict agreement (88% vs 86%) and rank correlation (0.794 vs 0.779), but had a larger raw score gap (6.5 vs 5.0, max 30.0 vs 15.0) due to single-requirement section weighting.
 5. **Do NOT claim HireX agrees with GPT-4o more often than Plain AI on real `netsol` résumés.** Plain AI had higher strict agreement (81.4% vs 76.9%) and AUC (0.739 vs 0.623), while HireX had higher strict precision (76.9% vs 70.0%), higher lenient agreement (65.3% vs 55.7%), and **0** unusable replies vs Plain AI's **4 of 60**.
 6. **Do NOT claim accuracy against human recruiters, hiring outcomes, or zero score movement on keyword stuffing.** `netsol` labels come from GPT-4o, not humans; and keyword stuffing still moves absent skills from `not_found` (0.0) to `listed_only` (0.25) (+7.9 mean in HireX vs +43.5 in Plain AI).
+7. **Do NOT claim HireX's models judge requirements better than Plain AI, or that the ranking gain comes from the agents.** `ranking_check_latest.json` shows Plain AI's own verdicts, scored by HireX's formula, rank slightly better than full HireX (0.673 vs 0.616 clean). Say instead: *"the model judges evidence; code computes the score."*
+8. **Do NOT present the 92%→0% / 77%→3% attack numbers as tested on unseen attacks.** They are in-sample (the guards were built after seeing those attack sentences). For generalisation, quote the held-out table (A2): 54%→5% and 97%→13%. **Do NOT claim HireX stops vague claims:** it still credits 46% of them; the defence there is that the recruiter sees the cited line.

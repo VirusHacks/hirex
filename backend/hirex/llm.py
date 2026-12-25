@@ -221,10 +221,12 @@ class GeminiClient:
     # fixed seed, re-analysing an unchanged résumé reproduces the same verdicts and the same score.
     @staticmethod
     def _cache_key(system: str | None, prompt: str, json_mode: bool) -> str:
-        raw = json.dumps([settings.pipeline_version, system or "", prompt, json_mode], ensure_ascii=False)
+        raw = json.dumps([settings.prompt_version, system or "", prompt, json_mode], ensure_ascii=False)
         return hashlib.sha256(raw.encode()).hexdigest()
 
     def _cache_get(self, key: str):
+        if not settings.llm_cache:
+            return None
         try:
             from .store import db
 
@@ -233,6 +235,8 @@ class GeminiClient:
             return None
 
     def _cache_put(self, key: str, text: str, model: str) -> None:
+        if not settings.llm_cache:
+            return
         try:
             from datetime import datetime, timezone
 

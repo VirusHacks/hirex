@@ -1,0 +1,43 @@
+ok h2 1.0 try 2  | he asks an AI to tailor it to the job.
+ok h3 0.947 try 1  | The AI added the job's keywords, and it invented work Jake never did by test suites, cloud deployments, produc
+ok h4 1.0 try 1  | A keyword filter now likes him almost twice as much. One plain AI call scores him 95.
+!! h5 0.833 try 1  | This is AI vs AI. It's why recruiters stop trusting the score.
+!! r1 0 try 1  | 'content'
+ok r2 1.0 try 3  | Every application is analysed in the background and ranked by verified evidence, not by keywords.
+ok r3 1.0 try 2  | Open Jake. His score did go up. No screener can prove a written claim is false and we won't pretend to.
+ok r5 1.0 try 1  | Only about 2% of real resumes do that even twice.
+ok r6 1.0 try 1  | Each copied line is marked on the evidence it supports and turned into a question for the interview.
+ok r7 1.0 try 1  | Ask the assistant which claims to verify and it answers line by line with citations.
+ok r8 1.0 try 2  | Skills are judged by meaning, not spelling. Asha never wrote duplicate payments. She wrote idempotent checkout
+ok r9 1.0 try 1  | Hirex credits it and shows the line, a skill that's only listed stays listed only.
+ok r10 1.0 try 1  | Search runs across every resume the company has seen and explains why each person was found.
+!! r11 0 try 1  | 'content'
+ok r12 1.0 try 1  | and when a resume changes, it's re-measured automatically.
+ok r13 1.0 try 1  | Jake removed the lines he couldn't back up, 72 and the flags are gone.
+!! c1 0 try 1  | 'content'
+!! c2 0 try 1  | 'content'
+!! c3 0 try 1  | HTTP 429
+!! c4 0 try 1  | HTTP 429
+!! c5 0 try 1  | HTTP 429
+!! b1 0 try 1  | HTTP 429
+!! b2 0 try 1  | HTTP 429
+!! a4 0 try 1  | HTTP 429
+!! a5 0 try 1  | HTTP 429
+!! z1 0 try 1  | HTTP 429
+!! z2 0 try 1  | HTTP 429
+!! gh 0 try 1  | HTTP 429
+!! g1 0 try 1  | HTTP 429
+!! g2 0 try 1  | HTTP 429
+!! g3 0 try 1  | HTTP 429
+!! g4 0 try 1  | HTTP 429
+!! g5 0 try 1  | HTTP 429
+!! g6 0 try 1  | HTTP 429
+!! g7 0 try 1  | HTTP 429
+!! g8 0 try 1  | HTTP 429
+!! g9 0 try 1  | HTTP 429
+!! g10 0 try 1  | HTTP 429
+!! g11 0 try 1  | HTTP 429
+!! ar1 0 try 1  | HTTP 429
+!! ar2 0 try 1  | HTTP 429
+!! ar4 0 try 1  | HTTP 429
+flagged: ['h5', 'r1', 'r11', 'c1', 'c2', 'c3', 'c4', 'c5', 'b1', 'b2', 'a4', 'a5', 'z1', 'z2', 'gh', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g10', 'g11', 'ar1', 'ar2', 'ar4']

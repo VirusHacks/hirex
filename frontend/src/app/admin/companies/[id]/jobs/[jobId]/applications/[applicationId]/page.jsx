@@ -718,6 +718,11 @@ export default function ApplicationDetailsPage() {
                             </span>
                           </blockquote>
                         )}
+                        {r.echo?.length > 0 && (
+                          <p className="mt-2 inline-flex items-center rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-800 border border-amber-200" data-testid="jd-echo">
+                            Mirrors the job ad: &ldquo;{r.echo[0]}&rdquo; · ask for a concrete example
+                          </p>
+                        )}
                         {r.rationale && <p className="mt-2 text-xs text-muted-foreground">{r.rationale}</p>}
                       </div>
                     ))}

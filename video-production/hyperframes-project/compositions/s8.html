@@ -1,0 +1,75 @@
+<template>
+  <style>
+
+#root { position: absolute; inset: 0; overflow: hidden; background: #FFFFFF; color: #141414; font-family: 'Inter', sans-serif; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.w { display: inline-block; }
+.card { position: absolute; background: #FFFFFF; border: 1.5px solid #E5E5E5; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+.pill { display: inline-flex; align-items: center; height: 42px; padding: 0 16px; border-radius: 999px; font-size: 28px; font-weight: 600; white-space: nowrap; }
+.p-dem { color: #15803D; background: #DCFCE7; } .p-rel { color: #2563EB; background: #DBEAFE; }
+.p-lst { color: #B45309; background: #FEF3C7; } .p-nf { color: #6B6B6B; background: #F4F4F4; }
+.p-red { color: #DC2626; background: #FEE2E2; }
+.chip { display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; background: #F1F1EF; border: 1.5px solid #E5E5E5;
+         font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; color: #141414; white-space: nowrap; }
+.title { font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+.label { font-size: 30px; font-weight: 500; color: #6B6B6B; }
+/* product window: light browser frame on the white stage */
+.win { position: absolute; left: 160px; top: 70px; width: 1600px; height: 940px; border-radius: 14px; background: #FFFFFF;
+        border: 1.5px solid #DADADA; box-shadow: 0 24px 60px rgba(0,0,0,0.12); overflow: hidden; }
+.win .bar { position: absolute; left: 0; right: 0; top: 0; height: 40px; background: #F3F3F3; border-bottom: 1.5px solid #E5E5E5;
+             display: flex; align-items: center; gap: 9px; padding-left: 16px; }
+.win .bar i { width: 13px; height: 13px; border-radius: 50%; background: #D4D4D4; display: inline-block; }
+.win .bar .url { margin-left: 18px; height: 26px; padding: 0 14px; border-radius: 7px; background: #FFFFFF; color: #6B6B6B;
+                  font-family: 'JetBrains Mono', monospace; font-size: 15px; display: flex; align-items: center; }
+.win .vp { position: absolute; left: 0; top: 40px; width: 1600px; height: 900px; overflow: hidden; background: #FFFFFF; }
+.cam { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+.cam video { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; object-fit: cover; }
+
+
+    #s8-aud { left: 140px; top: 170px; width: 820px; padding: 34px 40px; opacity: 0; }
+    .k8 { font-size: 30px; font-weight: 600; color: #6B6B6B; } .v8 { font-size: 44px; font-weight: 700; margin-top: 14px; letter-spacing: -0.02em; }
+    .n8 { font-size: 96px; font-weight: 800; color: #15803D; letter-spacing: -0.04em; margin-top: 8px; } .s8 { font-size: 28px; color: #6B6B6B; margin-top: 8px; }
+    #s8-win { position: absolute; inset: 0; opacity: 0; }
+    #s8-win .win { transform: scale(0.62); transform-origin: 100% 50%; left: 230px; }
+    .cap8 { position: absolute; left: 140px; top: 760px; font-size: 56px; font-weight: 800; letter-spacing: -0.03em; opacity: 0; }
+    
+  </style>
+  <div id="root" data-composition-id="s8" data-start="0" data-duration="9.900" data-width="1920" data-height="1080">
+
+    <div style="position:absolute;inset:0;background:#F4F4F2"></div>
+    <div id="s8-aud" class="card"><div class="k8">IBM AIF360 audit</div>
+      <div class="v8">Name &amp; background swapped</div><div class="n8">0 decisions changed</div>
+      <div class="s8">240 fictional candidates · counterfactual twins</div></div>
+    <div id="s8-win"><div class="win" id="s8-win"><div class="bar"><i></i><i></i><i></i><div class="url" data-layout-ignore>localhost · HireX · Backend Software Engineer — Payments</div></div><div class="vp"><div class="cam" id="s8-cam"><video id="s8-v0" class="clip" src="assets/clips/status.mp4" muted playsinline data-start="4.539" data-duration="5.361" data-media-start="0.000" data-playback-rate="1.0" data-track-index="2"></video></div></div></div></div>
+    <div id="s8-cap" class="cap8">A person makes every call.</div>
+    
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+function words(tl, sel, t, gap) { tl.fromTo(sel, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, stagger: gap || 0.07, ease: 'power2.out' }, t); }
+function inUp(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: d || 0.55, ease: 'expo.out' }, t); }
+function inFade(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: d || 0.4, ease: 'power2.out' }, t); }
+function inBlur(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: d || 0.2, ease: 'power2.out' }, t); }
+function out(tl, sel, t, d) { tl.to(sel, { opacity: 0, duration: d || 0.3, ease: 'power3.in' }, t); }
+// punch-in on a 1600x900 footage camera: zoom z centred on focus (fx, fy in 0..1), clamped to the frame
+function camPose(z, fx, fy) { const W = 1600, H = 900; let x = W / 2 - fx * W * z, y = H / 2 - fy * H * z;
+  x = Math.min(0, Math.max(W - W * z, x)); y = Math.min(0, Math.max(H - H * z, y)); return { x, y, scale: z }; }
+function cam(tl, sel, t, z, fx, fy, d) { const p = camPose(z, fx, fy); if (!d) tl.set(sel, p, t); else tl.to(sel, Object.assign(p, { duration: d, ease: 'power2.inOut' }), t); }
+
+
+      inUp(tl, '#s8-aud', 0.3);
+      tl.fromTo('#s8-aud .v8', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 2.382);
+      tl.fromTo('#s8-aud .n8', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 4.975);
+      tl.fromTo('#s8-aud .s8', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 5.475);
+      inFade(tl, '#s8-win', 6.359, 0.4);
+      cam(tl, '#s8-cam', 0, 1, 0.5, 0.5);
+      cam(tl, '#s8-cam', 7.259, 1.6, 0.86, 0.22, 0.9);
+      words(tl, '#s8-cap', 8.078);
+      tl.to('#s8-aud, #s8-win, #s8-cap', { opacity: 0, duration: 0.3, ease: 'power3.in' }, 9.570);
+    
+      window.__timelines["s8"] = tl;
+    })();
+  </script>
+</template>

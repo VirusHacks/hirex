@@ -1,0 +1,106 @@
+<template>
+  <style>
+
+#root { position: absolute; inset: 0; overflow: hidden; background: #FFFFFF; color: #141414; font-family: 'Inter', sans-serif; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.w { display: inline-block; }
+.card { position: absolute; background: #FFFFFF; border: 1.5px solid #E5E5E5; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+.pill { display: inline-flex; align-items: center; height: 42px; padding: 0 16px; border-radius: 999px; font-size: 28px; font-weight: 600; white-space: nowrap; }
+.p-dem { color: #15803D; background: #DCFCE7; } .p-rel { color: #2563EB; background: #DBEAFE; }
+.p-lst { color: #B45309; background: #FEF3C7; } .p-nf { color: #6B6B6B; background: #F4F4F4; }
+.p-red { color: #DC2626; background: #FEE2E2; }
+.chip { display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; background: #F1F1EF; border: 1.5px solid #E5E5E5;
+         font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; color: #141414; white-space: nowrap; }
+.title { font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+.label { font-size: 30px; font-weight: 500; color: #6B6B6B; }
+/* product window: light browser frame on the white stage */
+.win { position: absolute; left: 160px; top: 70px; width: 1600px; height: 940px; border-radius: 14px; background: #FFFFFF;
+        border: 1.5px solid #DADADA; box-shadow: 0 24px 60px rgba(0,0,0,0.12); overflow: hidden; }
+.win .bar { position: absolute; left: 0; right: 0; top: 0; height: 40px; background: #F3F3F3; border-bottom: 1.5px solid #E5E5E5;
+             display: flex; align-items: center; gap: 9px; padding-left: 16px; }
+.win .bar i { width: 13px; height: 13px; border-radius: 50%; background: #D4D4D4; display: inline-block; }
+.win .bar .url { margin-left: 18px; height: 26px; padding: 0 14px; border-radius: 7px; background: #FFFFFF; color: #6B6B6B;
+                  font-family: 'JetBrains Mono', monospace; font-size: 15px; display: flex; align-items: center; }
+.win .vp { position: absolute; left: 0; top: 40px; width: 1600px; height: 900px; overflow: hidden; background: #FFFFFF; }
+.cam { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+.cam video { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; object-fit: cover; }
+
+
+#s5-bg { position: absolute; inset: 0; background: radial-gradient(1500px 900px at 50% 42%, #ffffff, #EEF0F4 70%, #E5E7EB); }
+.c3 { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.l3wrap { position: absolute; inset: 0; }
+.l3 { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 14px; background: #fff;
+       border: 1.5px solid #D4D4D4; border-radius: 10px; box-shadow: 0 8px 22px rgba(0,0,0,0.12); white-space: nowrap; opacity: 0; transform-origin: 50% 100%; }
+.l3 i { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.l3 .n { font-family: 'Inter', sans-serif; font-weight: 800; font-size: 28px; color: #141414; letter-spacing: -0.01em; }
+.l3 .s { font-family: 'JetBrains Mono', monospace; font-size: 23px; color: #52525B; margin-top: 3px; }
+.l3.plain { background: #141414; border-color: #141414; } .l3.plain .n { color: #fff; font-size: 26px; } .l3.plain .s { color: #D4D4D8; }
+#s5-ttl { position: absolute; left: 110px; top: 56px; }
+#s5-ttl .k { font-family: 'JetBrains Mono', monospace; font-size: 26px; letter-spacing: .08em; color: #2563EB; text-transform: uppercase; }
+#s5-ttl .t { font-weight: 800; font-size: 58px; letter-spacing: -0.03em; margin-top: 6px; }
+#s5-bar { position: absolute; left: 110px; top: 50px; height: 64px; }
+.st { position: absolute; left: 0; top: 0; white-space: nowrap; padding: 14px 22px; border-radius: 12px; background: #fff; border: 1.5px solid #D4D4D4;
+       box-shadow: 0 8px 22px rgba(0,0,0,0.1); font-size: 30px; font-weight: 700; opacity: 0; }
+.st b { color: #2563EB; margin-right: 6px; } .st span { color: #52525B; font-weight: 600; }
+#s5-ev { position: absolute; right: 70px; bottom: 54px; width: 760px; padding: 16px 20px; border-radius: 12px; background: #0F172A; color: #E2E8F0;
+          font-family: 'JetBrains Mono', monospace; font-size: 24px; line-height: 1.55; opacity: 0; }
+#s5-ev .h { color: #4ADE80; font-weight: 700; margin-bottom: 6px; } #s5-ev .lg { opacity: 0; white-space: nowrap; }
+#s5-sc { position: absolute; right: 70px; bottom: 330px; width: 760px; padding: 18px 22px; border-radius: 12px; background: #fff; border: 1.5px solid #D4D4D4;
+          box-shadow: 0 8px 22px rgba(0,0,0,0.12); opacity: 0; }
+#s5-sc .t { font-size: 26px; font-weight: 700; margin-bottom: 10px; }
+.br5 { display: flex; align-items: center; gap: 14px; height: 46px; font-size: 26px; } .bl5 { width: 140px; font-weight: 700; }
+.bb5 { height: 28px; border-radius: 6px; background: #94A3B8; transform-origin: 0 50%; } .bb5.g { background: #16A34A; }
+#s5-note { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); padding: 12px 22px; border-radius: 10px; background: #141414; color: #fff;
+            font-family: 'JetBrains Mono', monospace; font-size: 24px; white-space: nowrap; opacity: 0; }
+#s5-flood { position: absolute; inset: 0; background: #ffffff; }
+
+  </style>
+  <div id="root" data-composition-id="s5" data-start="0" data-duration="45.720" data-width="1920" data-height="1080">
+
+    <div id="s5-bg"></div>
+    <div id="s5-host" class="c3" data-layout-allow-overlap data-layout-ignore data-hold><canvas class="c3" width="1920" height="1080"></canvas><div class="l3wrap"></div></div>
+    <div id="s5-ttl"><div class="k">Under the hood</div><div class="t">The system around the model</div></div>
+    <div id="s5-bar"><div class="st" id="s5-st0"><b>①</b> Apps <span>· Next.js · tenant checks</span></div><div class="st" id="s5-st1"><b>②</b> Service &amp; data <span>· FastAPI · MongoDB · Qdrant</span></div><div class="st" id="s5-st2"><b>③</b> Kafka &amp; workers <span>· events in, parallel workers</span></div><div class="st" id="s5-st3"><b>④</b> Analysis <span>· agents → verifier → formula</span></div><div class="st" id="s5-st4"><b>⑤</b> Scale <span>· measured</span></div><div class="st" id="s5-st5"><b>⑥</b> Models <span>· failover · cached</span></div></div>
+    <div id="s5-sc"><div class="t">12 real analyses · model cache off</div>
+      <div class="br5"><span class="bl5">1 worker</span><div class="bb5" style="width:361px"></div><b>150 s</b></div>
+      <div class="br5"><span class="bl5">3 workers</span><div class="bb5 g" style="width:92px"></div><b>38 s</b></div></div>
+    <div id="s5-ev"><div class="h">● live worker log</div><div class="lg">10:01:08 [w1] assigned partitions [0, 1]</div><div class="lg">10:01:08 [w2] assigned partitions [2, 3]</div><div class="lg">10:01:08 [w3] assigned partitions [4, 5]</div><div class="lg">10:10:09 [w2] complete 6b2df0… score=72.0 in 97 ms</div></div>
+    <div id="s5-note">EVERY BLOCK IS IN THIS REPO · LINES = REAL CALL PATHS</div>
+    <div id="s5-flood"></div>
+    
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+function words(tl, sel, t, gap) { tl.fromTo(sel, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, stagger: gap || 0.07, ease: 'power2.out' }, t); }
+function inUp(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: d || 0.55, ease: 'expo.out' }, t); }
+function inFade(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: d || 0.4, ease: 'power2.out' }, t); }
+function inBlur(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: d || 0.2, ease: 'power2.out' }, t); }
+function out(tl, sel, t, d) { tl.to(sel, { opacity: 0, duration: d || 0.3, ease: 'power3.in' }, t); }
+// punch-in on a 1600x900 footage camera: zoom z centred on focus (fx, fy in 0..1), clamped to the frame
+function camPose(z, fx, fy) { const W = 1600, H = 900; let x = W / 2 - fx * W * z, y = H / 2 - fy * H * z;
+  x = Math.min(0, Math.max(W - W * z, x)); y = Math.min(0, Math.max(H - H * z, y)); return { x, y, scale: z }; }
+function cam(tl, sel, t, z, fx, fy, d) { const p = camPose(z, fx, fy); if (!d) tl.set(sel, p, t); else tl.to(sel, Object.assign(p, { duration: d, ease: 'power2.inOut' }), t); }
+
+
+      const SPEC = {"id": "hirex", "fov": 30, "center": [0, 0, 4], "drift": 0.003, "groundY": -0.52, "objects": [{"id": "l1", "kind": "plate", "p": [0, -0.2, -7.5], "w": 34, "d": 7.5, "hh": 0.3, "c": "#ffffff", "edge": "#141414", "t0": 0.1, "label": {"name": "\u2460 Apps", "sub": "Next.js 15 \u00b7 candidates and recruiters", "plain": true, "t0": 0.5, "t1": 15.5, "dx": -12.5, "dz": 3.2, "dy": 0.1}}, {"id": "sc1", "kind": "screen", "img": "assets/img/scr_dash.jpg", "p": [-13.5, 0, -8], "t0": 0.4, "c": "#16A34A"}, {"id": "sc2", "kind": "screen", "img": "assets/img/scr_check.jpg", "p": [-8.1, 0, -8], "t0": 0.55, "c": "#16A34A"}, {"id": "sc3", "kind": "screen", "img": "assets/img/scr_list.jpg", "p": [-2.7, 0, -8], "t0": 0.7, "c": "#2563EB"}, {"id": "sc4", "kind": "screen", "img": "assets/img/scr_evid.jpg", "p": [2.7, 0, -8], "t0": 0.85, "c": "#2563EB"}, {"id": "sc5", "kind": "screen", "img": "assets/img/scr_asst.jpg", "p": [8.1, 0, -8], "t0": 1.0, "c": "#2563EB"}, {"id": "sc6", "kind": "screen", "img": "assets/img/scr_search.jpg", "p": [13.5, 0, -8], "t0": 1.15, "c": "#2563EB"}, {"id": "l2", "kind": "plate", "p": [0, -0.2, 0.5], "w": 34, "d": 6.5, "hh": 0.3, "c": "#F3F4F6", "edge": "#141414", "t0": 4.2, "label": {"name": "\u2461 Service & data", "sub": "FastAPI \u00b7 MongoDB \u00b7 Qdrant", "plain": true, "t0": 7.99, "t1": 23.89, "dx": -12.5, "dz": 2.7, "dy": 0.1}}, {"id": "next", "kind": "block", "text": "Next.js", "p": [-12.6, 0, 0.5], "w": 3.4, "t0": 3.82, "flash": [3.82]}, {"id": "ten", "kind": "block", "text": "tenant check", "c": "#FEF3C7", "p": [-7.4, 0, 0.5], "w": 4.4, "t0": 5.69, "flash": [5.69], "label": {"name": "Every request checked", "sub": "against the company that owns the data", "dot": "#F59E0B", "t0": 5.99, "t1": 9.49}}, {"id": "api", "kind": "block", "text": "FastAPI /v1", "c": "#141414", "tc": "#ffffff", "p": [-1.6, 0, 0.5], "w": 4.4, "t0": 8.79, "flash": [8.79], "label": {"name": "AI service \u00b7 REST /v1", "sub": "parse \u00b7 search \u00b7 r\u00e9sum\u00e9 check", "dot": "#141414", "t0": 9.09, "t1": 16.5}}, {"id": "parse", "kind": "block", "text": "parser", "p": [3.6, 0, 0.5], "w": 3.0, "t0": 9.89, "flash": [9.89]}, {"id": "mongo", "kind": "db", "c2": "#16A34A", "p": [8.2, 0, 0.5], "t0": 12.09, "flash": [12.09], "label": {"name": "MongoDB", "sub": "cited excerpts \u00b7 analyses \u00b7 cache", "dot": "#16A34A", "t0": 12.39, "t1": 16.5}}, {"id": "qd", "kind": "db", "c2": "#7C3AED", "p": [12.8, 0, 0.5], "t0": 13.23, "flash": [13.23], "label": {"name": "Qdrant", "sub": "vectors \u00b7 search both ways", "dot": "#7C3AED", "t0": 13.53, "t1": 16.5}}, {"id": "l3", "kind": "plate", "p": [0, -0.2, 8], "w": 34, "d": 7, "hh": 0.3, "c": "#ffffff", "edge": "#141414", "t0": 15.1, "label": {"name": "\u2462 Kafka & workers", "sub": "at-least-once \u00b7 scale by adding workers", "plain": true, "t0": 15.5, "t1": 38.06, "dx": -12.5, "dz": 2.9, "dy": 0.1}}, {"id": "kafka", "kind": "block", "text": "Kafka", "c": "#141414", "tc": "#ffffff", "p": [-12.4, 0, 8], "w": 3.4, "t0": 17.12, "flash": [17.12], "label": {"name": "analysis.requests", "sub": "6 partitions \u00b7 keyed by application", "dot": "#2563EB", "t0": 17.42, "t1": 24.39}}, {"id": "w1", "kind": "block", "text": "worker 1", "c": "#DBEAFE", "p": [-6.6, 0, 6.6], "w": 3.4, "t0": 17.87}, {"id": "w2", "kind": "block", "text": "worker 2", "c": "#DBEAFE", "p": [-6.6, 0, 8.0], "w": 3.4, "t0": 18.02}, {"id": "w3", "kind": "block", "text": "worker 3", "c": "#DBEAFE", "p": [-6.6, 0, 9.4], "w": 3.4, "t0": 18.17, "label": {"name": "one consumer group", "sub": "a crash means a retry", "dot": "#2563EB", "t0": 21.34, "t1": 24.39}}, {"id": "graph", "kind": "agents", "p": [2.6, 0, 8], "t0": 24.79, "flash": [25.99], "lane": [[25.99, 27.99], [25.99, 27.99], [25.99, 27.99], [25.99, 27.99], [25.99, 27.99]], "label": {"name": "LangGraph specialists", "sub": "skills \u00b7 experience \u00b7 education \u00b7 \u2026", "dot": "#7C3AED", "t0": 26.19, "t1": 38.06}}, {"id": "ver", "kind": "block", "text": "verifier", "c": "#16A34A", "tc": "#ffffff", "p": [10.2, 0, 7.0], "w": 3.4, "t0": 27.91, "flash": [27.91], "label": {"name": "plain-code verifier", "sub": "citations \u00b7 quotes \u00b7 list-only", "dot": "#16A34A", "t0": 28.11, "t1": 38.06}}, {"id": "score", "kind": "block", "text": "score", "p": [14.2, 0, 9.2], "w": 2.8, "t0": 29.71, "flash": [29.71], "label": {"name": "fixed formula", "sub": "same input \u2192 same score", "dot": "#141414", "t0": 29.91, "t1": 38.06}}, {"id": "l4", "kind": "plate", "p": [0, -0.2, 15], "w": 34, "d": 5.5, "hh": 0.3, "c": "#F3F4F6", "edge": "#141414", "t0": 37.660000000000004, "label": {"name": "\u2463 Model providers", "sub": "interchangeable \u00b7 validated answers cached", "plain": true, "t0": 38.06, "dx": -12.5, "dz": 2.4, "dy": 0.1}}, {"id": "gG", "kind": "gem", "c": "#2563EB", "p": [-4.0, 0, 15], "t0": 39.23, "flash": [39.23], "label": {"name": "Gemini", "sub": "primary", "dot": "#2563EB", "t0": 39.43}}, {"id": "gQ", "kind": "gem", "c": "#F97316", "p": [1.6, 0, 15], "t0": 39.81, "flash": [39.81], "label": {"name": "Groq", "sub": "fallback", "dot": "#F97316", "t0": 40.01}}, {"id": "gO", "kind": "gem", "c": "#7C3AED", "p": [7.2, 0, 15], "t0": 40.38, "flash": [40.38], "label": {"name": "OpenRouter", "sub": "fallback", "dot": "#7C3AED", "t0": 40.58}}, {"id": "cache", "kind": "block", "text": "LLM cache", "p": [12.8, 0, 15], "w": 3.8, "t0": 42.2, "flash": [42.2]}], "pipes": [{"a": "sc2", "b": "next", "t0": 4.02, "c": "#16A34A", "n": 3, "lift": 2.2}, {"a": "sc4", "b": "next", "t0": 4.22, "c": "#2563EB", "n": 3, "lift": 2.6}, {"a": "next", "b": "ten", "t0": 5.69, "c": "#F59E0B", "n": 2}, {"a": "ten", "b": "api", "t0": 8.99, "c": "#141414", "n": 2}, {"a": "api", "b": "parse", "t0": 9.99, "c": "#141414", "n": 2}, {"a": "parse", "b": "mongo", "t0": 12.19, "c": "#16A34A", "n": 3}, {"a": "api", "b": "qd", "t0": 13.33, "c": "#7C3AED", "n": 3, "lift": 2.0}, {"a": "api", "b": "kafka", "t0": 16.65, "c": "#2563EB", "n": 4, "lift": 2.6}, {"a": "kafka", "b": "w1", "t0": 17.87, "c": "#2563EB", "n": 2}, {"a": "kafka", "b": "w2", "t0": 17.97, "c": "#2563EB", "n": 2}, {"a": "kafka", "b": "w3", "t0": 18.07, "c": "#2563EB", "n": 2}, {"a": "w2", "b": "graph", "t0": 24.79, "c": "#7C3AED", "n": 3}, {"a": "graph", "b": "ver", "t0": 27.91, "c": "#16A34A", "n": 3}, {"a": "ver", "b": "score", "t0": 29.71, "c": "#141414", "n": 2}, {"a": "score", "b": "mongo", "t0": 30.31, "c": "#16A34A", "n": 3, "lift": 3.0}, {"a": "graph", "b": "gG", "t0": 39.33, "c": "#2563EB", "n": 3, "lift": 2.0}, {"a": "graph", "b": "cache", "t0": 42.3, "c": "#141414", "n": 2, "lift": 2.4}], "cams": [{"t": 0, "frame": ["sc1", "sc6", "l1"], "dir": [-0.15, 0.62, 0.77], "pad": 1.14}, {"t": 4.2, "d": 1.3, "frame": ["l1", "l2", "sc1", "sc6", "next", "qd"], "dir": [-0.15, 0.7, 0.7], "pad": 1.05}, {"t": 15.0, "d": 1.4, "frame": ["l2", "l3", "kafka", "api", "qd", "score", "graph"], "dir": [-0.15, 0.72, 0.68], "pad": 1.05}, {"t": 37.56, "d": 1.4, "frame": ["l3", "l4", "kafka", "score", "gG", "cache"], "dir": [-0.15, 0.74, 0.66], "pad": 1.06}, {"t": 41.22, "d": 1.8, "frame": ["l1", "l2", "l3", "l4", "sc1", "sc6", "cache", "kafka"], "dir": [-0.2, 0.8, 0.57], "pad": 1.0}], "waves": [{"t": 17.12, "p": [-12.4, 0, 8], "c": "#2563EB", "s": 4}, {"t": 27.91, "p": [10.2, 0, 7.0], "c": "#16A34A", "s": 4}]};
+      const R = Arch3D.create(document.getElementById('s5-host'), SPEC);
+      const P = { t: 0 }; R(0);
+      tl.to(P, { t: 45.720, duration: 45.720, ease: 'none', onUpdate: () => R(P.t) }, 0);
+      tl.fromTo('#s5-flood', { opacity: 1 }, { opacity: 0, duration: 0.6, ease: 'power2.inOut' }, 0);
+      tl.fromTo('#s5-ttl', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out' }, 0.3);
+      tl.to('#s5-ttl', { opacity: 0, duration: 0.3 }, 4.200);
+      tl.fromTo('#s5-st0', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 4.500);tl.to('#s5-st0', { opacity: 0, duration: 0.25 }, 7.840);tl.fromTo('#s5-st1', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 7.990);tl.to('#s5-st1', { opacity: 0, duration: 0.25 }, 15.350);tl.fromTo('#s5-st2', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 15.500);tl.to('#s5-st2', { opacity: 0, duration: 0.25 }, 23.740);tl.fromTo('#s5-st3', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 23.890);tl.to('#s5-st3', { opacity: 0, duration: 0.25 }, 31.040);tl.fromTo('#s5-st4', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 31.190);tl.to('#s5-st4', { opacity: 0, duration: 0.25 }, 37.910);tl.fromTo('#s5-st5', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 38.060);
+      tl.fromTo('#s5-sc', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: 'expo.out' }, 31.190);
+      tl.fromTo('#s5-sc .bb5', { scaleX: 0 }, { scaleX: 1, duration: 0.8, stagger: 0.5, ease: 'expo.out' }, 32.870);
+      tl.fromTo('#s5-ev', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: 'expo.out' }, 31.790);
+      tl.to('#s5-ev .lg', { opacity: 1, duration: 0.2, stagger: 0.7 }, 32.190);
+      tl.to('#s5-sc, #s5-ev', { opacity: 0, duration: 0.3 }, 39.660);
+      tl.fromTo('#s5-note', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, ease: 'expo.out' }, 41.420);
+      tl.to('#s5-flood', { opacity: 1, duration: 0.35, ease: 'power3.in' }, 45.340);
+    
+      window.__timelines["s5"] = tl;
+    })();
+  </script>
+</template>

@@ -1,2 +1,10 @@
 commits.js
 backend/data/
+
+# local tooling and OS files
+.claude/
+.DS_Store
+**/.env
+**/.env.local
+**/.venv/
+**/__pycache__/

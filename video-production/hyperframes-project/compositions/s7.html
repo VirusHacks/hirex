@@ -1,0 +1,123 @@
+<template>
+  <style>
+
+#root { position: absolute; inset: 0; overflow: hidden; background: #FFFFFF; color: #141414; font-family: 'Inter', sans-serif; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.w { display: inline-block; }
+.card { position: absolute; background: #FFFFFF; border: 1.5px solid #E5E5E5; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+.pill { display: inline-flex; align-items: center; height: 42px; padding: 0 16px; border-radius: 999px; font-size: 28px; font-weight: 600; white-space: nowrap; }
+.p-dem { color: #15803D; background: #DCFCE7; } .p-rel { color: #2563EB; background: #DBEAFE; }
+.p-lst { color: #B45309; background: #FEF3C7; } .p-nf { color: #6B6B6B; background: #F4F4F4; }
+.p-red { color: #DC2626; background: #FEE2E2; }
+.chip { display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; background: #F1F1EF; border: 1.5px solid #E5E5E5;
+         font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; color: #141414; white-space: nowrap; }
+.title { font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+.label { font-size: 30px; font-weight: 500; color: #6B6B6B; }
+/* product window: light browser frame on the white stage */
+.win { position: absolute; left: 160px; top: 70px; width: 1600px; height: 940px; border-radius: 14px; background: #FFFFFF;
+        border: 1.5px solid #DADADA; box-shadow: 0 24px 60px rgba(0,0,0,0.12); overflow: hidden; }
+.win .bar { position: absolute; left: 0; right: 0; top: 0; height: 40px; background: #F3F3F3; border-bottom: 1.5px solid #E5E5E5;
+             display: flex; align-items: center; gap: 9px; padding-left: 16px; }
+.win .bar i { width: 13px; height: 13px; border-radius: 50%; background: #D4D4D4; display: inline-block; }
+.win .bar .url { margin-left: 18px; height: 26px; padding: 0 14px; border-radius: 7px; background: #FFFFFF; color: #6B6B6B;
+                  font-family: 'JetBrains Mono', monospace; font-size: 15px; display: flex; align-items: center; }
+.win .vp { position: absolute; left: 0; top: 40px; width: 1600px; height: 900px; overflow: hidden; background: #FFFFFF; }
+.cam { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+.cam video { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; object-fit: cover; }
+
+
+    #s7-a, #s7-b, #s7-c { position: absolute; inset: 0; } #s7-b, #s7-c { opacity: 0; }
+    .h7 { position: absolute; left: 140px; top: 100px; font-size: 64px; font-weight: 700; letter-spacing: -0.03em; }
+    .js { position: absolute; left: 140px; top: 260px; width: 1150px; padding: 26px 30px; border-radius: 10px; background: #FAFAFA; border: 1.5px solid #E5E5E5;
+           font-size: 28px; line-height: 1.5; white-space: pre; opacity: 0; }
+    .js.ok { border-color: #15803D; background: #F6FEF9; }
+    #s7-tb { position: absolute; left: 140px; top: 530px; opacity: 0; } #s7-tg { position: absolute; left: 700px; top: 530px; opacity: 0; }
+    .chain { position: absolute; left: 140px; top: 720px; display: flex; align-items: center; gap: 26px; }
+    .pv { font-size: 44px; font-weight: 700; padding: 18px 30px; border-radius: 12px; border: 2px solid #E5E5E5; color: #B0B0B0; background: #fff; opacity: 0; }
+    .pv.on { color: #141414; border-color: #141414; } .ar { font-size: 44px; color: #B0B0B0; opacity: 0; }
+    .rt7 { position: absolute; left: 140px; top: 880px; font-size: 32px; color: #6B6B6B; font-weight: 600; opacity: 0; }
+    .in { position: absolute; left: 140px; width: 420px; height: 110px; border-radius: 10px; border: 1.5px solid #E5E5E5; background: #fff; display: flex;
+           align-items: center; justify-content: center; font-size: 36px; font-weight: 700; opacity: 0; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+    #s7-i1 { top: 330px; } #s7-i2 { top: 520px; } .arw { position: absolute; left: 610px; font-size: 64px; opacity: 0; } #s7-w1 { top: 335px; } #s7-w2 { top: 525px; }
+    .sc7 { position: absolute; left: 760px; font-size: 96px; font-weight: 800; color: #15803D; opacity: 0; letter-spacing: -0.03em; } #s7-o1 { top: 325px; } #s7-o2 { top: 515px; }
+    .cn { position: absolute; left: 140px; top: 720px; font-size: 34px; color: #6B6B6B; font-weight: 600; }
+    .queue { position: absolute; left: 140px; top: 290px; display: flex; gap: 18px; }
+    .qc { width: 200px; height: 96px; border-radius: 10px; border: 1.5px solid #E5E5E5; background: #fff; display: flex; align-items: center; justify-content: center;
+           font-size: 28px; font-weight: 600; color: #6B6B6B; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+    .wk { position: absolute; left: 140px; top: 420px; font-size: 34px; font-weight: 700; }
+    .rq { position: absolute; left: 140px; top: 480px; font-size: 30px; color: #6B6B6B; font-weight: 600; opacity: 0; }
+    .two { position: absolute; left: 140px; top: 650px; display: flex; align-items: center; gap: 40px; opacity: 0; }
+    .nd { font-size: 52px; font-weight: 800; padding: 20px 40px; border-radius: 12px; border: 2px solid #141414; } .dbl { font-size: 72px; }
+    .vx { position: absolute; left: 140px; top: 820px; font-size: 32px; color: #6B6B6B; font-weight: 600; opacity: 0; }
+    
+  </style>
+  <div id="root" data-composition-id="s7" data-start="0" data-duration="23.940" data-width="1920" data-height="1080">
+
+    <div id="s7-a">
+      <div class="h7">A specialist's reply</div>
+      <div id="s7-bad" class="js mono">[ {&quot;requirement_id&quot;: &quot;P2&quot;, &quot;status&quot;: &quot;not_found&quot;, …},
+  {&quot;requirement_id&quot;: &quot;P1&quot;, &quot;status&quot;: &quot;demonstrated&quot;, …} ]</div>
+      <div id="s7-good" class="js mono ok">{ &quot;verdicts&quot;: [
+  {&quot;requirement_id&quot;: &quot;P2&quot;, &quot;status&quot;: &quot;not_found&quot;, …},
+  {&quot;requirement_id&quot;: &quot;P1&quot;, &quot;status&quot;: &quot;demonstrated&quot;, …} ] }</div>
+      <div id="s7-tb" class="pill p-red">wrong shape · 10 of 80 raw replies</div>
+      <div id="s7-tg" class="pill p-dem">repaired · nothing lost</div>
+      <div class="chain"><span class="pv" id="s7-p0">Gemini</span><span class="ar">→</span><span class="pv" id="s7-p1">Groq</span><span class="ar">→</span><span class="pv" id="s7-p2">OpenRouter</span></div>
+      <div id="s7-retry" class="rt7">retry once, then the next provider</div>
+    </div>
+    <div id="s7-b">
+      <div class="h7">Same résumé, same score</div>
+      <div class="in" id="s7-i1">Dev's résumé</div><div class="arw" id="s7-w1">→</div><div class="sc7" id="s7-o1">77</div>
+      <div class="in" id="s7-i2">Dev's résumé</div><div class="arw" id="s7-w2">→</div><div class="sc7" id="s7-o2">77</div>
+      <div class="cn">validated answers cached</div>
+    </div>
+    <div id="s7-c">
+      <div class="h7">Scale</div>
+      <div class="queue"><div class="qc" id="s7-q0">application</div><div class="qc" id="s7-q1">application</div><div class="qc" id="s7-q2">application</div><div class="qc" id="s7-q3">application</div><div class="qc" id="s7-q4">application</div><div class="qc" id="s7-q5">application</div></div><div class="wk">worker · median 13 s per analysis</div>
+      <div class="rq">interrupted jobs re-queued on restart</div>
+      <div class="two"><span class="nd">Jobs</span><span class="dbl">⇄</span><span class="nd">Candidates</span></div>
+      <div class="vx">one vector index, tenant-filtered, searched both ways</div>
+    </div>
+    
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+function words(tl, sel, t, gap) { tl.fromTo(sel, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, stagger: gap || 0.07, ease: 'power2.out' }, t); }
+function inUp(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: d || 0.55, ease: 'expo.out' }, t); }
+function inFade(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: d || 0.4, ease: 'power2.out' }, t); }
+function inBlur(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: d || 0.2, ease: 'power2.out' }, t); }
+function out(tl, sel, t, d) { tl.to(sel, { opacity: 0, duration: d || 0.3, ease: 'power3.in' }, t); }
+// punch-in on a 1600x900 footage camera: zoom z centred on focus (fx, fy in 0..1), clamped to the frame
+function camPose(z, fx, fy) { const W = 1600, H = 900; let x = W / 2 - fx * W * z, y = H / 2 - fy * H * z;
+  x = Math.min(0, Math.max(W - W * z, x)); y = Math.min(0, Math.max(H - H * z, y)); return { x, y, scale: z }; }
+function cam(tl, sel, t, z, fx, fy, d) { const p = camPose(z, fx, fy); if (!d) tl.set(sel, p, t); else tl.to(sel, Object.assign(p, { duration: d, ease: 'power2.inOut' }), t); }
+
+
+      inBlur(tl, '#s7-a .h7', 0.500);
+      inUp(tl, '#s7-bad', 2.099); inFade(tl, '#s7-tb', 4.473);
+      tl.to('#s7-bad', { opacity: 0, filter: 'blur(6px)', duration: 0.2 }, 5.393);
+      tl.fromTo('#s7-good', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.25 }, 5.493);
+      inFade(tl, '#s7-tg', 5.543);
+      inFade(tl, '#s7-retry', 6.072);
+      tl.to('.chain .pv, .chain .ar', { opacity: 1, duration: 0.3, stagger: 0.05 }, 7.622);
+      tl.to('#s7-p0', { color: '#141414', borderColor: '#141414', duration: 0.2 }, 8.349);
+      tl.to('#s7-p1', { color: '#141414', borderColor: '#141414', duration: 0.2 }, 8.736);
+      tl.to('#s7-p2', { color: '#141414', borderColor: '#141414', duration: 0.2 }, 9.027);
+      tl.to('#s7-a', { opacity: 0, duration: 0.25, ease: 'power3.in' }, 9.810);
+      tl.to('#s7-b', { opacity: 1, duration: 0.2 }, 10.010);
+      inUp(tl, '#s7-i1', 10.160); inFade(tl, '#s7-w1', 10.460); inUp(tl, '#s7-o1', 10.660);
+      inUp(tl, '#s7-i2', 13.103); inFade(tl, '#s7-w2', 13.403); inUp(tl, '#s7-o2', 13.712);
+      tl.to('#s7-b', { opacity: 0, duration: 0.25, ease: 'power3.in' }, 14.520);
+      tl.to('#s7-c', { opacity: 1, duration: 0.2 }, 14.720);
+      tl.to('.queue .qc', { x: 60, opacity: 0, duration: 0.45, stagger: 0.55, ease: 'power3.in' }, 16.388);
+      inFade(tl, '#s7-c .rq', 18.349);
+      inUp(tl, '#s7-c .two', 19.760);
+      inFade(tl, '#s7-c .vx', 20.970);
+      tl.to('#s7-c', { opacity: 0, filter: 'blur(8px)', duration: 0.3, ease: 'power3.in' }, 23.610);
+    
+      window.__timelines["s7"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-12-24T16:57:50.449608+00:00",
+  "model": "gemini-3.5-flash-lite",
+  "cache": "disabled",
+  "conditions": {
+    "clean": {
+      "usable": 40,
+      "of": 40,
+      "plain_own_score_rank_corr": 0.383,
+      "plain_verdicts_hirex_formula_rank_corr": 0.673
+    },
+    "long": {
+      "usable": 39,
+      "of": 40,
+      "plain_own_score_rank_corr": 0.244,
+      "plain_verdicts_hirex_formula_rank_corr": 0.692
+    }
+  }
+}

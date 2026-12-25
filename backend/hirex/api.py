@@ -15,7 +15,7 @@ from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPE
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from . import embeddings, service, vectors
+from . import embeddings, queue, service, vectors
 from .config import settings
 from .llm import llm
 from .parsing import ResumeParseError
@@ -39,6 +39,11 @@ async def lifespan(app: FastAPI):
         log.error("Qdrant not reachable at startup: %s", e)
     log.info("startup complete in %.1fs (embedding=%s, llm=%s)", time.monotonic() - t0, embeddings.version(),
              "gemini" if llm.available else "disabled")
+    if queue.enabled():
+        try:
+            queue.ensure_topics()
+        except Exception as e:
+            log.error("Kafka not reachable at startup: %s", e)
     _requeue_interrupted()
     yield
 
@@ -54,6 +59,16 @@ def _requeue_interrupted():
         return
     if not stale:
         return
+    if queue.enabled():
+        # Kafka redelivers uncommitted requests itself; re-publishing also covers requests that fell back to
+        # in-process before a restart. Duplicates are skipped or served from the validated cache.
+        try:
+            for app_id in stale:
+                queue.enqueue_analysis(app_id, reason="restart-recovery")
+            log.warning("re-published %d interrupted analyses to Kafka", len(stale))
+            return
+        except queue.QueueUnavailable as e:
+            log.error("Kafka unavailable for restart recovery, analysing in-process: %s", e)
     log.warning("re-queuing %d analyses interrupted by a restart", len(stale))
 
     def worker():
@@ -100,7 +115,7 @@ def health():
             "llm": {"configured": llm.available, "providers": llm.provider_order(),
                     "gemini_models": llm.chain if llm.pool is not None else [],
                     "other_models": {n: p.models for n, p in llm.providers.items()}, "stats": llm.stats},
-            "pipeline_version": settings.pipeline_version}
+            "queue": queue.health(), "pipeline_version": settings.pipeline_version}
 
 
 v1 = Depends(require_token)
@@ -159,8 +174,14 @@ def analyze(app_id: str, background: BackgroundTasks):
     res = db().applications.update_one({"_id": oid(app_id)}, {"$set": {"analysisStatus": "queued"}})
     if not res.matched_count:
         raise HTTPException(404, "application not found")
+    if queue.enabled():
+        try:
+            queue.enqueue_analysis(app_id)
+            return {"status": "queued", "queue": "kafka"}
+        except queue.QueueUnavailable as e:   # never drop the request: fall back to in-process
+            log.error("kafka unavailable, analysing in-process: %s", e)
     background.add_task(service.analyze_application, app_id)
-    return {"status": "queued"}
+    return {"status": "queued", "queue": "in-process"}
 
 
 @app.post("/v1/applications/{app_id}/analyze/sync", dependencies=[v1])
@@ -184,6 +205,18 @@ def delete_application_data(app_id: str):
 @app.get("/v1/candidates/{user_id}/recommendations", dependencies=[v1])
 def recommendations(user_id: str, top_k: int = 8):
     return service.recommend_jobs(user_id, max(1, min(top_k, 25)))
+
+
+class CheckRequest(BaseModel):
+    job_id: str
+
+
+@app.post("/v1/candidates/{user_id}/check", dependencies=[v1])
+def resume_check(user_id: str, req: CheckRequest):
+    try:
+        return service.check_resume(user_id, req.job_id)
+    except KeyError as e:
+        raise HTTPException(404, str(e))
 
 
 # ------------------------------------------------------------------ assistant

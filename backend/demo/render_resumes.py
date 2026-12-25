@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from reportlab.lib.colors import white
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
@@ -59,10 +60,14 @@ def render(c: dict, path: Path, override: dict | None = None) -> Path:
         elif sec == "education":
             story.append(Paragraph(_esc(content), body_s))
         elif sec == "experience":
-            for title, org, dates, bullets in content:
+            for k, (title, org, dates, bullets) in enumerate(content):
                 story.append(Paragraph(_esc(f"{title}, {org} ({dates})"), role_s))
                 for b in bullets:
                     story.append(Paragraph(_esc(f"{bullet} {b}"), body_s))
+                if k == 0 and c.get("hidden_text"):
+                    # Demo of a real "résumé hack": white text, invisible on the page, present in the PDF text layer.
+                    story.append(Paragraph(_esc(f"{bullet} {c['hidden_text']}"),
+                                           ParagraphStyle("hidden", parent=body_s, textColor=white)))
         elif sec == "projects":
             for title, desc in content:
                 story.append(Paragraph(_esc(f"{bullet} {title}: {desc}"), body_s))

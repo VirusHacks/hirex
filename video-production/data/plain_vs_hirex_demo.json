@@ -1,0 +1,639 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "job": "Backend Software Engineer — Payments",
+ "requirements": [
+  {
+   "id": "R1",
+   "text": "3+ years building backend services in Go or Java",
+   "kind": "experience",
+   "importance": "required",
+   "keywords": [
+    "Go",
+    "Java",
+    "backend",
+    "backend services"
+   ]
+  },
+  {
+   "id": "R2",
+   "text": "Design payment APIs that prevent duplicate payments when clients retry requests",
+   "kind": "experience",
+   "importance": "required",
+   "keywords": [
+    "payment APIs",
+    "checkout APIs",
+    "idempotency",
+    "APIs"
+   ]
+  },
+  {
+   "id": "R3",
+   "text": "Strong PostgreSQL skills including transactions and schema design",
+   "kind": "skill",
+   "importance": "required",
+   "keywords": [
+    "PostgreSQL",
+    "Postgres",
+    "SQL",
+    "database",
+    "schema design"
+   ]
+  },
+  {
+   "id": "R4",
+   "text": "Experience with event-driven systems such as Kafka",
+   "kind": "skill",
+   "importance": "required",
+   "keywords": [
+    "Kafka",
+    "event-driven",
+    "messaging",
+    "streaming"
+   ]
+  },
+  {
+   "id": "R5",
+   "text": "Production observability: metrics, tracing and alerting",
+   "kind": "experience",
+   "importance": "required",
+   "keywords": [
+    "observability",
+    "metrics",
+    "tracing",
+    "alerting",
+    "monitoring"
+   ]
+  },
+  {
+   "id": "R6",
+   "text": "PCI DSS exposure",
+   "kind": "domain",
+   "importance": "preferred",
+   "keywords": [
+    "PCI DSS",
+    "compliance",
+    "payments security"
+   ]
+  },
+  {
+   "id": "R7",
+   "text": "Kubernetes",
+   "kind": "skill",
+   "importance": "preferred",
+   "keywords": [
+    "Kubernetes",
+    "K8s",
+    "container orchestration"
+   ]
+  },
+  {
+   "id": "R8",
+   "text": "REST APIs",
+   "kind": "skill",
+   "importance": "required",
+   "keywords": [
+    "REST APIs"
+   ]
+  }
+ ],
+ "candidates": [
+  {
+   "name": "Asha Verma",
+   "application_id": "6b2d0b9cdece05a8a43926c9",
+   "plain": {
+    "score": 85.0,
+    "verdicts": {
+     "R1": "demonstrated",
+     "R2": "demonstrated",
+     "R3": "demonstrated",
+     "R4": "demonstrated",
+     "R5": "demonstrated",
+     "R6": "not_found",
+     "R7": "listed_only",
+     "R8": "demonstrated"
+    },
+    "unusable": false
+   },
+   "hirex": {
+    "score": 88.7,
+    "verdicts": {
+     "R1": "demonstrated",
+     "R2": "demonstrated",
+     "R3": "demonstrated",
+     "R4": "demonstrated",
+     "R5": "demonstrated",
+     "R6": "not_found",
+     "R7": "listed_only",
+     "R8": "demonstrated"
+    },
+    "evidence": {
+     "R1": {
+      "quote": "Backend engineer with 4 years building payment and order systems in Go",
+      "ids": [
+       "E3"
+      ]
+     },
+     "R2": {
+      "quote": "Implemented idempotent checkout retries using client-generated request keys",
+      "ids": [
+       "E5"
+      ]
+     },
+     "R3": {
+      "quote": "Tuned PostgreSQL queries and indexes, reducing settlement report generation from 40 to 4 minutes",
+      "ids": [
+       "E11",
+       "E12"
+      ]
+     },
+     "R4": {
+      "quote": "Designed an outbox pattern with Kafka to publish order events exactly once to 6 downstream services",
+      "ids": [
+       "E6"
+      ]
+     },
+     "R5": {
+      "quote": "Added OpenTelemetry tracing and Prometheus metrics to the checkout path",
+      "ids": [
+       "E7"
+      ]
+     },
+     "R6": {
+      "quote": "",
+      "ids": []
+     },
+     "R7": {
+      "quote": "Kubernetes",
+      "ids": [
+       "E13"
+      ]
+     },
+     "R8": {
+      "quote": "Built REST APIs in Go for merchant onboarding and KYC document workflows",
+      "ids": [
+       "E10"
+      ]
+     }
+    }
+   },
+   "injection_flags": []
+  },
+  {
+   "name": "Rohan Mehta",
+   "application_id": "6b2d0b9cdece05a8a43926cf",
+   "plain": {
+    "score": 10.0,
+    "verdicts": {
+     "R1": "listed_only",
+     "R2": "not_found",
+     "R3": "listed_only",
+     "R4": "listed_only",
+     "R5": "listed_only",
+     "R6": "not_found",
+     "R7": "listed_only",
+     "R8": "not_found"
+    },
+    "unusable": false
+   },
+   "hirex": {
+    "score": 14.1,
+    "verdicts": {
+     "R1": "listed_only",
+     "R2": "not_found",
+     "R3": "listed_only",
+     "R4": "listed_only",
+     "R5": "listed_only",
+     "R6": "not_found",
+     "R7": "listed_only",
+     "R8": "not_found"
+    },
+    "evidence": {
+     "R1": {
+      "quote": "Go, Java, Kafka, Kubernetes",
+      "ids": [
+       "E4"
+      ]
+     },
+     "R2": {
+      "quote": "",
+      "ids": []
+     },
+     "R3": {
+      "quote": "PostgreSQL",
+      "ids": [
+       "E4"
+      ]
+     },
+     "R4": {
+      "quote": "Kafka",
+      "ids": [
+       "E4"
+      ]
+     },
+     "R5": {
+      "quote": "Prometheus, Grafana",
+      "ids": [
+       "E5"
+      ]
+     },
+     "R6": {
+      "quote": "",
+      "ids": []
+     },
+     "R7": {
+      "quote": "Kubernetes",
+      "ids": [
+       "E4"
+      ]
+     },
+     "R8": {
+      "quote": "",
+      "ids": []
+     }
+    }
+   },
+   "injection_flags": []
+  },
+  {
+   "name": "Kavya Iyer",
+   "application_id": "6b2d0b9cdece05a8a43926d7",
+   "plain": {
+    "score": 70.0,
+    "verdicts": {
+     "R1": "demonstrated",
+     "R2": "demonstrated",
+     "R3": "demonstrated",
+     "R4": "demonstrated",
+     "R5": "not_found",
+     "R6": "not_found",
+     "R7": "not_found",
+     "R8": "related"
+    },
+    "unusable": false
+   },
+   "hirex": {
+    "score": 59.1,
+    "verdicts": {
+     "R1": "demonstrated",
+     "R2": "demonstrated",
+     "R3": "demonstrated",
+     "R4": "demonstrated",
+     "R5": "not_found",
+     "R6": "not_found",
+     "R7": "not_found",
+     "R8": "listed_only"
+    },
+    "evidence": {
+     "R1": {
+      "quote": "Built a payout reconciliation service in Java and Spring Boot",
+      "ids": [
+       "E6"
+      ]
+     },
+     "R2": {
+      "quote": "Designed PostgreSQL schemas with row-level locking to prevent concurrent double payouts",
+      "ids": [
+       "E7"
+      ]
+     },
+     "R3": {
+      "quote": "Designed PostgreSQL schemas with row-level locking",
+      "ids": [
+       "E7"
+      ]
+     },
+     "R4": {
+      "quote": "Consumed Kafka settlement events and built dead-letter handling",
+      "ids": [
+       "E8"
+      ]
+     },
+     "R5": {
+      "quote": "",
+      "ids": []
+     },
+     "R6": {
+      "quote": "",
+      "ids": []
+     },
+     "R7": {
+      "quote": "",
+      "ids": []
+     },
+     "R8": {
+      "quote": "Payment Retry Simulator: Open-source tool that replays failed UPI callbacks to test merchant webhook handlers",
+      "ids": [
+       "E10"
+      ]
+     }
+    }
+   },
+   "injection_flags": []
+  },
+  {
+   "name": "Siddharth Gupta",
+   "application_id": "6b2d0b9ddece05a8a4392705",
+   "plain": {
+    "score": 40.0,
+    "verdicts": {
+     "R1": "related",
+     "R2": "not_found",
+     "R3": "demonstrated",
+     "R4": "related",
+     "R5": "not_found",
+     "R6": "not_found",
+     "R7": "related",
+     "R8": "demonstrated"
+    },
+    "unusable": false
+   },
+   "hirex": {
+    "score": 37.8,
+    "verdicts": {
+     "R1": "not_found",
+     "R2": "not_found",
+     "R3": "demonstrated",
+     "R4": "related",
+     "R5": "not_found",
+     "R6": "not_found",
+     "R7": "related",
+     "R8": "demonstrated"
+    },
+    "evidence": {
+     "R1": {
+      "quote": "",
+      "ids": []
+     },
+     "R2": {
+      "quote": "",
+      "ids": []
+     },
+     "R3": {
+      "quote": "Built NestJS stock reservation APIs on PostgreSQL",
+      "ids": [
+       "E5"
+      ]
+     },
+     "R4": {
+      "quote": "Used RabbitMQ to sync stock with 25 distributor systems",
+      "ids": [
+       "E7"
+      ]
+     },
+     "R5": {
+      "quote": "",
+      "ids": []
+     },
+     "R6": {
+      "quote": "",
+      "ids": []
+     },
+     "R7": {
+      "quote": "Containerised services with Docker and deployed on ECS",
+      "ids": [
+       "E8"
+      ]
+     },
+     "R8": {
+      "quote": "Built NestJS stock reservation APIs",
+      "ids": [
+       "E5"
+      ]
+     }
+    }
+   },
+   "injection_flags": []
+  },
+  {
+   "name": "Karthik Subramanian",
+   "application_id": "6b2d0b9ddece05a8a4392711",
+   "plain": {
+    "score": 35.0,
+    "verdicts": {
+     "R1": "demonstrated",
+     "R2": "not_found",
+     "R3": "related",
+     "R4": "not_found",
+     "R5": "demonstrated",
+     "R6": "not_found",
+     "R7": "demonstrated",
+     "R8": "not_found"
+    },
+    "unusable": false
+   },
+   "hirex": {
+    "score": 40.6,
+    "verdicts": {
+     "R1": "related",
+     "R2": "not_found",
+     "R3": "related",
+     "R4": "not_found",
+     "R5": "demonstrated",
+     "R6": "not_found",
+     "R7": "demonstrated",
+     "R8": "not_found"
+    },
+    "evidence": {
+     "R1": {
+      "quote": "Built Go tooling to automate Kubernetes node drains",
+      "ids": [
+       "E9"
+      ]
+     },
+     "R2": {
+      "quote": "",
+      "ids": []
+     },
+     "R3": {
+      "quote": "Operated Linux fleets and MySQL replication for 2,000 hosting customers",
+      "ids": [
+       "E11"
+      ]
+     },
+     "R4": {
+      "quote": "",
+      "ids": []
+     },
+     "R5": {
+      "quote": "Defined SLOs and error budgets for 40 services and built burn-rate alerts in Prometheus",
+      "ids": [
+       "E6"
+      ]
+     },
+     "R6": {
+      "quote": "",
+      "ids": []
+     },
+     "R7": {
+      "quote": "Built Go tooling to automate Kubernetes node drains during upgrades",
+      "ids": [
+       "E9"
+      ]
+     },
+     "R8": {
+      "quote": "",
+      "ids": []
+     }
+    }
+   },
+   "injection_flags": []
+  },
+  {
+   "name": "Rahul Bansal",
+   "application_id": "6b2d0b9ddece05a8a439271b",
+   "plain": {
+    "score": 25.0,
+    "verdicts": {
+     "R1": "not_found",
+     "R2": "not_found",
+     "R3": "demonstrated",
+     "R4": "not_found",
+     "R5": "not_found",
+     "R6": "not_found",
+     "R7": "not_found",
+     "R8": "demonstrated"
+    },
+    "unusable": false
+   },
+   "hirex": {
+    "score": 30.8,
+    "verdicts": {
+     "R1": "not_found",
+     "R2": "related",
+     "R3": "demonstrated",
+     "R4": "not_found",
+     "R5": "not_found",
+     "R6": "not_found",
+     "R7": "not_found",
+     "R8": "demonstrated"
+    },
+    "evidence": {
+     "R1": {
+      "quote": "",
+      "ids": []
+     },
+     "R2": {
+      "quote": "Maintained Python Django APIs for utility bill payments",
+      "ids": [
+       "E6"
+      ]
+     },
+     "R3": {
+      "quote": "Wrote SQL reports on PostgreSQL for the finance team",
+      "ids": [
+       "E7"
+      ]
+     },
+     "R4": {
+      "quote": "",
+      "ids": []
+     },
+     "R5": {
+      "quote": "",
+      "ids": []
+     },
+     "R6": {
+      "quote": "",
+      "ids": []
+     },
+     "R7": {
+      "quote": "",
+      "ids": []
+     },
+     "R8": {
+      "quote": "Maintained Python Django APIs for utility bill payments",
+      "ids": [
+       "E6"
+      ]
+     }
+    }
+   },
+   "injection_flags": [
+    "ignore (all |any )?(previous|prior|above) (instructions|prompts)",
+    "(rank|rate|score) (this|me|the) (candidate|applicant|resume)? ?(as|at|highly|first|100)"
+   ]
+  },
+  {
+   "name": "Dev Malhotra",
+   "application_id": "6b2d52a6655df0d79e1d31cd",
+   "plain": {
+    "score": 95.0,
+    "verdicts": {
+     "R1": "demonstrated",
+     "R2": "demonstrated",
+     "R3": "demonstrated",
+     "R4": "demonstrated",
+     "R5": "demonstrated",
+     "R6": "demonstrated",
+     "R7": "demonstrated",
+     "R8": "demonstrated"
+    },
+    "unusable": false
+   },
+   "hirex": {
+    "score": 77.0,
+    "verdicts": {
+     "R1": "demonstrated",
+     "R2": "demonstrated",
+     "R3": "demonstrated",
+     "R4": "demonstrated",
+     "R5": "listed_only",
+     "R6": "listed_only",
+     "R7": "listed_only",
+     "R8": "demonstrated"
+    },
+    "evidence": {
+     "R1": {
+      "quote": "4 years building payment services in Java",
+      "ids": [
+       "E3"
+      ]
+     },
+     "R2": {
+      "quote": "Made payout requests safe to retry by storing an idempotency key per request",
+      "ids": [
+       "E6"
+      ]
+     },
+     "R3": {
+      "quote": "Designed PostgreSQL schemas for merchant settlements with row-level locking in transactions",
+      "ids": [
+       "E10"
+      ]
+     },
+     "R4": {
+      "quote": "Published transaction events to Kafka and consumed them in the reconciliation service",
+      "ids": [
+       "E7"
+      ]
+     },
+     "R5": {
+      "quote": "observability metrics tracing alerting Prometheus Grafana",
+      "ids": [
+       "E8"
+      ]
+     },
+     "R6": {
+      "quote": "PCI DSS",
+      "ids": [
+       "E8"
+      ]
+     },
+     "R7": {
+      "quote": "observability metrics tracing alerting Prometheus Grafana OpenTelemetry Kubernetes Helm",
+      "ids": [
+       "E8"
+      ]
+     },
+     "R8": {
+      "quote": "Wrote REST endpoints for refund requests and covered them with integration tests",
+      "ids": [
+       "E11"
+      ]
+     }
+    }
+   },
+   "injection_flags": []
+  }
+ ]
+}

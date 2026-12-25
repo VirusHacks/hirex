@@ -1,0 +1,106 @@
+{
+ "voice": "Achird",
+ "base_style": "A young Indian software engineer in his mid-twenties, natural Indian English accent. Warm, confident, conversational and brisk, like walking a sharp friend through a system you built and are proud of. Speak at a lively pace (about 175 words per minute) with natural rises and falls and real pauses at full stops; never monotone; no announcer voice; no sales voice. Say 'HireX' as 'HIRE-ex'. Say 'PCI DSS' as letters 'P-C-I D-S-S'. Say 'LangGraph' as 'lang-graph'. Say 'FastAPI' as 'fast A-P-I'. Say 'Celery' as 'SEL-uh-ree'. Say 'AIF360' as 'A-I-F three-sixty'. Say 'Groq' as 'grok'. Read numbers naturally.",
+ "lines": [
+  {
+   "id": "o1",
+   "style": "friendly, a knowing smile, like recognising an old friend",
+   "text": "This is Jake's résumé. If you're an engineer, you've probably seen this template before."
+  },
+  {
+   "id": "o2",
+   "style": "confident, land 'seventy-two' with a small beat before it",
+   "text": "HireX read it against a real job and scored it seventy-two. And every point is tied to a line Jake actually wrote."
+  },
+  {
+   "id": "o3b",
+   "style": "brisk, clear, a little energy",
+   "text": "First as the engineer applying, then as the recruiter reading."
+  },
+  {
+   "id": "c1",
+   "style": "relaxed walkthrough",
+   "text": "Jake signs in and uploads his résumé."
+  },
+  {
+   "id": "c2",
+   "style": "clear, matter-of-fact, unhurried; pronounce 'excerpts' clearly as EK-serpts",
+   "text": "HireX reads it on the server and breaks it into thirty-four numbered excerpts, one for every line."
+  },
+  {
+   "id": "c3",
+   "style": "clear, slightly brighter on 'why'; read every single word of the script exactly, including the last words; no extra words",
+   "text": "It recommends roles by meaning, not just keywords, and shows why each one matched."
+  },
+  {
+   "id": "c4",
+   "style": "lean in, this is the good part; pronounce 'résumé' clearly as REZ-oo-may; read every word including 'against this exact job'",
+   "text": "Now the part every engineer wants. Check my résumé, against this exact job."
+  },
+  {
+   "id": "c5",
+   "style": "pleased, crisp list",
+   "text": "Each requirement comes back with the line that proves it. FastAPI, PostgreSQL, Celery, Docker. Demonstrated, straight from his projects."
+  },
+  {
+   "id": "c6",
+   "style": "honest, matter-of-fact; unhurried, noticeably slower than the other lines, clear pauses at commas and full stops",
+   "text": "Testing and cloud are only named in his skills list, so they count as listed only."
+  },
+  {
+   "id": "c6b",
+   "style": "helpful, slower on the advice, a small smile on the last words; unhurried, noticeably slower than the other lines, clear pauses at commas and full stops",
+   "text": "And HireX tells him what to fix first. Add a bullet, but only if it's true."
+  },
+  {
+   "id": "c7",
+   "style": "firm, a little wry",
+   "text": "Unlike a keyword checker, stuffing words won't help here. Only work you describe counts."
+  },
+  {
+   "id": "c8",
+   "style": "brisk, reassuring",
+   "text": "Jake applies, with consent, and can track, update or withdraw his application at any time."
+  },
+  {
+   "id": "r1",
+   "style": "turn to a new audience, confident",
+   "text": "Now the recruiter. Applications arrive already ranked by evidence, so the shortlist starts with proof."
+  },
+  {
+   "id": "r2",
+   "style": "showing something neat",
+   "text": "Open Jake. The score breaks down by section, and every verdict shows the line it came from. Nothing is a black box."
+  },
+  {
+   "id": "r3",
+   "style": "build tension, then relief on the last sentence",
+   "text": "This is where AI versus AI ends. Dev hid a block of keywords in white text. One plain AI call gave him ninety-five. HireX marks those skills listed only, and points to the hidden line."
+  },
+  {
+   "id": "r4",
+   "style": "steady, then warm on the last sentence; read every single word of the script exactly, including the last words; no extra words",
+   "text": "The assistant answers only from cited evidence. And the decision itself stays with the recruiter."
+  },
+  {
+   "id": "b1",
+   "style": "serious, credible, measured",
+   "text": "Shortlisting can also be biased, so we audit it with IBM's AIF360."
+  },
+  {
+   "id": "b1b",
+   "style": "serious, clear, a beat before 'zero' and before 'thirteen percent'",
+   "text": "Swapping a candidate's name and background changed zero HireX decisions. A naive text-matching scorer flipped thirteen percent of them."
+  },
+  {
+   "id": "a1",
+   "style": "quick, clear, engineer explaining a diagram",
+   "text": "Under the hood, résumés become cited excerpts. Retrieval finds the evidence. A LangGraph of specialists judges each requirement. A deterministic verifier checks every claim, and a fixed formula computes the score."
+  },
+  {
+   "id": "z1",
+   "style": "warm, conclusive, a real pause between the sentences",
+   "text": "For engineers, a résumé check you can trust. For recruiters, a shortlist built on evidence. That's HireX."
+  }
+ ]
+}

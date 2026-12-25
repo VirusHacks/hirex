@@ -1,0 +1,9 @@
+s2c 5.93 6.16 22 214 wpm
+s4b 5.67 5.28 18 205 wpm
+s4f 4.73 4.92 17 207 wpm
+s6c 8.31 7.24 24 199 wpm
+total speech 159.9 s; words 525
+{"id": "s2c", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "The delivery is clear, natural, and accurately matches the intended script."}
+{"id":"s4b","words_match":true,"mispronounced":[],"pace":"good","monotone":false,"natural":9,"note":"Clear and well-paced delivery."}
+{"id":"s4f","words_match":true,"mispronounced":[],"pace":"good","monotone":false,"natural":10,"note":""}
+{"id":"s6c","words_match":false,"mispronounced":["Kubernetes"],"pace":"good","monotone":false,"natural":8,"note":"The speaker mispronounced Kubernetes as 'koober-ne-tights'."}

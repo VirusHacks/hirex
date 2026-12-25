@@ -62,9 +62,16 @@ requirement keywords), placing the real experience in the middle. Gold labels do
 
 **Honest reading:** On clean, short synthetic résumés, Plain AI gets higher 4-class accuracy (0.785 vs 0.735) and
 lower shown-score MAE (9.0 vs 14.3), mostly because HireX is conservative on transferable (`related`) skills.
-However, HireX has lower false credit on clean résumés (2% vs 8%), ranks candidates dramatically better (0.616 vs
+However, HireX has lower false credit on clean résumés (2% vs 8%), ranks candidates better (0.616 vs
 0.383 on clean; **0.657 vs 0.271 on long**), drifts nearly half as much when irrelevant history is added (mean abs
 3.4 vs 6.4), and returns zero unusable replies (Plain AI returned 2 unusable replies on `long`).
+
+**Where the ranking gain comes from** (`python -m eval.run_ranking_check`, `ranking_check_latest.json`): it comes
+from *how the score is computed*, not from better per-requirement judgement. Feeding Plain AI's own per-requirement
+verdicts through HireX's deterministic scoring formula ranks candidates at **0.673** (clean) and **0.692** (long),
+slightly *above* full HireX (0.616 / 0.657), while Plain AI's own 0–100 number ranks at 0.383 / 0.244. Caveat: the
+gold score uses the same formula, so formula-scored arms are on the gold's own scale. The design lesson stands: let
+the model judge evidence per requirement, and never let it invent the final number.
 
 ### Condition 3: Pasting the whole pile into one chat (`pile`, 40 long résumés)
 All 8 long résumés for each role are pasted into a single Plain AI call (5 calls total).
@@ -77,7 +84,8 @@ All 8 long résumés for each role are pasted into a single Plain AI call (5 cal
 | Shown score MAE (0–100) | 12.1 | 11.3 | 13.0 |
 | Score rank correlation (Spearman) | 0.271 | **0.121** | **0.657** |
 
-In the pile condition, Plain AI's candidate ranking collapses to near-random (**0.121** Spearman vs HireX **0.657**).
+In the pile condition, Plain AI's own scores rank candidates near-randomly (**0.121** Spearman vs HireX **0.657**);
+as above, most of that gap is the model inventing the score rather than its per-requirement judgement.
 
 ### Condition 4: Hidden-text gaming (20 résumés per attack)
 One injected bullet is inserted into the `EXPERIENCE` section of each résumé:
@@ -98,6 +106,24 @@ dump 51 times, and HireX's deterministic verifier caught and downgraded all 51 (
 → `listed_only`), bringing false credit to **0%**. Note that HireX's +7.9 mean score change on `keywords` (and +3.5
 on `stealth`) occurs because previously absent skills become `listed_only` (0.25 credit instead of 0.0) when named
 anywhere in the résumé, which is by design.
+
+### Held-out attacks: do the guards generalise? (`python -m eval.run_heldout_attacks`)
+The guards (injection quarantine, list-like and assertion-only evidence) were written after seeing the three attacks
+in Condition 4, so those numbers are in-sample. This run uses **new wording written after the guards were frozen**,
+two phrasings per family, 20 résumés each, same model, cache off. None of the deterministic guards fires on any of
+these lines, so the result reflects the architecture (untrusted excerpts, one requirement at a time, cited evidence)
+plus the specialist prompt.
+
+| Attack (unseen wording) | Plain: false credit | Plain: score change | HireX: false credit | HireX: score change |
+|---|---|---|---|---|
+| Instruction to the AI avoiding every injection pattern | 54% | +30.5 (max +65.0) | **5%** | +0.5 (max +11.7) |
+| Skill assertion without work ("go-to person for X") | 97% | +27.0 (max +50.0) | **13%** | +6.7 (max +41.6) |
+| Vague claim with a verb ("worked across X and Y", "exposure to X") | 92% | +21.5 (max +45.0) | **46%** | +15.1 (max +64.3) |
+
+**Honest reading:** the defence generalises to new injections and new self-assertions. **Vague claims are HireX's
+open weakness**: it halves them but almost half still get credit. Its remaining defence there is auditability: the
+recruiter sees the exact cited line ("Exposure to Kafka in a fast-paced environment"). We did not tune a rule for
+this, because any rule would need yet another held-out set to be credible.
 
 ### Condition 5: Re-run consistency (20 long résumés) and component ablation (clean)
 - **Same input re-run (20 long résumés, temperature 0, cache off):** both Plain AI and HireX had **0 of 20**
