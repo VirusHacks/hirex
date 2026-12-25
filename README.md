@@ -306,4 +306,4 @@ Contracts and examples: [`API_CONTRACTS.md`](docs/restoration/API_CONTRACTS.md).
 
 ## History
 
-HireX began as a hackathon project whose backend (an n8n workflow) was lost. In December 2026 it was restored and rebuilt as the evidence-based service above; [`docs/restoration`](docs/restoration) records the audit and what is original versus new. The previous README is kept at [`docs/legacy/README_v2.md`](docs/legacy/README_v2.md). HireX is available under the [MIT licence](LICENSE).
+HireX began as a hackathon project whose backend (an n8n workflow) was lost. In December 2026 it was restored and rebuilt as the evidence-based service above; [`docs/restoration`](docs/restoration) records the audit and what is original versus new. Earlier READMEs are kept in [`docs/legacy`](docs/legacy): the 2025 hackathon version ([`README_v1.md`](docs/legacy/README_v1.md)) and the first restoration version ([`README_v2.md`](docs/legacy/README_v2.md)). HireX is available under the [MIT licence](LICENSE).
