@@ -18,7 +18,7 @@ _client: MongoClient | None = None
 def db() -> Database:
     global _client
     if _client is None:
-        _client = MongoClient(settings.mongodb_uri, serverSelectionTimeoutMS=4000, tz_aware=True)
+        _client = MongoClient(settings.mongodb_uri, serverSelectionTimeoutMS=settings.mongo_timeout_ms, tz_aware=True)
     return _client.get_default_database("hirex")
 
 

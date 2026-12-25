@@ -97,3 +97,57 @@ def test_round_trip_through_kafka(monkeypatch):
     assert got and got["application_id"] == app_id and got["reason"] == "test"
     assert datetime.fromisoformat(got["requested_at"]) <= datetime.now(timezone.utc)
     assert worker.handle(got, "test-worker") in ("complete", "failed", "skipped")
+
+
+# ------------------------------------------------------------------------------------------------- AWS Lambda mode
+@requires_services
+def test_lambda_mode_dispatches_an_async_self_invocation(monkeypatch):
+    """On Lambda, /analyze must not run work after replying: it invokes its own function with InvocationType=Event."""
+    import sys
+    import types
+
+    from hirex import api
+    from hirex.store import db
+
+    calls = []
+
+    class FakeLambda:
+        def invoke(self, **kw):
+            calls.append(kw)
+
+    monkeypatch.setitem(sys.modules, "boto3", types.SimpleNamespace(client=lambda name: FakeLambda()))
+    monkeypatch.setattr(queue, "lambda_enabled", lambda: True)
+    monkeypatch.setattr(queue, "settings", types.SimpleNamespace(**{**settings.__dict__, "lambda_function": "hirex-ai"}))
+    app_doc = _some_app()
+    try:
+        with TestClient(api.app) as c:
+            r = c.post(f"/v1/applications/{app_doc['_id']}/analyze", headers=H())
+        assert r.status_code == 202 and r.json()["queue"] == "lambda"
+        assert len(calls) == 1 and calls[0]["InvocationType"] == "Event" and calls[0]["FunctionName"] == "hirex-ai"
+        payload = json.loads(calls[0]["Payload"])
+        assert payload["hirex_task"] == "analyze" and payload["application_id"] == str(app_doc["_id"])
+    finally:
+        db().applications.update_one({"_id": app_doc["_id"]}, {"$set": {"analysisStatus": "complete"}})
+
+
+@requires_services
+def test_lambda_dispatch_failure_still_analyses(monkeypatch):
+    from hirex import api, service
+    from hirex.store import db
+
+    ran = []
+    monkeypatch.setattr(service, "analyze_application", lambda a: ran.append(a))
+    monkeypatch.setattr(queue, "lambda_enabled", lambda: True)
+
+    def refuse(*a, **k):
+        raise queue.QueueUnavailable("throttled")
+
+    monkeypatch.setattr(queue, "invoke_analysis", refuse)
+    monkeypatch.setattr(queue, "enabled", lambda: False)
+    app_doc = _some_app()
+    try:
+        with TestClient(api.app) as c:
+            r = c.post(f"/v1/applications/{app_doc['_id']}/analyze", headers=H())
+        assert r.status_code == 202 and str(app_doc["_id"]) in ran
+    finally:
+        db().applications.update_one({"_id": app_doc["_id"]}, {"$set": {"analysisStatus": "complete"}})

@@ -59,6 +59,10 @@ def _requeue_interrupted():
         return
     if not stale:
         return
+    if queue.lambda_enabled():
+        # Lambda retries failed asynchronous invocations itself; a cold start must not re-dispatch work that another
+        # invocation may be running right now.
+        return
     if queue.enabled():
         # Kafka redelivers uncommitted requests itself; re-publishing also covers requests that fell back to
         # in-process before a restart. Duplicates are skipped or served from the validated cache.
@@ -111,7 +115,9 @@ def health():
         mongo_ok = False
     q_ok = vectors.healthy()
     return {"status": "ok" if mongo_ok and q_ok else "degraded",
-            "mongo": mongo_ok, "qdrant": q_ok, "embedding_model": embeddings.version(),
+            "mongo": mongo_ok, "vectors": {"store": vectors.store_name(), "ok": q_ok},
+            "qdrant": q_ok,  # kept for older clients; means "vector store healthy"
+            "embedding_model": embeddings.version(),
             "llm": {"configured": llm.available, "providers": llm.provider_order(),
                     "gemini_models": llm.chain if llm.pool is not None else [],
                     "other_models": {n: p.models for n, p in llm.providers.items()}, "stats": llm.stats},
@@ -174,6 +180,12 @@ def analyze(app_id: str, background: BackgroundTasks):
     res = db().applications.update_one({"_id": oid(app_id)}, {"$set": {"analysisStatus": "queued"}})
     if not res.matched_count:
         raise HTTPException(404, "application not found")
+    if queue.lambda_enabled():
+        try:
+            queue.invoke_analysis(app_id)
+            return {"status": "queued", "queue": "lambda"}
+        except queue.QueueUnavailable as e:   # under Mangum a background task still completes before the reply
+            log.error("lambda dispatch failed, analysing in this invocation: %s", e)
     if queue.enabled():
         try:
             queue.enqueue_analysis(app_id)

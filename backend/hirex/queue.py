@@ -39,6 +39,26 @@ def enabled() -> bool:
     return bool(settings.kafka_bootstrap)
 
 
+# ---------------------------------------------------------------------------------------------- AWS Lambda dispatch
+# On Lambda nothing may run after the response is sent, so an analysis is dispatched as an asynchronous invocation of
+# the same function (InvocationType=Event). Lambda queues the event, runs it in a separate invocation and retries a
+# failed one twice: at-least-once, like the Kafka path. A duplicate is skipped by the same already-done check.
+
+def lambda_enabled() -> bool:
+    return bool(settings.lambda_function)
+
+
+def invoke_analysis(app_id: str, reason: str = "requested") -> None:
+    try:
+        import boto3
+        boto3.client("lambda").invoke(
+            FunctionName=settings.lambda_function, InvocationType="Event",
+            Payload=json.dumps({"hirex_task": "analyze", "application_id": app_id, "reason": reason,
+                                "requested_at": datetime.now(timezone.utc).isoformat()}).encode())
+    except Exception as e:  # noqa: BLE001 - surfaced as QueueUnavailable so the API can fall back
+        raise QueueUnavailable(f"lambda dispatch failed: {e}") from e
+
+
 def _conf(**extra) -> dict:
     return {"bootstrap.servers": settings.kafka_bootstrap, "client.id": "hirex", **extra}
 
@@ -87,6 +107,8 @@ def enqueue_analysis(app_id: str, reason: str = "requested") -> None:
 
 
 def publish_completed(app_id: str, status: str, worker: str, score=None, duration_ms=None) -> None:
+    if not enabled():                  # Lambda or in-process mode: the saved analysis is the completion record
+        return
     try:
         _send(TOPIC_COMPLETED, app_id, {"application_id": app_id, "status": status, "worker": worker, "score": score,
                                         "duration_ms": duration_ms, "at": datetime.now(timezone.utc).isoformat()}, 5.0)
@@ -95,6 +117,8 @@ def publish_completed(app_id: str, status: str, worker: str, score=None, duratio
 
 
 def health() -> dict:
+    if lambda_enabled():
+        return {"mode": "lambda", "ok": True, "dispatch": "async self-invocation", "function": settings.lambda_function}
     if not enabled():
         return {"mode": "in-process", "ok": True}
     try:
