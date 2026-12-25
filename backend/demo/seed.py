@@ -76,7 +76,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     if not _local(settings.mongodb_uri) and not args.force:
-        sys.exit("Refusing to seed a non-local MongoDB. Use a local URI (see docs/restoration/DEMO_SETUP.md).")
+        sys.exit("Refusing to seed a non-local MongoDB. Use a local URI (see docs/DEMO.md).")
     if args.purge_e2e:
         purge_e2e()
         return

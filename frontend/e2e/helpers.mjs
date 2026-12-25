@@ -2,7 +2,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 
 export const DEMO_PASSWORD = "HireX-demo-2026" // fictional local demo password (backend/demo/dataset.py)
-export const SHOTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../docs/restoration/screenshots")
+export const SHOTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../test-results/screenshots")
 export const RESUMES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../backend/demo/resumes")
 
 export async function signIn(page, email, password = DEMO_PASSWORD) {

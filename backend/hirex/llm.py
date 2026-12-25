@@ -1,9 +1,8 @@
 """
 Gemini client.
 
-Adapted from gen-ed/backend/src/config.py (GeminiAPIModel): it keeps round-robin key
-rotation, retries with backoff on 429/5xx/timeouts, and the model fallback chain. HireX
-changes:
+Round-robin key rotation, retries with backoff on 429/5xx/timeouts, and a model fallback chain,
+plus:
   * a system instruction is sent separately from untrusted user content;
   * `generate_json` validates the output against a Pydantic model, with one bounded
     repair attempt;

@@ -110,7 +110,7 @@ def is_assertion_only(text: str) -> bool:
 # scripts/calibrate_thresholds.py: no unrelated pair exceeds 0.15, but several genuine matches score
 # 0.15–0.41. Recall therefore comes from lexical matching and the LLM specialists, which see every excerpt.
 # SIM_CANDIDATE only selects retrieval hints for the LLM, so it is recall-oriented.
-# See docs/restoration/MODEL_AND_EMBEDDING_NOTES.md.
+# See docs/MODELS.md.
 SIM_STRONG = 0.55
 SIM_RELATED = 0.42
 SIM_CANDIDATE = 0.22

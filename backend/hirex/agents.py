@@ -1,8 +1,7 @@
 """
 Agentic candidate analysis (LangGraph).
 
-Derived from gen-ed/backend/src/graph/orchestrator.py (extract → 5 parallel section scorers
-→ aggregate). HireX hardens that design:
+The shape is extract → five parallel section specialists → aggregate, hardened as follows:
   * specialists return per-requirement verdicts with cited excerpts, not free-form scores;
   * a deterministic verification gate checks every citation and quote, with one bounded
     retry that sends the failing specialists back with feedback;
@@ -575,7 +574,7 @@ def run_analysis(job: dict, resume_doc: dict) -> dict:
              **{k: (state.get(k) or {}).get("mode") for k in ("skills", "experience", "education", "achievements")},
              "synthesis": syn.get("mode")}
     return {
-        # --- backward-compatible fields (original n8n contract) ---
+        # --- summary fields read by the recruiter dashboard ---
         "cumulative_ranking_score": scores["cumulative_ranking_score"],
         "section_scores": scores["section_scores"],
         "grouped_summary": syn["grouped_summary"],

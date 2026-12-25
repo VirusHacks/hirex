@@ -1,9 +1,6 @@
-# HireX film v3: startup pitch (delivery note)
+# HireX demo film (delivery note)
 
 **File:** `output/HIREX_FILM.mp4`. 1920×1080, 30 fps, **3:56**, H.264 + AAC 48 kHz.
-- The Kokoro-voiced cut is kept as `output/HIREX_FILM_kokoro.mp4`.
-- Earlier cuts are kept as `output/HIREX_FILM_v1.mp4` (the harness story) and `output/HIREX_FILM_v2.mp4` (the first walkthrough).
-- Builds are in `hyperframes-project/build_v1/` and git history.
 
 **Rebuild:**
 ```

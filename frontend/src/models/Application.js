@@ -54,7 +54,7 @@ const applicationSchema = new mongoose.Schema(
     // Résumé processed by the HireX AI service (backend/): text, sections, evidence excerpts.
     resumeDoc: { type: mongoose.Schema.Types.ObjectId },
     // AI analysis written ONLY by the AI service (never accepted from the browser).
-    // Keeps the original n8n contract (cumulative_ranking_score, section_scores, grouped_summary,
+    // Summary fields read by the dashboard (cumulative_ranking_score, section_scores, grouped_summary,
     // key_observations) and adds evidence: requirements, quotes, quality, trace.
     aiAnalysis: { type: mongoose.Schema.Types.Mixed },
     analysisStatus: {

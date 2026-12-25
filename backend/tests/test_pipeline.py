@@ -26,7 +26,7 @@ def run(sample_pdf, monkeypatch):
 
 def test_deterministic_pipeline_contract(sample_pdf, monkeypatch, no_llm):
     out = run(sample_pdf, monkeypatch)
-    # Original n8n contract fields are preserved for the existing dashboard.
+    # Summary fields read by the recruiter dashboard.
     for k in ("cumulative_ranking_score", "section_scores", "grouped_summary", "key_observations"):
         assert k in out
     assert set(out["section_scores"]) == {"experience_projects", "skills", "education_certifications",

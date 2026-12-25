@@ -9,7 +9,7 @@ export default defineConfig({
   timeout: 240_000,
   workers: 1,
   // Desktop Chrome under Playwright intermittently disconnects on this macOS setup (browser-level, no renderer crash).
-  // Retries are reported per test in e2e-results.json and docs/restoration/TEST_REPORT.md.
+  // Retries are reported per test in test-results/.
   retries: 2,
   fullyParallel: false,
   reporter: [["list"], ["json", { outputFile: "e2e-results.json" }]],

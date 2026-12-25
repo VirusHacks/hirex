@@ -7,7 +7,7 @@ export default function SeedPage() {
         fictional demo seed from the backend instead (local databases only):
       </p>
       <pre className="bg-muted rounded p-4 text-sm overflow-x-auto">cd backend && .venv/bin/python -m demo.seed --reset</pre>
-      <p className="text-muted-foreground mt-4 text-sm">See docs/restoration/DEMO_SETUP.md for accounts and scenarios.</p>
+      <p className="text-muted-foreground mt-4 text-sm">See docs/DEMO.md for accounts and scenarios.</p>
     </div>
   )
 }

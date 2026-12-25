@@ -1,8 +1,8 @@
-# HireX Video Facts (Single Source of Truth)
+# Verified claims (single source of truth)
 
-Every number and example below comes directly from reproducible evaluation runs on branch `restore/hirex-2026`
-(`hirex-analysis/2.2`). The video script may quote **only** facts listed in this file and must observe the
-"Do not claim" section at the bottom.
+Every number and example below comes directly from reproducible evaluation runs (`hirex-analysis/2.2`), with the
+exact report file and JSON key. The README, the UI copy and the demo film quote **only** facts listed here and
+observe the "Do not claim" section at the bottom.
 
 ---
 

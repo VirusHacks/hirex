@@ -9,7 +9,7 @@ Same 40 benchmark cases, same specialist prompts, five configurations:
                  no normalisation, no repair, no verification. What a typical "LLM scores the résumé" app does.
   harness        the production pipeline (v2.1): normalisation, repair, provider escalation, citation + quote
                  verification, list-only guard, years gate, validated cache
-Two extra checks were tried and rejected because they lowered accuracy (see ACCURACY_EVALUATION.md):
+Two extra checks were tried and rejected because they lowered accuracy (see docs/EVALUATION.md):
 a rules-based specificity gate (0.725 → 0.67) and an independent LLM claim check (0.725 → 0.705).
 
 Also measured for ai_alone: how often a response is unusable (provider error or malformed/invalid output), how
