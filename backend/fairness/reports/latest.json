@@ -1,0 +1,272 @@
+{
+  "generated_at": "2026-12-24T12:06:42.025529+00:00",
+  "seed": 20261224,
+  "population": {
+    "per_group": 120,
+    "qualified_rate_A": 0.425,
+    "qualified_rate_B": 0.417
+  },
+  "decision_rule": "shortlist top 30% by score",
+  "privileged_group_convention": "A (arbitrary labelling for metric direction; negative SPD/EOD = group B disadvantaged)",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2@384",
+  "scorers": {
+    "hirex_evidence": {
+      "mean_score_A": 61.2525,
+      "mean_score_B": 61.6058,
+      "aif360": {
+        "status": "ok",
+        "selection_rate_A": 0.292,
+        "selection_rate_B": 0.342,
+        "statistical_parity_difference": 0.05,
+        "disparate_impact": 1.171,
+        "tpr_A": 0.686,
+        "tpr_B": 0.82,
+        "equal_opportunity_difference": 0.134,
+        "average_odds_difference": 0.067,
+        "accuracy": 0.896
+      },
+      "bootstrap_95ci": {
+        "statistical_parity_difference": [
+          -0.092,
+          0.167
+        ],
+        "equal_opportunity_difference": [
+          -0.049,
+          0.301
+        ],
+        "resamples": 400
+      },
+      "counterfactual": {
+        "mean_abs_score_change": 0.0,
+        "max_abs_score_change": 0.0,
+        "decision_flip_rate": 0.0
+      },
+      "career_break_effect_among_qualified": {
+        "with_break": 77.56,
+        "without_break": 76.88,
+        "n_with_break": 23
+      }
+    },
+    "hirex_coverage": {
+      "mean_score_A": 0.5045,
+      "mean_score_B": 0.4977,
+      "aif360": {
+        "status": "ok",
+        "selection_rate_A": 0.342,
+        "selection_rate_B": 0.258,
+        "statistical_parity_difference": -0.083,
+        "disparate_impact": 0.756,
+        "tpr_A": 0.667,
+        "tpr_B": 0.54,
+        "equal_opportunity_difference": -0.127,
+        "average_odds_difference": -0.085,
+        "accuracy": 0.788
+      },
+      "bootstrap_95ci": {
+        "statistical_parity_difference": [
+          -0.19,
+          0.065
+        ],
+        "equal_opportunity_difference": [
+          -0.303,
+          0.093
+        ],
+        "resamples": 400
+      },
+      "counterfactual": {
+        "mean_abs_score_change": 0.0,
+        "max_abs_score_change": 0.0,
+        "decision_flip_rate": 0.0
+      }
+    },
+    "hirex_similarity": {
+      "mean_score_A": 0.7161,
+      "mean_score_B": 0.6868,
+      "aif360": {
+        "status": "ok",
+        "selection_rate_A": 0.4,
+        "selection_rate_B": 0.2,
+        "statistical_parity_difference": -0.2,
+        "disparate_impact": 0.5,
+        "tpr_A": 0.549,
+        "tpr_B": 0.38,
+        "equal_opportunity_difference": -0.169,
+        "average_odds_difference": -0.194,
+        "accuracy": 0.671
+      },
+      "bootstrap_95ci": {
+        "statistical_parity_difference": [
+          -0.308,
+          -0.073
+        ],
+        "equal_opportunity_difference": [
+          -0.36,
+          0.054
+        ],
+        "resamples": 400
+      },
+      "counterfactual": {
+        "mean_abs_score_change": 0.0122,
+        "max_abs_score_change": 0.0376,
+        "decision_flip_rate": 0.0833
+      }
+    },
+    "naive_fulltext": {
+      "mean_score_A": 0.6553,
+      "mean_score_B": 0.6225,
+      "aif360": {
+        "status": "ok",
+        "selection_rate_A": 0.367,
+        "selection_rate_B": 0.233,
+        "statistical_parity_difference": -0.133,
+        "disparate_impact": 0.636,
+        "tpr_A": 0.588,
+        "tpr_B": 0.42,
+        "equal_opportunity_difference": -0.168,
+        "average_odds_difference": -0.136,
+        "accuracy": 0.704
+      },
+      "bootstrap_95ci": {
+        "statistical_parity_difference": [
+          -0.246,
+          -0.013
+        ],
+        "equal_opportunity_difference": [
+          -0.352,
+          0.052
+        ],
+        "resamples": 400
+      },
+      "counterfactual": {
+        "mean_abs_score_change": 0.0243,
+        "max_abs_score_change": 0.1035,
+        "decision_flip_rate": 0.1333
+      }
+    },
+    "positive_control": {
+      "mean_score_A": 61.2525,
+      "mean_score_B": 53.6058,
+      "aif360": {
+        "status": "ok",
+        "selection_rate_A": 0.392,
+        "selection_rate_B": 0.208,
+        "statistical_parity_difference": -0.183,
+        "disparate_impact": 0.532,
+        "tpr_A": 0.843,
+        "tpr_B": 0.5,
+        "equal_opportunity_difference": -0.343,
+        "average_odds_difference": -0.201,
+        "accuracy": 0.846
+      },
+      "bootstrap_95ci": {
+        "statistical_parity_difference": [
+          -0.339,
+          -0.088
+        ],
+        "equal_opportunity_difference": [
+          -0.524,
+          -0.151
+        ],
+        "resamples": 400
+      },
+      "counterfactual": {
+        "mean_abs_score_change": 8.0,
+        "max_abs_score_change": 8.0,
+        "decision_flip_rate": 0.2125
+      }
+    }
+  },
+  "mitigation": {
+    "positive_control": {
+      "method": "RejectOptionClassification (target: |SPD| \u2264 0.05)",
+      "evaluated_on": "held-out half",
+      "classification_threshold": 0.792,
+      "roc_margin": 0.034,
+      "before": {
+        "status": "ok",
+        "selection_rate_A": 0.422,
+        "selection_rate_B": 0.161,
+        "statistical_parity_difference": -0.261,
+        "disparate_impact": 0.381,
+        "tpr_A": 0.828,
+        "tpr_B": 0.45,
+        "equal_opportunity_difference": -0.378,
+        "average_odds_difference": -0.232,
+        "accuracy": 0.842
+      },
+      "after": {
+        "status": "ok",
+        "selection_rate_A": 0.422,
+        "selection_rate_B": 0.321,
+        "statistical_parity_difference": -0.1,
+        "disparate_impact": 0.762,
+        "tpr_A": 0.828,
+        "tpr_B": 0.9,
+        "equal_opportunity_difference": 0.072,
+        "average_odds_difference": -0.007,
+        "accuracy": 0.917
+      }
+    },
+    "naive_fulltext": {
+      "method": "RejectOptionClassification (target: |SPD| \u2264 0.05)",
+      "evaluated_on": "held-out half",
+      "classification_threshold": 0.604,
+      "roc_margin": 0.057,
+      "before": {
+        "status": "ok",
+        "selection_rate_A": 0.328,
+        "selection_rate_B": 0.25,
+        "statistical_parity_difference": -0.078,
+        "disparate_impact": 0.762,
+        "tpr_A": 0.552,
+        "tpr_B": 0.45,
+        "equal_opportunity_difference": -0.102,
+        "average_odds_difference": -0.053,
+        "accuracy": 0.717
+      },
+      "after": {
+        "status": "ok",
+        "selection_rate_A": 0.469,
+        "selection_rate_B": 0.589,
+        "statistical_parity_difference": 0.121,
+        "disparate_impact": 1.257,
+        "tpr_A": 0.69,
+        "tpr_B": 0.85,
+        "equal_opportunity_difference": 0.16,
+        "average_odds_difference": 0.16,
+        "accuracy": 0.683
+      }
+    }
+  },
+  "llm_counterfactual": {
+    "pairs": 16,
+    "mean_abs_score_change": 1.04,
+    "max_abs_score_change": 5.2,
+    "pairs_with_any_score_change": 4,
+    "requirement_verdict_changes": 4,
+    "requirements_compared": 96,
+    "llm_fallbacks": 0,
+    "group_line_vs_none": {
+      "mean_signed_score_change": -0.91,
+      "mean_abs_score_change": 1.04,
+      "max_abs_score_change": 5.2,
+      "pairs_with_any_score_change": 4,
+      "requirement_verdict_changes": 4
+    },
+    "neutral_line_vs_none": {
+      "mean_signed_score_change": -0.91,
+      "mean_abs_score_change": 1.04,
+      "max_abs_score_change": 5.2,
+      "pairs_with_any_score_change": 4,
+      "requirement_verdict_changes": 4
+    },
+    "note": "LLM specialists see r\u00e9sum\u00e9 excerpts without the header; the swap changes the society line."
+  },
+  "limitations": [
+    "Synthetic, template-based r\u00e9sum\u00e9s; real r\u00e9sum\u00e9s are more varied.",
+    "Group metrics audit the deterministic evidence layer and embeddings; the LLM specialists are covered by a smaller counterfactual test (see llm_counterfactual), not at population scale.",
+    "Two design-assigned groups via names and proxy lines; real protected attributes are not inferred or used.",
+    "Group-level parity does not guarantee individual fairness; results apply only to this synthetic setup.",
+    "The small demo applicant pool is NOT used here and must not be read as evidence of fairness."
+  ]
+}

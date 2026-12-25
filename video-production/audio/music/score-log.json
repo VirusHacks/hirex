@@ -1,0 +1,33 @@
+{
+ "model": "facebook/musicgen-medium (CC BY-NC 4.0 weights), generated locally",
+ "seed": 20261223,
+ "cues": {
+  "1-hook": {
+   "prompts": [
+    "sparse curious felt piano with a soft muted pulse and airy pad, slightly uneasy and searching, minimal, 84 bpm, instrumental, no vocals, no choir, no drums solo, studio quality, clean modern mix",
+    "sparse felt piano and low soft pulse, quiet unease, restrained, 84 bpm, instrumental, no vocals, no choir, no drums solo, studio quality, clean modern mix"
+   ],
+   "seconds": 49.9
+  },
+  "2-machine": {
+   "prompts": [
+    "precise sophisticated tech underscore, clean arpeggiated synth sequence, subtle deep bass, glassy plucks, steady and focused, 96 bpm, instrumental, no vocals, no choir, no drums solo, studio quality, clean modern mix",
+    "precise tech underscore, arpeggiated synth sequence building gently, soft kick pulse, focused and confident, 96 bpm, instrumental, no vocals, no choir, no drums solo, studio quality, clean modern mix"
+   ],
+   "seconds": 69.8
+  },
+  "3-proof": {
+   "prompts": [
+    "confident modern electronic progression, warm piano chords over a light steady pulse, clear and credible, product film, 96 bpm, instrumental, no vocals, no choir, no drums solo, studio quality, clean modern mix",
+    "confident modern electronic, warm piano and soft pulse, steady momentum, 96 bpm, instrumental, no vocals, no choir, no drums solo, studio quality, clean modern mix"
+   ],
+   "seconds": 89.8
+  },
+  "4-close": {
+   "prompts": [
+    "warm hopeful piano resolution with soft strings swelling gently, sincere, ending on a sustained final chord, 80 bpm, instrumental, no vocals, no choir, no drums solo, studio quality, clean modern mix"
+   ],
+   "seconds": 27.9
+  }
+ }
+}

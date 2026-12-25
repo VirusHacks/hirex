@@ -1,0 +1,93 @@
+{
+  "generated_at": "2026-12-24T16:37:39.567680+00:00",
+  "dataset": "netsol/resume-score-details",
+  "label_source": "GPT-4o (not human)",
+  "pairs_valid": 799,
+  "matches": 623,
+  "mismatches": 176,
+  "part_a_all_pairs_no_llm": {
+    "auc_match_vs_mismatch": {
+      "similarity": 0.558,
+      "coverage": 0.548,
+      "det_score": 0.554
+    },
+    "requirement_agreement_deterministic": {
+      "requirements": 2215,
+      "accuracy": 0.603,
+      "cohen_kappa": 0.18,
+      "gpt4o_met_rate": 0.467,
+      "hirex_credited_rate": 0.261,
+      "precision_vs_gpt4o": 0.634,
+      "recall_vs_gpt4o": 0.355
+    },
+    "requirement_agreement_deterministic_strict": {
+      "requirements": 2215,
+      "accuracy": 0.566,
+      "cohen_kappa": 0.078,
+      "gpt4o_met_rate": 0.467,
+      "hirex_credited_rate": 0.056,
+      "precision_vs_gpt4o": 0.797,
+      "recall_vs_gpt4o": 0.095
+    }
+  },
+  "part_b_llm_sample": {
+    "pairs": 60,
+    "seed": 11,
+    "model": "gemini-3.5-flash-lite",
+    "cache": "disabled",
+    "auc_match_vs_mismatch": {
+      "llm_evidence_score": 0.623,
+      "plain_own_score": 0.739,
+      "det_score_same_sample": 0.638,
+      "coverage_same_sample": 0.69
+    },
+    "requirement_agreement_llm": {
+      "requirements": 147,
+      "accuracy": 0.653,
+      "cohen_kappa": 0.248,
+      "gpt4o_met_rate": 0.327,
+      "hirex_credited_rate": 0.388,
+      "precision_vs_gpt4o": 0.474,
+      "recall_vs_gpt4o": 0.562
+    },
+    "requirement_agreement_llm_strict": {
+      "requirements": 147,
+      "accuracy": 0.769,
+      "cohen_kappa": 0.404,
+      "gpt4o_met_rate": 0.327,
+      "hirex_credited_rate": 0.177,
+      "precision_vs_gpt4o": 0.769,
+      "recall_vs_gpt4o": 0.417
+    },
+    "requirement_agreement_plain": {
+      "requirements": 140,
+      "accuracy": 0.557,
+      "cohen_kappa": 0.221,
+      "gpt4o_met_rate": 0.329,
+      "hirex_credited_rate": 0.7,
+      "precision_vs_gpt4o": 0.418,
+      "recall_vs_gpt4o": 0.891
+    },
+    "requirement_agreement_plain_strict": {
+      "requirements": 140,
+      "accuracy": 0.814,
+      "cohen_kappa": 0.588,
+      "gpt4o_met_rate": 0.329,
+      "hirex_credited_rate": 0.357,
+      "precision_vs_gpt4o": 0.7,
+      "recall_vs_gpt4o": 0.761
+    },
+    "plain_unusable": 4,
+    "requirement_agreement_deterministic_same_sample": {
+      "requirements": 147,
+      "accuracy": 0.673,
+      "cohen_kappa": 0.233,
+      "gpt4o_met_rate": 0.327,
+      "hirex_credited_rate": 0.286,
+      "precision_vs_gpt4o": 0.5,
+      "recall_vs_gpt4o": 0.438
+    },
+    "llm_calls": 140,
+    "llm_fallbacks": 0
+  }
+}

@@ -1,220 +1,124 @@
 import { NextResponse } from "next/server"
-import connectDB from "@/lib/dbConnect"
+import mongoose from "mongoose"
 import Application from "@/models/Application"
 import Job from "@/models/Job"
 import User from "@/models/User"
-import { getServerSession } from "next-auth/next"
-import { authOptions } from "@/app/api/auth/[...nextauth]/route"
-import cloudinary from "@/lib/cloudinary"
-import Company from '@/models/Company'
-import mongoose from "mongoose"
+import "@/models/Company"
+import { AccessError, accessErrorResponse, requireJobOwner, requireUser } from "@/lib/access"
+import { AIServiceError, aiFetch } from "@/lib/aiService"
 
+const MAX_BYTES = 5 * 1024 * 1024
+const ALLOWED = ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"]
+
+// Recruiter view: all applications for a job the caller manages.
 export async function GET(request, { params }) {
   try {
-    // Ensure params is awaited
     const { id } = await params
-
-    await connectDB()
-
-    // console.log(`Fetching applications for job ID: ${id}`)
-
-    // First, check if the job exists
-    const job = await Job.findById(id)
-    if (!job) {
-      console.error(`Job not found with ID: ${id}`)
-      return NextResponse.json({ error: "Job not found" }, { status: 404 })
-    }
-
-    // console.log(`Found job: ${job.title}`)
-
-    // Fetch applications for this job
-    const applications = await Application.find({ job: id }).sort({ createdAt: -1 }).lean()
-
-    // console.log(`Found ${applications.length} applications for job ID: ${id}`)
-
-    return NextResponse.json({
-      job,
-      applications,
-    })
-  } catch (error) {
-    console.error("Error fetching applications:", error)
-    return NextResponse.json({ error: "Failed to fetch applications", details: error.message }, { status: 500 })
+    const { job } = await requireJobOwner(id)
+    const applications = await Application.find({ job: id })
+      .select("-aiAnalysis.trace")
+      .sort({ createdAt: -1 })
+      .lean()
+    return NextResponse.json({ job, applications })
+  } catch (err) {
+    return accessErrorResponse(err)
   }
 }
 
+// Candidate submits an application. The résumé is parsed and analysed server-side by the
+// AI service; nothing score-like is accepted from the browser.
 export async function POST(request, { params }) {
   try {
-    // Ensure params is awaited
     const { id } = await params
+    const user = await requireUser()
+    if (!mongoose.Types.ObjectId.isValid(id)) throw new AccessError("Invalid job id", 400)
 
-    await connectDB()
-
-    // Get current user session
-    const session = await getServerSession(authOptions)
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    const job = await Job.findById(id).lean()
+    if (!job || job.isActive === false) return NextResponse.json({ error: "This job is not accepting applications" }, { status: 404 })
+    const dbUser = await User.findById(user.id).lean()
+    if (!dbUser) return NextResponse.json({ error: "User not found" }, { status: 404 })
+    if (await Application.exists({ job: id, user: user.id })) {
+      return NextResponse.json({ error: "You have already applied for this job" }, { status: 409 })
     }
 
-    const userId = session.user.id
-
-    // Validate jobId
-    if (!id) {
-      return NextResponse.json({ error: "Job ID is required" }, { status: 400 })
-    }
-
-    // Check if job exists and get company ID
-    const job = await Job.findById(id).populate("company")
-    if (!job) {
-      return NextResponse.json({ error: "Job not found" }, { status: 404 })
-    }
-    // console.log("job", job)
-    // Log the job data to debug
-    // console.log("Job data:", {
-    //   _id: job._id,
-    //   title: job.title,
-    //   company: job.company,
-    // })
-
-    // Ensure we have a company ID
-    if (!job.company) {
-      // Try to find the company ID from the job's company reference
-      const jobWithCompany = await Job.findById(id).populate("company")
-
-      if (!jobWithCompany || !jobWithCompany.company) {
-        console.error("Job has no associated company:", id)
-        return NextResponse.json({ error: "Job has no associated company" }, { status: 400 })
-      }
-
-      job.company = jobWithCompany.company
-    }
-
-    // Check if user exists
-    const user = await User.findById(userId)
-    if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 })
-    }
-
-    // Check if user has already applied
-    const existingApplication = await Application.findOne({
-      job: id,
-      user: userId,
-    })
-
-    if (existingApplication) {
-      return NextResponse.json({ error: "You have already applied for this job" }, { status: 400 })
-    }
-
-    // Process form data
     const formData = await request.formData()
-    const applicationDataJson = formData.get("applicationData")
-
-    if (!applicationDataJson) {
-      return NextResponse.json({ error: "Application data is required" }, { status: 400 })
+    let fields
+    try {
+      fields = JSON.parse(formData.get("applicationData") || "{}")
+    } catch {
+      return NextResponse.json({ error: "Malformed application data" }, { status: 400 })
+    }
+    const fullName = String(fields.fullName || "").trim().slice(0, 120)
+    const email = String(fields.email || "").trim().slice(0, 200)
+    const phone = String(fields.phone || "").trim().slice(0, 30)
+    if (!fullName || !/\S+@\S+\.\S+/.test(email) || !phone) {
+      return NextResponse.json({ error: "Name, a valid email and phone are required" }, { status: 400 })
     }
 
-    const applicationDataFromForm = JSON.parse(applicationDataJson)
-
-    // Validate required fields
-    if (!applicationDataFromForm.fullName || !applicationDataFromForm.email || !applicationDataFromForm.phone) {
-      return NextResponse.json({ error: "Name, email, and phone are required" }, { status: 400 })
+    const file = formData.get("resume")
+    if (!file || typeof file === "string") return NextResponse.json({ error: "A résumé file is required" }, { status: 400 })
+    if (file.size > MAX_BYTES) return NextResponse.json({ error: "Résumé must be smaller than 5 MB" }, { status: 413 })
+    if (file.type && !ALLOWED.includes(file.type)) {
+      return NextResponse.json({ error: "Please upload a PDF or DOCX résumé" }, { status: 415 })
     }
 
-    // Process resume file if provided
-    let resumeData = null
-    const resumeFile = formData.get("resume")
-
-    if (resumeFile) {
-      try {
-        // console.log("Processing resume file:", resumeFile.name, resumeFile.type, resumeFile.size)
-
-        // Check if Cloudinary is properly configured
-        if (
-          !process.env.CLOUDINARY_CLOUD_NAME ||
-          !process.env.CLOUDINARY_API_KEY ||
-          !process.env.CLOUDINARY_API_SECRET
-        ) {
-          console.error("Cloudinary configuration missing")
-          return NextResponse.json({ error: "Server configuration error" }, { status: 500 })
-        }
-
-        // Convert file to buffer
-        const buffer = Buffer.from(await resumeFile.arrayBuffer())
-
-        // Upload to Cloudinary with proper error handling
-        const result = await new Promise((resolve, reject) => {
-          const uploadStream = cloudinary.uploader.upload_stream(
-            {
-              resource_type: "auto",
-              folder: "job-portal/resumes",
-              public_id: `resume-${userId}-${Date.now()}`,
-            },
-            (error, result) => {
-              if (error) {
-                console.error("Cloudinary upload error:", error)
-                reject(error)
-              } else {
-                console.log("Cloudinary upload success:", result.secure_url)
-                resolve(result)
-              }
-            },
-          )
-
-          uploadStream.write(buffer)
-          uploadStream.end()
-        })
-
-        resumeData = {
-          url: result.secure_url,
-          publicId: result.public_id,
-          filename: resumeFile.name,
-          contentType: resumeFile.type,
-        }
-
-        console.log("Resume data:", resumeData)
-      } catch (uploadError) {
-        console.error("Error uploading resume:", uploadError)
-
-        // If you want to fail the entire application on resume upload failure, uncomment this:
-        return NextResponse.json({ error: "Failed to upload resume", details: uploadError.message }, { status: 500 })
+    // 1) Parse + store the résumé (validates content: empty, scanned, corrupt files are rejected here).
+    const fd = new FormData()
+    fd.append("file", file, file.name || "resume.pdf")
+    fd.append("user_id", String(user.id))
+    fd.append("source", "application")
+    let resume
+    try {
+      resume = await aiFetch("/v1/resumes", { method: "POST", formData: fd, timeoutMs: 60000 })
+    } catch (err) {
+      if (err instanceof AIServiceError && err.status === 422) {
+        return NextResponse.json({ error: err.message, code: err.body?.code }, { status: 422 })
       }
+      throw err
     }
 
-    // Convert them to ObjectId
-    const jobId = new mongoose.Types.ObjectId(id);
-    const userObjectId = new mongoose.Types.ObjectId(userId);
-
-    // Create application with explicit company field
-    const applicationToCreate = {
-      job: jobId,
-      user: userObjectId,
-      company: job.company._id || job.company, // Ensure we get the ID if it's a populated object
-      fullName: applicationDataFromForm.fullName,
-      email: applicationDataFromForm.email,
-      phone: applicationDataFromForm.phone,
-      status: "pending",
-      aiAnalysis: applicationDataFromForm.aiAnalysis,
-      cosine:applicationDataFromForm.cosine
+    // 2) Persist the application (unique index on job+user guards against double submits).
+    let application
+    try {
+      application = await Application.create({
+        job: job._id,
+        user: user.id,
+        company: job.company,
+        fullName,
+        email,
+        phone,
+        linkedinUrl: resume.links?.linkedin ? `https://${resume.links.linkedin.replace(/^https?:\/\//, "")}` : undefined,
+        githubUrl: resume.links?.github ? `https://${resume.links.github.replace(/^https?:\/\//, "")}` : undefined,
+        resume: { filename: file.name, contentType: resume.contentType, resumeDocId: resume.id },
+        resumeDoc: resume.id,
+        status: "pending",
+        analysisStatus: "queued",
+      })
+    } catch (err) {
+      if (err?.code === 11000) return NextResponse.json({ error: "You have already applied for this job" }, { status: 409 })
+      throw err
     }
 
-    // Add resume data if available
-    if (resumeData) {
-      applicationToCreate.resume = resumeData
+    // 3) Queue the agentic analysis (runs in the AI service background; the recruiter UI polls status).
+    let analysisQueued = true
+    try {
+      await aiFetch(`/v1/applications/${application._id}/analyze`, { method: "POST" })
+    } catch (err) {
+      analysisQueued = false
+      await Application.updateOne({ _id: application._id }, { analysisStatus: "failed", analysisError: err.message })
     }
 
-    console.log("Creating application with data:", applicationToCreate)
-
-    const application = new Application(applicationToCreate)
-    const savedApplication = await application.save()
-
-    console.log("Application saved with ID:", savedApplication._id)
-
-    return NextResponse.json({
-      message: "Application submitted successfully",
-      application: savedApplication,
-    })
-  } catch (error) {
-    console.error("Error submitting application:", error)
-    return NextResponse.json({ error: "Failed to submit application", details: error.message }, { status: 500 })
+    return NextResponse.json(
+      {
+        message: "Application submitted successfully",
+        application: { _id: application._id, status: application.status },
+        resume: { report: resume.report },
+        analysisQueued,
+      },
+      { status: 201 },
+    )
+  } catch (err) {
+    if (err instanceof AIServiceError) return NextResponse.json({ error: err.message }, { status: err.status })
+    return accessErrorResponse(err)
   }
 }
-

@@ -5,3 +5,7 @@ __pycache__/
 api/__pycache__/
 api/*.pyc
 .env
+fairness/reports/latest_population.csv
+data/
+
+eval/data/

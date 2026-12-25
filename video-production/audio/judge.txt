@@ -1,0 +1,30 @@
+{"id": "s1a", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "Clear and natural delivery, perfectly matching the script."}
+
+{"id": "s1b", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "The delivery is natural and accurate."}
+{"id": "s1c", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "Clear and well-paced delivery."}
+{"id":"s2a","words_match":true,"mispronounced":[],"pace":"good","monotone":false,"natural":10,"note":"The delivery is clear and accurately reflects the script."}
+
+{"id": "s2b", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 10, "note": ""}
+{"id":"s2c","words_match":false,"mispronounced":["résumé"],"pace":"good","monotone":false,"natural":8,"note":"The speaker mispronounced 'résumé'."}
+{"id": "s3a", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 10, "note": "The delivery is clean, well-paced, and natural."}
+{"id":"s4a","words_match":true,"mispronounced":[],"pace":"good","monotone":false,"natural":9,"note":"Clear and well-paced delivery."}
+{"id":"s4b","words_match":false,"mispronounced":["excerpts"],"pace":"good","monotone":false,"natural":8,"note":"The speaker said 'excerts' instead of 'excerpts'."}
+{"id":"s4c","words_match":true,"mispronounced":[],"pace":"good","monotone":false,"natural":9,"note":"Clean execution and accurate pronunciation."}
+{"id": "s4d", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "Clear and well-paced delivery."}
+{"id": "s4e", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "Clear and well-paced delivery."}
+{"id":"s4f","words_match":false,"mispronounced":["Dev's"],"pace":"good","monotone":false,"natural":8,"note":"The speaker said 'Dev's' instead of 'Dev's hidden line'."}
+
+{"id": "s4g", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "The delivery is clear and accurately reflects the script."}
+{"id": "s5a", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 10, "note": "The delivery is clear and accurately reflects the script."}
+{"id":"s5b","words_match":true,"mispronounced":[],"pace":"good","monotone":false,"natural":9,"note":"Delivered with strong, confident tone matching the intended script."}
+
+{"id": "s5c", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 10, "note": ""}
+{"id": "s6a", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 10, "note": "Accurate delivery and pronunciation."}
+{"id": "s6b", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "Clear and well-paced delivery."}
+{"id":"s6c","words_match":false,"mispronounced":[],"pace":"good","monotone":false,"natural":8,"note":"The speaker missed the beginning of the sentence: 'It isn't perfect.'"}}
+{"id": "s6d", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "Clear and well-paced delivery with natural emphasis."}
+{"id": "s7a", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "Clear and well-paced delivery with correct pronunciation of 'Groq'."}
+{"id":"s7b","words_match":true,"mispronounced":[],"pace":"good","monotone":false,"natural":10,"note":"Delivered cleanly and accurately."}
+{"id": "s7c", "words_match": false, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "The speaker added 'and' before the last sentence, slightly changing the script."}
+{"id": "s8a", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "Clear and well-paced delivery."}
+{"id":"s9a","words_match":true,"mispronounced":[],"pace":"good","monotone":false,"natural":10,"note":"The delivery is clear, professional, and hits all the brand names and emphasis correctly."}

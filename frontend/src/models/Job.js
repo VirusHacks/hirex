@@ -30,12 +30,12 @@ const JobSchema = new mongoose.Schema(
     },
     employmentType: {
       type: String,
-      enum: ["Full-time", "Part-time", "Contract"], // Possible employment types
+      enum: ["Full-time", "Part-time", "Contract", "Internship", "Freelance"], // Possible employment types
       default: "Full-time",
     },
     experienceLevel: {
       type: String,
-      enum: ["Junior", "Mid Level", "Senior", "Lead"], // Possible experience levels
+      enum: ["Internship", "Entry Level", "Junior", "Mid Level", "Senior", "Senior Level", "Lead", "Executive"], // Possible experience levels
       default: "Mid Level",
     },
     salaryMin: {
@@ -67,6 +67,9 @@ const JobSchema = new mongoose.Schema(
       type: Date, // Deadline date for application
       required: false, // Optional, assuming it may not always be provided
     },
+    // Structured requirements extracted by the AI service (cached by content hash).
+    aiProfile: { type: mongoose.Schema.Types.Mixed },
+    aiIndexedAt: Date,
     isActive: {
       type: Boolean,
       default: true, // Job is active by default

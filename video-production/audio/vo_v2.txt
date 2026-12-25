@@ -1,0 +1,38 @@
+o1 4.41 4.04 14 208 wpm
+o2 5.7 5.93 22 223 wpm
+o3 3.95 4.09 14 205 wpm
+c1 1.92 1.99 7 211 wpm
+c2 4.61 4.1 14 205 wpm
+c3 4.06 4.09 14 205 wpm
+c4 4.88 4.24 13 184 wpm
+c5 6.95 6.02 19 189 wpm
+c6 9.27 9.36 32 205 wpm
+c7 4.62 4.06 14 207 wpm
+c8 5.09 4.43 15 203 wpm
+r1 5.6 4.88 15 184 wpm
+r2 5.61 5.56 19 205 wpm
+r3 11.42 10.25 35 205 wpm
+r4 4.4 4.36 15 206 wpm
+b1 11.42 9.94 30 181 wpm
+a1 12.27 10.65 31 175 wpm
+z1 6.47 5.63 17 181 wpm
+total speech 103.6 s; words 340
+{"id":"o1","words_match":true,"mispronounced":[],"pace":"good","monotone":false,"natural":10,"note":""}
+{"id": "o2", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 10, "note": ""}
+
+{"id":"o3","words_match":false,"mispronounced":[],"pace":"good","monotone":false,"natural":9,"note":"The speaker omitted the second half of the sentence ('then as the recruiter reading.') entirely."}
+{"id":"c1","words_match":true,"mispronounced":[],"pace":"good","monotone":false,"natural":10,"note":""}
+{"id": "c2", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 10, "note": "The delivery is clear, professional, and well-paced."}
+{"id":"c3","words_match":false,"mispronounced":[],"pace":"good","monotone":false,"natural":9,"note":"The speaker omitted the word 'It' at the beginning of the sentence."}
+{"id":"c4","words_match":false,"mispronounced":[],"pace":"good","monotone":false,"natural":9,"note":"The speaker omitted the word 'against' and the phrase 'this exact job' from the intended script."}
+{"id": "c5", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "Clear and well-paced delivery."}
+{"id":"c6","words_match":false,"mispronounced":["only"],"pace":"good","monotone":false,"natural":8,"note":"The speaker omitted the word 'only' in the phrase 'so they count as listed only'."}
+{"id": "c7", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "Clear and well-paced delivery."}
+{"id": "c8", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "Clear and well-paced delivery."}
+{"id": "r1", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "Clear and well-paced delivery."}
+{"id":"r2","words_match":false,"mispronounced":["Jake"],"pace":"good","monotone":false,"natural":8,"note":"The speaker said 'Jake' instead of 'check'."}
+{"id": "r3", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 10, "note": "All words pronounced correctly, natural pacing."}
+{"id":"r4","words_match":false,"mispronounced":[],"pace":"good","monotone":false,"natural":8,"note":"The speaker added extra words not in the script."}
+{"id":"b1","words_match":true,"mispronounced":[],"pace":"good","monotone":false,"natural":9,"note":"Accurate and clear delivery."}
+{"id": "a1", "words_match": false, "mispronounced": ["résumés"], "pace": "good", "monotone": false, "natural": 8, "note": "The word 'résumés' was mispronounced as 'resumes'."}
+{"id": "z1", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 10, "note": "Accurate and natural delivery."}

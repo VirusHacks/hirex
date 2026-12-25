@@ -79,7 +79,7 @@ export default function CompanyDetails({ params }) {
           setCompany(companyData.company)
 
           // Fetch company jobs
-          const jobsResponse = await fetch(`/api/jobs?companyId=${companyId}`)
+          const jobsResponse = await fetch(`/api/jobs?companyId=${companyId}&limit=200`)
           if (!jobsResponse.ok) {
             const errorData = await jobsResponse.json()
             throw new Error(errorData.message || "Failed to fetch jobs")

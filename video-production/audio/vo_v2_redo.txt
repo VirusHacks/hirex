@@ -1,0 +1,11 @@
+o3 3.83 3.96 14 212 wpm
+c3 4.39 4.11 14 204 wpm
+c4 4.86 4.22 13 185 wpm
+c6 8.34 8.68 32 221 wpm
+r4 4.83 4.38 15 205 wpm
+total speech 102.8 s; words 340
+{"id":"o3","words_match":false,"mispronounced":[],"pace":"good","monotone":false,"natural":9,"note":"The speaker omitted the second half of the script ('then as the recruiter reading')."}
+{"id": "c3", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "Clear and well-paced delivery."}
+{"id": "c4", "words_match": false, "mispronounced": ["résumé"], "pace": "good", "monotone": false, "natural": 7, "note": "The word 'résumé' was mispronounced as 'resume'."}
+{"id":"c6","words_match":false,"mispronounced":[],"pace":"good","monotone":false,"natural":8,"note":"The speaker omitted the last sentence: 'Add a bullet, but only if it's true.'."}
+{"id": "r4", "words_match": true, "mispronounced": [], "pace": "good", "monotone": false, "natural": 9, "note": "Clear and well-paced delivery."}

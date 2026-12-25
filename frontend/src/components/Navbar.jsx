@@ -27,18 +27,18 @@ export default function Navbar() {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-8">
-            <span className="text-muted-foreground hover:text-foreground transition-colors cursor-default">
+            <a href="#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors">
               How It Works
-            </span>
-            <span className="text-muted-foreground hover:text-foreground transition-colors cursor-default">
+            </a>
+            <a href="#job-seekers" className="text-muted-foreground hover:text-foreground transition-colors">
               For Job Seekers
-            </span>
-            <span className="text-muted-foreground hover:text-foreground transition-colors cursor-default">
+            </a>
+            <a href="#employers" className="text-muted-foreground hover:text-foreground transition-colors">
               For Employers
-            </span>
-            <span className="text-muted-foreground hover:text-foreground transition-colors cursor-default">
-              Success Stories
-            </span>
+            </a>
+            <a href="#examples" className="text-muted-foreground hover:text-foreground transition-colors">
+              Examples
+            </a>
           </nav>
 
           {/* Desktop CTA */}

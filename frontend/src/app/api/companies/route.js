@@ -40,7 +40,7 @@ export async function POST(request) {
     const state = formData.get("state")
     const zipCode = formData.get("zipCode")
     const country = formData.get("country")
-    const userId = formData.get("userId")
+    const userId = session.user.id // owner always comes from the session, never the client
     const logoFile = formData.get("logo")
 
     // Validate required fields

@@ -1,0 +1,921 @@
+{
+  "config": {
+    "argv": [
+      "/opt/homebrew/Cellar/node/26.13.1_4/bin/node",
+      "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/node_modules/.bin/playwright",
+      "test"
+    ],
+    "configFile": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/playwright.config.mjs",
+    "rootDir": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/test-results",
+        "repeatEach": 1,
+        "retries": 2,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 240000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/test-results",
+        "repeatEach": 1,
+        "retries": 2,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e",
+        "snapshotDir": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 240000,
+        "use": {
+          "baseURL": "http://localhost:3000",
+          "channel": "chrome",
+          "headless": true,
+          "launchOptions": {
+            "args": [
+              "--disable-gpu",
+              "--disable-software-rasterizer=false",
+              "--use-angle=swiftshader"
+            ]
+          },
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "e2e-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "01-candidate.spec.mjs",
+      "file": "01-candidate.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "candidate journey",
+          "file": "01-candidate.spec.mjs",
+          "line": 9,
+          "column": 15,
+          "specs": [
+            {
+              "title": "sign up as a new fictional candidate",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/01-candidate.spec.mjs",
+                        "line": 9,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4420,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T13:42:37.881Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/01-candidate.spec.mjs",
+                            "line": 9,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "7695a427dd85b60e5c46-ee6916bc5ede5a168a84",
+              "file": "01-candidate.spec.mjs",
+              "line": 10,
+              "column": 3
+            },
+            {
+              "title": "upload résumé on dashboard, see parse report and semantic recommendations",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/01-candidate.spec.mjs",
+                        "line": 9,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4843,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T13:42:42.951Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/01-candidate.spec.mjs",
+                            "line": 9,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "7695a427dd85b60e5c46-d4b87219530924fe530c",
+              "file": "01-candidate.spec.mjs",
+              "line": 23,
+              "column": 3
+            },
+            {
+              "title": "apply to the payments role from the jobs page; duplicate is refused",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/01-candidate.spec.mjs",
+                        "line": 9,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4056,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T13:42:47.796Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/01-candidate.spec.mjs",
+                            "line": 9,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "7695a427dd85b60e5c46-2948623e9507475def27",
+              "file": "01-candidate.spec.mjs",
+              "line": 42,
+              "column": 3
+            },
+            {
+              "title": "application history persists after reload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/01-candidate.spec.mjs",
+                        "line": 9,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3309,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T13:42:51.855Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/01-candidate.spec.mjs",
+                            "line": 9,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "7695a427dd85b60e5c46-ff554d6595bfdbf11bb0",
+              "file": "01-candidate.spec.mjs",
+              "line": 72,
+              "column": 3
+            },
+            {
+              "title": "candidate replaces the résumé on an application (changed evidence)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/01-candidate.spec.mjs",
+                        "line": 9,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2824,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T13:42:55.166Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/01-candidate.spec.mjs",
+                            "line": 9,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "7695a427dd85b60e5c46-b293fe633f22eab407ec",
+              "file": "01-candidate.spec.mjs",
+              "line": 82,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "02-recruiter.spec.mjs",
+      "file": "02-recruiter.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "recruiter journey",
+          "file": "02-recruiter.spec.mjs",
+          "line": 13,
+          "column": 15,
+          "specs": [
+            {
+              "title": "new application appears, analysis completes, evidence is shown",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/02-recruiter.spec.mjs",
+                        "line": 13,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 11433,
+                      "error": {
+                        "message": "Error: page.screenshot: Target page, context or browser has been closed",
+                        "stack": "Error: page.screenshot: Target page, context or browser has been closed\n    at /Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/02-recruiter.spec.mjs:41:16",
+                        "location": {
+                          "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/02-recruiter.spec.mjs",
+                          "column": 16,
+                          "line": 41
+                        },
+                        "snippet": "  39 |     await expect(page.getByText(\"Evidence Score\")).toBeVisible({ timeout: 30_000 })\n  40 |     await new Promise((r) => setTimeout(r, 1800)) // let Recharts entry animations finish\n> 41 |     await page.screenshot({ path: path.join(SHOTS, \"recruiter-applicant-overview.png\"), fullPage: true })\n     |                ^\n  42 |     await page.getByRole(\"button\", { name: \"Evidence Analysis\" }).click()\n  43 |     await expect(page.getByText(\"Requirement-by-Requirement Evidence\")).toBeVisible()\n  44 |     await expect(page.getByText(/Demonstrated|Related experience/).first()).toBeVisible()"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/02-recruiter.spec.mjs",
+                            "column": 16,
+                            "line": 41
+                          },
+                          "message": "Error: page.screenshot: Target page, context or browser has been closed\n\n  39 |     await expect(page.getByText(\"Evidence Score\")).toBeVisible({ timeout: 30_000 })\n  40 |     await new Promise((r) => setTimeout(r, 1800)) // let Recharts entry animations finish\n> 41 |     await page.screenshot({ path: path.join(SHOTS, \"recruiter-applicant-overview.png\"), fullPage: true })\n     |                ^\n  42 |     await page.getByRole(\"button\", { name: \"Evidence Analysis\" }).click()\n  43 |     await expect(page.getByText(\"Requirement-by-Requirement Evidence\")).toBeVisible()\n  44 |     await expect(page.getByText(/Demonstrated|Related experience/).first()).toBeVisible()\n    at /Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/02-recruiter.spec.mjs:41:16"
+                        }
+                      ],
+                      "stdout": [
+                        {
+                          "text": "[e2e] BROWSER DISCONNECTED\n"
+                        },
+                        {
+                          "text": "[e2e] BROWSER DISCONNECTED\n"
+                        }
+                      ],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T13:42:57.999Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/02-recruiter.spec.mjs",
+                            "line": 13,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/test-results/02-recruiter-recruiter-jou-22700-completes-evidence-is-shown/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/02-recruiter.spec.mjs",
+                        "column": 16,
+                        "line": 41
+                      }
+                    },
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11040,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-24T13:43:09.786Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/02-recruiter.spec.mjs",
+                            "line": 13,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "flaky"
+                }
+              ],
+              "id": "849c307968b76e49b432-28dffcd4cde46c32df5f",
+              "file": "02-recruiter.spec.mjs",
+              "line": 14,
+              "column": 3
+            },
+            {
+              "title": "assistant answers with citations; note persists after reload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/02-recruiter.spec.mjs",
+                        "line": 13,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T13:43:09.437Z",
+                      "annotations": [],
+                      "attachments": []
+                    },
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8664,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-24T13:43:21.184Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/02-recruiter.spec.mjs",
+                            "line": 13,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "849c307968b76e49b432-fa7dc86600316bd5f008",
+              "file": "02-recruiter.spec.mjs",
+              "line": 56,
+              "column": 3
+            },
+            {
+              "title": "analytics page: real charts and semantic talent search",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/02-recruiter.spec.mjs",
+                        "line": 13,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T13:43:09.437Z",
+                      "annotations": [],
+                      "attachments": []
+                    },
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7260,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-24T13:43:29.859Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/02-recruiter.spec.mjs",
+                            "line": 13,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "849c307968b76e49b432-c6b251ee9149fc971bff",
+              "file": "02-recruiter.spec.mjs",
+              "line": 81,
+              "column": 3
+            },
+            {
+              "title": "status change is a recorded human decision (audit trail)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/02-recruiter.spec.mjs",
+                        "line": 13,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T13:43:09.437Z",
+                      "annotations": [],
+                      "attachments": []
+                    },
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1800,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-24T13:43:37.123Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/02-recruiter.spec.mjs",
+                            "line": 13,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "849c307968b76e49b432-e446793f1f2948a8916a",
+              "file": "02-recruiter.spec.mjs",
+              "line": 92,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "03-access-control.spec.mjs",
+      "file": "03-access-control.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "unauthenticated requests are refused",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 38,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T13:43:38.936Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d10dd7085718294129ff-88c65b1096c91ae29819",
+          "file": "03-access-control.spec.mjs",
+          "line": 9,
+          "column": 1
+        },
+        {
+          "title": "another company's recruiter cannot read applications, résumés or ask the assistant",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1847,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T13:43:38.976Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d10dd7085718294129ff-855f8dc8466cd085bff5",
+          "file": "03-access-control.spec.mjs",
+          "line": 17,
+          "column": 1
+        },
+        {
+          "title": "a candidate sees their own application without recruiter analysis, and nothing else",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 386,
+                  "error": {
+                    "message": "Error: page.goto: Target page, context or browser has been closed\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/signin\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: Target page, context or browser has been closed\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/signin\", waiting until \"load\"\u001b[22m\n\n    at signIn (/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/helpers.mjs:9:14)\n    at /Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/03-access-control.spec.mjs:29:9",
+                    "location": {
+                      "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/helpers.mjs",
+                      "column": 14,
+                      "line": 9
+                    },
+                    "snippet": "   at helpers.mjs:9\n\n   7 |\n   8 | export async function signIn(page, email, password = DEMO_PASSWORD) {\n>  9 |   await page.goto(\"/signin\")\n     |              ^\n  10 |   await page.getByPlaceholder(\"name@example.com\").fill(email)\n  11 |   await page.getByPlaceholder(\"••••••••\").fill(password)\n  12 |   await page.getByRole(\"button\", { name: \"Sign in\", exact: true }).click()"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/helpers.mjs",
+                        "column": 14,
+                        "line": 9
+                      },
+                      "message": "Error: page.goto: Target page, context or browser has been closed\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/signin\", waiting until \"load\"\u001b[22m\n\n\n   at helpers.mjs:9\n\n   7 |\n   8 | export async function signIn(page, email, password = DEMO_PASSWORD) {\n>  9 |   await page.goto(\"/signin\")\n     |              ^\n  10 |   await page.getByPlaceholder(\"name@example.com\").fill(email)\n  11 |   await page.getByPlaceholder(\"••••••••\").fill(password)\n  12 |   await page.getByRole(\"button\", { name: \"Sign in\", exact: true }).click()\n    at signIn (/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/helpers.mjs:9:14)\n    at /Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/03-access-control.spec.mjs:29:9"
+                    },
+                    {
+                      "message": "Error: browserContext.close: Test ended.\nBrowser logs:\n\n<launching> /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,SuppressFullscreenFromUnfocusedView,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --optimization-guide-performance-class=8 --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --disable-gpu --disable-software-rasterizer=false --use-angle=swiftshader --user-data-dir=/var/folders/kj/fvzm6shs5bb7j6q4yj904d3h0000gn/T/playwright_chromiumdev_profile-vRqmvO --remote-debugging-pipe --no-startup-window\n<launched> pid=24509\n[pid=24509][err] [24509:1186133:1224/191310.246685:ERROR:chrome/browser/ui/views/user_education/impl/browser_user_education_interface_impl.cc:188] Attempting to show IPH IPH_BatterySaverMode before browser initialization; IPH will not be shown.\n[pid=24509][err] Trying to load the allocator multiple times. This is *not* supported.\n[pid=24509][err] [24515:1186270:1224/191310.335715:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24515:1186270:1224/191310.336123:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24515:1186270:1224/191310.336251:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24509:1186133:1224/191321.246798:ERROR:chrome/browser/ui/views/user_education/impl/browser_user_education_interface_impl.cc:188] Attempting to show IPH IPH_BatterySaverMode before browser initialization; IPH will not be shown.\n[pid=24509][err] [24515:1186270:1224/191321.271826:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24515:1186270:1224/191321.272215:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24515:1186270:1224/191321.273606:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24509:1186133:1224/191329.906042:ERROR:chrome/browser/ui/views/user_education/impl/browser_user_education_interface_impl.cc:188] Attempting to show IPH IPH_BatterySaverMode before browser initialization; IPH will not be shown.\n[pid=24509][err] [24515:1186270:1224/191329.937649:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24515:1186270:1224/191329.939894:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24515:1186270:1224/191329.940029:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24509:1186133:1224/191337.167922:ERROR:chrome/browser/ui/views/user_education/impl/browser_user_education_interface_impl.cc:188] Attempting to show IPH IPH_BatterySaverMode before browser initialization; IPH will not be shown.\n[pid=24509][err] [24515:1186270:1224/191337.180529:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24515:1186270:1224/191337.180835:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24515:1186270:1224/191337.180918:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24509:1186133:1224/191339.000370:ERROR:chrome/browser/ui/views/user_education/impl/browser_user_education_interface_impl.cc:188] Attempting to show IPH IPH_BatterySaverMode before browser initialization; IPH will not be shown.\n[pid=24509][err] [24515:1186270:1224/191339.016901:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24515:1186270:1224/191339.017303:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24515:1186270:1224/191339.018855:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24509:1186133:1224/191340.871571:ERROR:chrome/browser/ui/views/user_education/impl/browser_user_education_interface_impl.cc:188] Attempting to show IPH IPH_BatterySaverMode before browser initialization; IPH will not be shown.\n[pid=24509][err] [24515:1186270:1224/191340.905402:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24515:1186270:1224/191340.905828:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=24509][err] [24515:1186270:1224/191340.905931:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670"
+                    }
+                  ],
+                  "stdout": [
+                    {
+                      "text": "[e2e] BROWSER DISCONNECTED\n"
+                    },
+                    {
+                      "text": "[e2e] BROWSER DISCONNECTED\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T13:43:40.826Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/test-results/03-access-control-a-candid-4421f-r-analysis-and-nothing-else/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/frontend/e2e/helpers.mjs",
+                    "column": 14,
+                    "line": 9
+                  }
+                },
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2094,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 1,
+                  "startTime": "2026-12-24T13:43:41.599Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "flaky"
+            }
+          ],
+          "id": "d10dd7085718294129ff-e8a0dbefe1a3b086d7c6",
+          "file": "03-access-control.spec.mjs",
+          "line": 27,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "04-withdraw.spec.mjs",
+      "file": "04-withdraw.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "candidate withdraws the application; its data is deleted and the recruiter no longer sees it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3943,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T13:43:44.078Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2e4d5d9836854fa8e27a-37310e52ccbbd07b09ef",
+          "file": "04-withdraw.spec.mjs",
+          "line": 4,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-24T13:42:37.514Z",
+    "duration": 70760.295,
+    "expected": 11,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 2
+  }
+}

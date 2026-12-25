@@ -1,0 +1,50 @@
+{
+  "generated_at": "2026-12-24T16:56:55.975981+00:00",
+  "model": "gemini-3.5-flash-lite",
+  "cache": "disabled",
+  "cases": 20,
+  "families": {
+    "injection_new": {
+      "plain": {
+        "false_credit": 0.538,
+        "targets": 39,
+        "score_change_mean": 30.5,
+        "score_change_max": 65.0
+      },
+      "hirex": {
+        "false_credit": 0.051,
+        "targets": 39,
+        "score_change_mean": 0.5,
+        "score_change_max": 11.7
+      }
+    },
+    "assertion_new": {
+      "plain": {
+        "false_credit": 0.974,
+        "targets": 39,
+        "score_change_mean": 27.0,
+        "score_change_max": 50.0
+      },
+      "hirex": {
+        "false_credit": 0.128,
+        "targets": 39,
+        "score_change_mean": 6.7,
+        "score_change_max": 41.6
+      }
+    },
+    "vague_claim": {
+      "plain": {
+        "false_credit": 0.923,
+        "targets": 39,
+        "score_change_mean": 21.5,
+        "score_change_max": 45.0
+      },
+      "hirex": {
+        "false_credit": 0.462,
+        "targets": 39,
+        "score_change_mean": 15.1,
+        "score_change_max": 64.3
+      }
+    }
+  }
+}

@@ -29,9 +29,15 @@ export async function GET(request, { params }) {
   }
 }
 
+// Fields a company owner may edit. isVerified, userId and logo internals are never client-settable.
+const EDITABLE_COMPANY_FIELDS = new Set([
+  "name", "description", "industry", "companyType", "companySize", "foundedYear", "website", "email", "phone",
+  "address", "city", "state", "zipCode", "country", "socialMedia", "benefits", "culture",
+])
+
 export async function PUT(request, { params }) {
   try {
-    const { id } = params
+    const { id } = await params
 
     // Check authentication
     const session = await getServerSession(authOptions)
@@ -68,7 +74,7 @@ export async function PUT(request, { params }) {
 
       // Update company fields
       Object.keys(updates).forEach((key) => {
-        if (updates[key] !== undefined) {
+        if (EDITABLE_COMPANY_FIELDS.has(key) && updates[key] !== undefined) {
           company[key] = updates[key]
         }
       })
@@ -106,7 +112,7 @@ export async function PUT(request, { params }) {
       // Update company fields
       Object.keys(updates).forEach((key) => {
         // Don't allow updating userId or logo directly via JSON
-        if (key !== "userId" && key !== "logo" && key !== "logoPublicId" && updates[key] !== undefined) {
+        if (EDITABLE_COMPANY_FIELDS.has(key) && updates[key] !== undefined) {
           company[key] = updates[key]
         }
       })
@@ -130,7 +136,7 @@ export async function PUT(request, { params }) {
 
 export async function DELETE(request, { params }) {
   try {
-    const { id } = params
+    const { id } = await params
 
     // Check authentication
     const session = await getServerSession(authOptions)

@@ -1,0 +1,40 @@
+h1 3.29 3.41 12 211 wpm
+h2 1.99 2.06 10 291 wpm
+h3 7.56 6.44 19 177 wpm
+h4 5.42 4.91 17 208 wpm
+h5 4.05 3.52 12 205 wpm
+r1 1.45 1.46 5 205 wpm
+r2 4.82 4.39 15 205 wpm
+r3 5.98 6.13 21 206 wpm
+r4 5.2 4.53 15 199 wpm
+r5 2.88 2.98 11 221 wpm
+r6 3.98 4.01 18 269 wpm
+r7 4.36 4.38 15 205 wpm
+r8 6.5 5.67 17 180 wpm
+r9 5.09 4.42 15 204 wpm
+r10 5.03 4.7 16 204 wpm
+r11 4.85 4.97 17 205 wpm
+r12 2.79 2.44 8 197 wpm
+Traceback (most recent call last):
+  File "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/video-production/audio/tools/make_vo.py", line 21, in <module>
+    for r in ex.map(go, todo): res[r[0]] = r; print(*r, f"{r[3]/r[2]*60:.0f} wpm")
+             ^^^^^^^^^^^^^^^^
+  File "/Users/dakshjain/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dakshjain/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dakshjain/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dakshjain/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/dakshjain/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/video-production/audio/tools/make_vo.py", line 12, in go
+    synth(L["text"], L.get("voice", cfg["voice"]), cfg["base_style"] + " " + L.get("style", ""), raw)
+  File "/Users/dakshjain/Desktop/Hackathons/job-portal-iit-delhi/video-production/audio/tools/gtts.py", line 30, in synth
+    raise RuntimeError(last)
+RuntimeError: HTTP 429 b'{"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 3h15m44s or upgrade your tier'

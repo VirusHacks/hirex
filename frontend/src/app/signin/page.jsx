@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, Suspense } from "react"
 import { signIn, useSession } from "next-auth/react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label"
 import { Loader2, AlertCircle, Github, Mail, Lock, CheckCircle } from "lucide-react"
 import Image from "next/image"
 
-export default function SignIn() {
+function SignInInner() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
@@ -72,34 +72,7 @@ export default function SignIn() {
         return
       }
 
-      // If successful, manually check the database for the user's role
-      try {
-        const response = await fetch("/api/custom-signin", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email, password }),
-        })
-
-        if (response.ok) {
-          const data = await response.json()
-          console.log("Custom signin response:", data)
-
-          // Redirect based on role from direct database check
-          if (data.user?.role === "employer") {
-            window.location.href = "/admin" // Force a full page navigation
-          } else {
-            window.location.href = "/dashboard" // Force a full page navigation
-          }
-        } else {
-          // If custom check fails, wait for session-based redirect
-          console.log("Custom signin check failed, waiting for session update")
-        }
-      } catch (error) {
-        console.error("Custom signin error:", error)
-        // Continue with session-based redirect if this fails
-      }
+      // Role-based redirect happens in the session effect above once the session updates.
     } catch (error) {
       console.error("Sign in error:", error)
       setError("An unexpected error occurred. Please try again.")
@@ -125,7 +98,7 @@ export default function SignIn() {
         <div className="mb-8 text-center">
           <Link href="/" className="inline-block">
             <h1 className="text-3xl font-bold text-theme-1">
-              Employ<span className="text-theme-2">.</span>
+              Hire<span className="text-theme-2">X</span>
             </h1>
           </Link>
         </div>
@@ -177,9 +150,6 @@ export default function SignIn() {
                     <Label htmlFor="password" className="text-sm font-medium">
                       Password
                     </Label>
-                    <Link href="/forgot-password" className="text-xs text-theme-2 hover:text-theme-3 transition-colors">
-                      Forgot password?
-                    </Link>
                   </div>
                   <div className="relative">
                     <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
@@ -318,5 +288,13 @@ export default function SignIn() {
         }}
       />
     </div>
+  )
+}
+
+export default function SignIn() {
+  return (
+    <Suspense fallback={null}>
+      <SignInInner />
+    </Suspense>
   )
 }

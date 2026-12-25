@@ -13,12 +13,7 @@ import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import LoadingSpinner from "@/components/ui/LoadingSpinner"
 
-import * as pdfjs from "pdfjs-dist/build/pdf"
-// import { GlobalWorkerOptions } from "pdfjs-dist/build/pdf"
-
-// Set the worker source
-// Configure PDF.js worker
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`
+// Résumé parsing and AI analysis happen server-side (HireX AI service). The browser only uploads the file.
 
 export default function ApplicationModal({ job, userProfile, onClose }) {
   const router = useRouter()
@@ -28,15 +23,14 @@ export default function ApplicationModal({ job, userProfile, onClose }) {
   const [formData, setFormData] = useState({
     fullName: userProfile?.name || "",
     email: userProfile?.email || "",
-    phone: userProfile?.phone || "",
+    phone: userProfile?.phone || userProfile?.phoneNumber || "",
     resume: userProfile?.resume || null,
   })
   const [errors, setErrors] = useState({})
   const [resumeFile, setResumeFile] = useState(null)
-  const [Data, setData] = useState(null);
+  const [consent, setConsent] = useState(false)
   const fileInputRef = useRef(null)
   const modalRef = useRef(null)
-  const [extractedResumeText, setExtractedResumeText] = useState("")
 
   // Close modal when clicking outside
   useEffect(() => {
@@ -84,24 +78,15 @@ export default function ApplicationModal({ job, userProfile, onClose }) {
       if (
         ![
           "application/pdf",
-          "application/msword",
           "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         ].includes(file.type)
       ) {
-        setErrors((prev) => ({ ...prev, resume: "Please upload a PDF or Word document" }))
+        setErrors((prev) => ({ ...prev, resume: "Please upload a PDF or DOCX document" }))
         return
       }
 
       setResumeFile(file)
       setErrors((prev) => ({ ...prev, resume: null }))
-
-      // Extract text if it's a PDF
-      if (file.type === "application/pdf") {
-        extractTextFromPDF(file)
-      } else {
-        // Clear extracted text for non-PDF files
-        setExtractedResumeText("")
-      }
     }
   }
 
@@ -118,165 +103,38 @@ export default function ApplicationModal({ job, userProfile, onClose }) {
     return Object.keys(newErrors).length === 0
   }
 
-  const extractTextFromPDF = async (file) => {
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setErrorDetails(null)
+    if (!validateForm()) return
+    if (!resumeFile) {
+      setErrors((prev) => ({ ...prev, resume: "Please attach your résumé" }))
+      return
+    }
     setLoading(true)
     try {
-      if (file.type !== "application/pdf") {
-        console.log("Not a PDF file, skipping text extraction")
-        return
+      const formDataToSend = new FormData()
+      formDataToSend.append("resume", resumeFile)
+      formDataToSend.append(
+        "applicationData",
+        JSON.stringify({ fullName: formData.fullName, email: formData.email, phone: formData.phone }),
+      )
+      // The server parses the résumé, stores the application and queues the evidence analysis.
+      const response = await axios.post(`/api/jobs/${job._id}/applications`, formDataToSend, { timeout: 90000 })
+      setSuccess(true)
+      toast.success("Application submitted successfully!")
+      if (response.data?.resume?.report?.warnings?.length) {
+        toast(response.data.resume.report.warnings[0], { icon: "ℹ️" })
       }
-
-      // Convert file to ArrayBuffer
-      const arrayBuffer = await file.arrayBuffer()
-
-      // Load the PDF document
-      const pdf = await pdfjs.getDocument({ data: arrayBuffer }).promise
-
-      // Extract text from each page
-      let fullText = ""
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i)
-        const textContent = await page.getTextContent()
-        const pageText = textContent.items.map((item) => item.str).join(" ")
-        fullText += pageText + "\n\n"
-      }
-
-      console.log("Extracted text from PDF:", fullText.substring(0, 100) + "...")
-      setExtractedResumeText(fullText)
-      
-
-      const response = await fetch("/api/parseResume", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ extractedText: fullText }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch parsed resume");
-      }
-
-      const data = await response.json();
-      // console.log(data)
-      console.log("job id", job._id);
-      console.log("job description", job.description)
-      setData(data);
-
-      
-
-
     } catch (error) {
-      console.error("Error extracting text from PDF:", error)
-      toast.error("Failed to extract text from PDF")
+      const errorMessage =
+        error.response?.data?.error || error.response?.data?.message || error.message || "Failed to submit application"
+      setErrorDetails({ message: errorMessage, status: error.response?.status, data: null, stack: null })
+      toast.error(errorMessage)
     } finally {
       setLoading(false)
     }
   }
-
-  async function handleSubmit(e) {
-    e.preventDefault();
-    setErrorDetails(null);
-  
-    if (!validateForm()) return;
-  
-    setLoading(true);
-  
-    try {
-      console.log("Starting application submission process");
-      console.log("Job data:", job);
-  
-      // Make parallel API calls:
-      const [aiResponse, cosineResponse] = await Promise.all([
-        fetch("https://hirexdelhi.app.n8n.cloud/webhook/cf1ebf23-56d4-40bb-b5e2-0aa82de2fed7", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ resume: Data, job_description: job.description }),
-        }).then((res) => {
-          if (!res.ok) {
-            throw new Error("Failed to fetch parsed resume");
-          }
-          return res.json();
-        }),
-        fetch("https://cosine-backend.vercel.app/match", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            job_description: job.description,
-            resume_text: extractedResumeText,
-          }),
-        }).then((res) => {
-          if (!res.ok) {
-            throw new Error("Failed to fetch cosine similarity");
-          }
-          return res.json();
-        }),
-      ]);
-  
-      console.log("AI Response:", aiResponse);
-      console.log("Cosine Similarity Response:", cosineResponse);
-  
-      // Create FormData object for file uploads
-      const formDataToSend = new FormData();
-  
-      // Add resume file if available
-      if (resumeFile) {
-        formDataToSend.append("resume", resumeFile);
-        console.log("Resume file added to form data:", resumeFile.name);
-      }
-  
-      // Build application data including both AI analysis and cosine similarity score
-      const applicationData = {
-        fullName: formData.fullName,
-        email: formData.email,
-        phone: formData.phone,
-        resumeText: extractedResumeText, // extracted resume text
-        aiAnalysis: aiResponse.output,    // AI analysis result
-        cosine: cosineResponse.similarity_score, // cosine similarity score
-      };
-  
-      formDataToSend.append("applicationData", JSON.stringify(applicationData));
-      console.log("Application data added to form data");
-  
-      // Send application data to your API
-      console.log("Sending application to API...");
-      const response = await axios.post(`/api/jobs/${job._id}/applications`, formDataToSend, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-  
-      console.log("Application submitted successfully:", response.data);
-      setSuccess(true);
-      toast.success("Application submitted successfully!");
-  
-      // Redirect to applications page after a delay
-      setTimeout(() => {
-        router.push("/jobs");
-        onClose();
-      }, 3000);
-    } catch (error) {
-      console.error("Error submitting application:", error);
-  
-      // Extract error message from response if available
-      const errorMessage =
-        error.response?.data?.message ||
-        error.response?.data?.error ||
-        error.message ||
-        "Failed to submit application";
-  
-      // Store detailed error information for debugging
-      setErrorDetails({
-        message: errorMessage,
-        status: error.response?.status,
-        data: error.response?.data,
-        stack: error.stack,
-      });
-  
-      toast.error(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  }
-  
 
   // Determine company name and logo
   const companyName = job.company?.name || "Company"
@@ -474,14 +332,30 @@ export default function ApplicationModal({ job, userProfile, onClose }) {
 
               <Alert className="bg-primary/10 border-primary/20">
                 <AlertDescription>
-                  By submitting this application, you confirm that all information provided is accurate and complete.
+                  <label className="flex items-start gap-2 text-sm cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="mt-1"
+                      checked={consent}
+                      onChange={(e) => setConsent(e.target.checked)}
+                      data-testid="consent-checkbox"
+                    />
+                    <span>
+                      I agree that HireX analyses my résumé against this job, including with an AI model (Google Gemini)
+                      that sees résumé excerpts without my contact details. This company&apos;s recruiters see the analysis;
+                      people make the decisions. I can withdraw at any time.{" "}
+                      <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">
+                        Privacy & data use
+                      </a>
+                    </span>
+                  </label>
                 </AlertDescription>
               </Alert>
             </div>
 
             {/* Submit button */}
             <div className="px-6 py-4 bg-muted/30 border-t flex justify-end">
-              <Button type="submit" disabled={loading}>
+              <Button type="submit" disabled={loading || !consent}>
                 {loading ? (
                   <>
                     <LoadingSpinner className="mr-2" />

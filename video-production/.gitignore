@@ -1,0 +1,21 @@
+.browser-profile/
+captures/raw/
+captures/node_modules
+audio/vo/raw/
+output/
+hyperframes-project/renders/
+hyperframes-project/.hyperframes/
+
+# Heavy media stays local. Everything here is re-creatable from the committed sources:
+# captures/scripts (screen takes), audio/tools (voice), the MusicGen cues, hyperframes-project/build (the film).
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+audio/vo*/
+audio/audition*/
+captures/clips/
+captures/frames/
+hyperframes-project/assets/clips/
+hyperframes-project/assets/audio/

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "seed": "node --experimental-modules scripts/seed.js"
+    "test:e2e": "playwright test",
+    "seed": "cd ../backend && .venv/bin/python -m demo.seed --reset"
   },
   "dependencies": {
     "@ai-sdk/openai": "^1.2.1",
@@ -104,6 +105,7 @@
     "react-share": "^5.2.2",
     "recharts": "^2.13.0",
     "serpapi": "^2.1.0",
+    "server-only": "^0.0.1",
     "simplex-noise": "^4.0.3",
     "sonner": "^1.5.0",
     "tailwind-merge": "^3.0.2",
@@ -111,11 +113,13 @@
     "three": "^0.169.0",
     "three-globe": "^2.33.0",
     "vaul": "^1.1.0",
-    "zod": "^3.23.8"
+    "zod": "^3.23.8",
+    "react-is": "19.0.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@eslint/js": "^9.11.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",
     "@types/cookie-parser": "^1.4.7",
@@ -141,5 +145,8 @@
     "vite": "^5.4.9",
     "vite-plugin-pwa": "^0.20.5",
     "vite-plugin-vercel": "^9.0.3"
+  },
+  "overrides": {
+    "react-is": "19.0.0"
   }
 }

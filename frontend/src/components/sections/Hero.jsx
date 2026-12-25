@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import { motion } from "framer-motion"
 import { ArrowDown, Sparkles, CheckCircle, BrainCircuit } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -28,7 +29,7 @@ export default function Hero() {
             >
               <Badge variant="outline" className="gap-1 px-4 py-1.5 text-sm">
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>AI-Powered Job Matching</span>
+                <span>Evidence-based hiring intelligence</span>
               </Badge>
             </motion.div>
 
@@ -38,7 +39,7 @@ export default function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
             >
-              Find Your Perfect Job Match With AI
+              See why a candidate fits, with the evidence
             </motion.h1>
 
             <motion.p
@@ -47,8 +48,9 @@ export default function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
             >
-              Our advanced AI analyzes your skills, experience, and preferences to find jobs that truly match your
-              profile. Get personalized recommendations and increase your chances of landing your dream job.
+              HireX checks every job requirement against the résumé, quotes the lines that prove it, and flags what still
+              needs verifying. Candidates get roles that match their real experience; recruiters get explanations
+              instead of a black-box score.
             </motion.p>
 
             <motion.div
@@ -57,11 +59,11 @@ export default function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
             >
-              <Button size="lg" className="rounded-full px-8">
-                Upload Your CV
+              <Button size="lg" className="rounded-full px-8" asChild>
+                <Link href="/signup">Upload your résumé</Link>
               </Button>
-              <Button size="lg" variant="outline" className="rounded-full px-8">
-                Explore Jobs
+              <Button size="lg" variant="outline" className="rounded-full px-8" asChild>
+                <Link href="/jobs">Explore jobs</Link>
               </Button>
             </motion.div>
 
@@ -73,15 +75,15 @@ export default function Hero() {
             >
               <div className="flex items-center gap-2 text-muted-foreground">
                 <CheckCircle className="h-5 w-5 text-primary" />
-                <span>93% match accuracy with our AI algorithm</span>
+                <span>Every finding quotes the résumé line it relies on</span>
               </div>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <CheckCircle className="h-5 w-5 text-primary" />
-                <span>5x faster job matching than traditional methods</span>
+                <span>Skills listed without project evidence are marked “listed only”</span>
               </div>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <CheckCircle className="h-5 w-5 text-primary" />
-                <span>Personalized career insights and recommendations</span>
+                <span>Recruiters decide. HireX never auto-rejects anyone</span>
               </div>
             </motion.div>
 
@@ -91,8 +93,10 @@ export default function Hero() {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.5, delay: 0.5 }}
             >
-              <ArrowDown className="animate-bounce mr-2" />
-              <span>Discover how it works</span>
+              <a href="#how-it-works" className="flex items-center hover:text-foreground transition-colors">
+                <ArrowDown className="animate-bounce mr-2" />
+                <span>Discover how it works</span>
+              </a>
             </motion.div>
           </div>
 
@@ -103,19 +107,19 @@ export default function Hero() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            <div className="relative h-[600px]">
+            <div className="relative h-[560px] rounded-2xl overflow-hidden border shadow-xl bg-card">
               <Image
-                src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-lXYlZ4oLm5hkRJCcF9p9qnxHRLi2Vn.png"
-                alt="Professional with AI job matching"
+                src="/hero-product.png"
+                alt="HireX evidence view: each job requirement with the quoted résumé line that supports it"
                 fill
-                className="object-contain"
+                className="object-cover object-left-top"
                 priority
               />
             </div>
 
             {/* AI Matching Score Card */}
             <motion.div
-              className="absolute top-20 -left-10 bg-card p-4 rounded-xl shadow-md border"
+              className="absolute -top-6 -left-8 bg-card p-4 rounded-xl shadow-md border"
               animate={{
                 y: [0, 10, 0],
               }}
@@ -131,19 +135,19 @@ export default function Hero() {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="font-semibold">AI Match Score</p>
+                    <p className="font-semibold">Requirements evidenced</p>
                     <Badge variant="secondary" className="text-xs">
-                      98%
+                      5 / 7
                     </Badge>
                   </div>
-                  <p className="text-sm text-muted-foreground">Senior Developer Position</p>
+                  <p className="text-sm text-muted-foreground">Backend Engineer · Payments</p>
                 </div>
               </div>
             </motion.div>
 
             {/* Job Recommendation Card */}
             <motion.div
-              className="absolute bottom-40 -right-10 bg-card p-4 rounded-xl shadow-md border max-w-xs"
+              className="absolute -bottom-8 -right-6 bg-card p-4 rounded-xl shadow-md border max-w-xs"
               animate={{
                 y: [0, -10, 0],
               }}
@@ -159,16 +163,16 @@ export default function Hero() {
                   <Sparkles className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <p className="font-semibold">Perfect Match Found!</p>
+                  <p className="font-semibold">Demonstrated</p>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Your skills and experience match this Senior UX Designer position at Google.
+                    “Prevent duplicate payments” ↔ “Implemented idempotent checkout retries…”
                   </p>
                   <div className="mt-2 flex items-center gap-2">
                     <Badge variant="outline" className="text-xs">
-                      UX Design
+                      Quote verified
                     </Badge>
                     <Badge variant="outline" className="text-xs">
-                      Remote
+                      E5 · experience
                     </Badge>
                   </div>
                 </div>
@@ -177,7 +181,7 @@ export default function Hero() {
 
             {/* Skills Match Card */}
             <motion.div
-              className="absolute top-1/2 right-0 bg-card p-3 rounded-xl shadow-md border"
+              className="absolute bottom-24 -left-10 bg-card p-3 rounded-xl shadow-md border"
               animate={{
                 x: [0, 10, 0],
               }}
@@ -193,16 +197,13 @@ export default function Hero() {
                   <CheckCircle className="h-4 w-4 text-primary" />
                 </div>
                 <div>
-                  <p className="font-medium text-sm">Skills Match</p>
+                  <p className="font-medium text-sm">Listed only</p>
                   <div className="flex gap-1 mt-1">
                     <Badge variant="secondary" className="text-xs">
-                      React
+                      Kubernetes
                     </Badge>
                     <Badge variant="secondary" className="text-xs">
-                      Node.js
-                    </Badge>
-                    <Badge variant="secondary" className="text-xs">
-                      +3
+                      Ask in interview
                     </Badge>
                   </div>
                 </div>

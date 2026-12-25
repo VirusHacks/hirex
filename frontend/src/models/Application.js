@@ -34,6 +34,7 @@ const applicationSchema = new mongoose.Schema(
       publicId: String,
       filename: String,
       contentType: String,
+      resumeDocId: String,
     },
     coverLetter: String,
     portfolioUrl: String,
@@ -50,35 +51,38 @@ const applicationSchema = new mongoose.Schema(
       of: String,
       default: {},
     },
-    // New AI analysis fields
-    aiAnalysis: {
-      cumulative_ranking_score: {
-        type: Number,
-      },
-      section_scores: {
-        experience_projects: {
-          type: Number,
-        },
-        skills: {
-          type: Number,
-        },
-        education_certifications: {
-          type: Number,
-        },
-        achievements: {
-          type: Number,
-        },
-        social_validation: {
-          type: Number,
-        },
-      },
-      grouped_summary: {
-        type: String,
-      },
-      key_observations: {
-        type: [String],
-      },
+    // Résumé processed by the HireX AI service (backend/): text, sections, evidence excerpts.
+    resumeDoc: { type: mongoose.Schema.Types.ObjectId },
+    // AI analysis written ONLY by the AI service (never accepted from the browser).
+    // Keeps the original n8n contract (cumulative_ranking_score, section_scores, grouped_summary,
+    // key_observations) and adds evidence: requirements, quotes, quality, trace.
+    aiAnalysis: { type: mongoose.Schema.Types.Mixed },
+    analysisStatus: {
+      type: String,
+      enum: ["queued", "processing", "complete", "failed"],
+      default: "queued",
     },
+    analysisError: String,
+    // Audit trail of human status decisions.
+    statusHistory: [
+      {
+        from: String,
+        to: String,
+        by: String,
+        byId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+        at: { type: Date, default: Date.now },
+      },
+    ],
+    // Recruiter notes (human-authored, visible only to the company's recruiters).
+    notes: [
+      {
+        author: String,
+        authorId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+        content: { type: String, maxlength: 4000 },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
+    // Cosine similarity between job and résumé embeddings (retrieval signal, not a hiring score).
     cosine: {
       type: Number,
     },
@@ -96,7 +100,8 @@ const applicationSchema = new mongoose.Schema(
   },
 )
 
-// Create a compound index for user and job to prevent duplicate applications
+// One application per candidate per job (duplicate-submission protection).
+applicationSchema.index({ job: 1, user: 1 }, { unique: true })
 
 
 

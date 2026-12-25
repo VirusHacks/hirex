@@ -8,44 +8,44 @@ export default function AiFeatures() {
   const features = [
     {
       icon: <BrainCircuit className="h-6 w-6" />,
-      name: "AI-Powered Matching",
-      description: "Our advanced algorithm analyzes your CV and matches it with the perfect job opportunities.",
+      name: "Evidence-Backed Analysis",
+      description: "Each job requirement is judged against the résumé and backed by a verbatim quote, or marked as not evidenced.",
       color: "bg-primary",
     },
     {
       icon: <Target className="h-6 w-6" />,
-      name: "Precision Targeting",
-      description: "Get job recommendations that precisely match your skills, experience, and career goals.",
+      name: "Semantic Search, Both Ways",
+      description: "Candidates find relevant roles and recruiters find relevant people, even when the wording differs.",
       color: "bg-primary",
     },
     {
       icon: <Zap className="h-6 w-6" />,
-      name: "Instant Analysis",
-      description: "Receive immediate feedback on how well your profile matches with job requirements.",
+      name: "Verified, Not Guessed",
+      description: "A verification step removes any claim it cannot trace to the résumé text.",
       color: "bg-primary",
     },
     {
       icon: <LineChart className="h-6 w-6" />,
-      name: "Skills Gap Analysis",
-      description: "Identify skills you need to develop to qualify for your dream positions.",
+      name: "Honest Gaps",
+      description: "See which requirements your résumé does not yet show, so you know what to strengthen.",
       color: "bg-primary",
     },
     {
       icon: <Sparkles className="h-6 w-6" />,
-      name: "Smart Recommendations",
-      description: "Get personalized job suggestions based on your unique professional profile.",
+      name: "Interview-Ready Questions",
+      description: "Recruiters get targeted questions for what the résumé leaves unverified.",
       color: "bg-primary",
     },
     {
       icon: <Lightbulb className="h-6 w-6" />,
-      name: "Career Insights",
-      description: "Gain valuable insights about industry trends and in-demand skills for your field.",
+      name: "Fairness Audited",
+      description: "Scoring is tested with IBM AI Fairness 360 and name-swap checks on synthetic data.",
       color: "bg-primary",
     },
   ]
 
   return (
-    <section className="py-20 bg-muted/50">
+    <section id="employers" className="py-20 bg-muted/50">
       <div className="container mx-auto px-4">
         <motion.div
           className="text-center max-w-3xl mx-auto mb-16"
@@ -54,10 +54,10 @@ export default function AiFeatures() {
           transition={{ duration: 0.5 }}
           viewport={{ once: true }}
         >
-          <h2 className="text-3xl font-bold mb-4">Powered by Advanced AI Technology</h2>
+          <h2 className="text-3xl font-bold mb-4">AI where it helps, rules where it matters</h2>
           <p className="text-muted-foreground text-lg">
-            Our intelligent matching system uses machine learning to understand your unique skills and career
-            aspirations, connecting you with opportunities that truly fit your profile.
+            Language models judge evidence and write explanations. Deterministic checks verify every claim, compute the
+            scores and keep results reproducible.
           </p>
         </motion.div>
 

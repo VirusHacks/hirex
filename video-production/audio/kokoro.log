@@ -1,0 +1,44 @@
+ok h2 0.9 291 wpm | He asks an eye to tailor it to the job.
+ok h3 0.947 164 wpm | The eye added the job's keywords, and it invented work Jake never did, PyTest Suites, cloud deployments, produ
+ok h4 0.941 201 wpm | A keyword filter now likes him almost twice as much. One plain I call scores him 95.
+!! h5 0.75 201 wpm | This is a eye versus a eye. It's why recruiters stop trusting the score.
+!! r1 0.6 194 wpm | Higher Xstarts with the recruiter.
+ok r2 0.933 160 wpm | Every application is analyzed in the background and ranked by verified evidence, not by keywords.
+ok r3 0.952 212 wpm | opened Jake. His score did go up. No screener can prove a written claim is false and we won't pretend to.
+!! r4 0.867 194 wpm | but hire ex-notice as something else. Four of his lines repeat the job adds own phrases.
+ok r5 1.0 197 wpm | Only about 2% of real resumes do that even twice.
+ok r6 1.0 211 wpm | Each copied line is marked on the evidence it supports and turned into a question for the interview.
+ok r7 1.0 191 wpm | ask the assistant which claims to verify, and it answers line by line with citations.
+ok r8 0.941 155 wpm | Skills are judged by meaning, not spelling. Asha never wrote duplicate payments. She wrote I'm potent checkout
+!! r9 0.867 187 wpm | Higher Xcredits it and shows the line, a skill that's only listed stays listed only.
+ok r10 1.0 195 wpm | Search runs across every resume the company has seen and explains why each person was found.
+ok r11 1.0 186 wpm | Compare candidates side by side, leave notes, and every status change is logged as a human decision.
+ok r12 1.0 172 wpm | and when a resume changes, it's re-measured automatically.
+ok r13 1.0 207 wpm | Jake removed the lines he couldn't back up, 72 and the flags are gone.
+!! c1 0.333 186 wpm | Now, Jake sighed.
+ok c2 1.0 203 wpm | He uploads his resume, sees exactly how it was read, and gets roles matched by meaning.
+ok c3 1.0 202 wpm | Before applying, he runs Check My Resume. It's the same check the recruiter sees.
+ok c4 0.923 210 wpm | on the ITailored version, it warns him. These lines copy the job ad and the recruiter will ask, keep only what
+ok c5 1.0 214 wpm | He applies with consent and can track, update, or withdraw at any time.
+!! b1 0.833 163 wpm | Short listing can also be biased, so we audit it with IBM's iF360.
+!! b2 0.85 151 wpm | Swapping a candidate's name and background changed zero higher Xdecisions. A naive text matching score flipped
+ok a4 0.944 194 wpm | Adding workers scales it. One worker cleared 12 analyzes in 150 seconds. Three workers did it in 38.
+ok a5 0.947 151 wpm | Models are interchangeable, Gemini, Grok, or open router. Validated answers are cached, so the same resume get
+!! z1 0.85 162 wpm | HireX runs as a service with the rest of PI, built for TS platforms, staffing agencies and in-house hiring tea
+ok z2 0.941 176 wpm | For engineers, a resume check you can trust. For recruiters, a short list built on evidence. That's Hire X.
+ok gh 1.0 242 wpm | Higher x is built so every score can be checked.
+!! g1 0.8 191 wpm | The check is plain code, not another eye opinion. Phrase is unique to this job's ad.
+ok g2 1.0 208 wpm | the interview questions come straight from those gaps, so the recruiter knows exactly what to probe.
+ok g3 1.0 206 wpm | Its citations are checked too. Anything it can't back with a real excerpt is flagged.
+ok g4 1.0 171 wpm | Results are re-ranked by requirement coverage. Raw similarity was dropped after our bias audit flagged it.
+!! g5 0.857 163 wpm | Higher Xnever rejects anyone automatically. Each status change records who made it and when.
+!! g6 0.842 213 wpm | the new resume goes on to the Kafka queue, and a worker reruns the full analysis in the background.
+ok g7 1.0 192 wpm | Every analysis stores its trace, which checks ran, what was corrected, and how reliable it is.
+ok g8 0.923 210 wpm | Each match shows the lines behind it, and what is resume covers least.
+ok g9 1.0 214 wpm | It runs the full evidence pipeline on his own resume.
+ok g10 1.0 214 wpm | every verdict points to an exact line, so the advice is specific.
+ok g11 0.957 161 wpm | The consent screen says exactly what the eye sees, excerpts never his contact details, and withdrawing deletes
+ok ar1 1.0 205 wpm | Here's the system. On top, the two apps you just saw on Next.js, with every request checked against the compan
+ok ar2 0.917 166 wpm | Resumes go to a FASTA PI service that parses them into sided excerpts, stored in MongoDB, with vectors in quad
+ok ar4 0.955 154 wpm | Each worker runs a LAN graph. Specialist agents judge the requirements, plain code verifies every citation, an
+flagged: ['h5', 'r1', 'r4', 'r9', 'c1', 'b1', 'b2', 'z1', 'g1', 'g5', 'g6']

@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-12-25T04:07:18.272512+00:00",
+  "llm_cache": "off",
+  "runs": [
+    {
+      "workers": 1,
+      "analyses": 12,
+      "wall_seconds": 150.5,
+      "throughput_per_minute": 4.8,
+      "completed": 12,
+      "failed": 0,
+      "degraded": 0,
+      "per_analysis_median_s": 11.5
+    },
+    {
+      "workers": 3,
+      "analyses": 12,
+      "wall_seconds": 38.2,
+      "throughput_per_minute": 18.8,
+      "completed": 12,
+      "failed": 0,
+      "degraded": 0,
+      "per_analysis_median_s": 7.8
+    }
+  ],
+  "note": "Wall time from first enqueue to last completion; real model calls (cache off). Speed-up is bounded by provider rate limits as well as by worker count."
+}

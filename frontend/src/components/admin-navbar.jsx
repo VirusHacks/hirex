@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useSession, signOut } from "next-auth/react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Settings, LogOut, User, Menu, X, Bell } from "lucide-react"
+import { LogOut, User, Menu, X } from "lucide-react"
 
 import {
   DropdownMenu,
@@ -26,15 +26,15 @@ export default function AdminNavbar() {
   const employerNavItems = [
     { label: "Dashboard", href: "/admin" },
     { label: "Companies", href: "/admin/companies" },
-    { label: "Post A Job", href: "/admin/jobs/new" },
-    { label: "Jobs", href: "/admin/jobs", badge: true },
+    { label: "Post A Job", href: "/admin/companies" },
+    { label: "Jobs", href: "/admin/jobs" },
   ]
 
   const userNavItems = [
     { label: "Home", href: "/" },
-    { label: "Features", href: "/features" },
-    { label: "Post A Job", href: "/post-job" },
-    { label: "Jobs", href: "/jobs", badge: true },
+    { label: "How it works", href: "/#how-it-works" },
+    { label: "Dashboard", href: "/dashboard" },
+    { label: "Jobs", href: "/jobs" },
   ]
 
   // Select the appropriate nav items based on user role
@@ -64,7 +64,7 @@ export default function AdminNavbar() {
           <div className="hidden md:flex items-center space-x-8">
             {navItems.map((item) => (
               <Link
-                key={item.href}
+                key={item.label}
                 href={item.href}
                 className={`relative ${pathname === item.href ? "text-blue-500" : "text-gray-600 hover:text-blue-500"}`}
               >
@@ -77,11 +77,6 @@ export default function AdminNavbar() {
           {/* Right side - User menu, notifications, etc. */}
           {status === "authenticated" && session?.user ? (
             <div className="flex items-center space-x-4">
-              {/* Notifications */}
-              <Button variant="ghost" size="icon" className="relative hover:bg-gray-100 rounded-full h-10 w-10">
-                <Bell className="h-5 w-5 text-gray-600" />
-                <span className="absolute -right-1 -top-1 w-2 h-2 bg-red-500 rounded-full" />
-              </Button>
 
               {/* User Menu */}
               <DropdownMenu>
@@ -106,13 +101,11 @@ export default function AdminNavbar() {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem>
-                    <User className="mr-2 h-4 w-4" />
-                    <span>Profile</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <Settings className="mr-2 h-4 w-4" />
-                    <span>Settings</span>
+                  <DropdownMenuItem asChild>
+                    <Link href={session.user.role === "employer" ? "/admin" : "/dashboard"}>
+                      <User className="mr-2 h-4 w-4" />
+                      <span>{session.user.role === "employer" ? "Recruiter dashboard" : "My dashboard"}</span>
+                    </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
@@ -154,7 +147,7 @@ export default function AdminNavbar() {
             <div className="py-3 space-y-1">
               {navItems.map((item) => (
                 <Link
-                  key={item.href}
+                  key={item.label}
                   href={item.href}
                   className={`block px-4 py-2 text-base font-medium relative ${
                     pathname === item.href ? "text-blue-500" : "text-gray-600 hover:text-blue-500"
@@ -176,13 +169,6 @@ export default function AdminNavbar() {
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       Profile
-                    </Link>
-                    <Link
-                      href="/settings"
-                      className="block px-4 py-2 text-base font-medium text-gray-600 hover:text-blue-500"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      Settings
                     </Link>
                     <button
                       onClick={() => {

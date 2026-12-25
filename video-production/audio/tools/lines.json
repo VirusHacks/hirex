@@ -1,0 +1,252 @@
+{
+ "voice": "Achird",
+ "base_style": "A young Indian software engineer in his mid-twenties, natural Indian English accent. Warm, confident, conversational and brisk, like walking a sharp friend through a system you built and are proud of. Speak at a lively pace (about 175 words per minute) with natural rises and falls and real pauses at full stops; never monotone; no announcer voice; no sales voice. Say 'HireX' as 'HIRE-ex'. Say 'PCI DSS' as letters 'P-C-I D-S-S'. Say 'LangGraph' as 'lang-graph'. Say 'FastAPI' as 'fast A-P-I'. Say 'Celery' as 'SEL-uh-ree'. Say 'Kafka' as 'KAF-ka'. Say 'Qdrant' as 'quadrant'. Say 'MongoDB' as 'mongo D-B'. Say 'pytest' as 'pie-test'. Say 'AIF360' as 'A-I-F three-sixty'. Say 'Groq' as 'grok'. Read numbers naturally.",
+ "lines": [
+  {
+   "id": "h1",
+   "style": "relatable, storytelling",
+   "text": "Jake has a solid résumé. Then he does what everyone does now."
+  },
+  {
+   "id": "h2",
+   "style": "matter-of-fact, a little wry",
+   "text": "He asks an AI to tailor it to the job."
+  },
+  {
+   "id": "h3",
+   "style": "building, slightly concerned",
+   "text": "The AI added the job's keywords. And it invented work Jake never did: pytest suites, cloud deployments, production monitoring."
+  },
+  {
+   "id": "h4",
+   "style": "crisp, land the numbers",
+   "text": "A keyword filter now likes him almost twice as much. One plain AI call scores him ninety-five."
+  },
+  {
+   "id": "h5",
+   "style": "serious, slower",
+   "text": "This is AI versus AI. It's why recruiters stopped trusting the score."
+  },
+  {
+   "id": "r1",
+   "style": "confident turn, presenting a product",
+   "text": "HireX starts with the recruiter."
+  },
+  {
+   "id": "r2",
+   "style": "clear walkthrough",
+   "text": "Every application is analysed in the background and ranked by verified evidence, not by keywords."
+  },
+  {
+   "id": "r3",
+   "style": "honest, candid",
+   "text": "Open Jake. His score did go up. No screener can prove a written claim is false, and we won't pretend to."
+  },
+  {
+   "id": "r4",
+   "style": "noticing something, a small lift",
+   "text": "But HireX notices something else. Four of his lines repeat the job ad's own phrases.",
+   "say": "But Hire-X, notices something else. Four of his lines repeat the job ad's own phrases."
+  },
+  {
+   "id": "r5",
+   "style": "precise, a beat before the number",
+   "text": "Only about two percent of real résumés do that even twice."
+  },
+  {
+   "id": "r6",
+   "style": "clear walkthrough",
+   "text": "Each copied line is marked on the evidence it supports, and turned into a question for the interview."
+  },
+  {
+   "id": "r7",
+   "style": "brisk",
+   "text": "Ask the assistant which claims to verify, and it answers line by line, with citations."
+  },
+  {
+   "id": "r8",
+   "style": "a little delighted by the example",
+   "text": "Skills are judged by meaning, not spelling. Asha never wrote duplicate payments. She wrote idempotent checkout retries."
+  },
+  {
+   "id": "r9",
+   "style": "confident",
+   "text": "HireX credits it, and shows the line. A skill that's only listed stays listed only."
+  },
+  {
+   "id": "r10",
+   "style": "showing a power feature",
+   "text": "Search runs across every résumé the company has seen, and explains why each person was found."
+  },
+  {
+   "id": "r11",
+   "style": "brisk, list-like but natural",
+   "text": "Compare candidates side by side, leave notes, and every status change is logged as a human decision."
+  },
+  {
+   "id": "r12",
+   "style": "building to a payoff",
+   "text": "And when a résumé changes, it's re-measured automatically."
+  },
+  {
+   "id": "r13",
+   "style": "satisfied, warm on the last words",
+   "text": "Jake removed the lines he couldn't back up. Seventy-two, and the flags are gone.",
+   "regenerate_with_main_model": true
+  },
+  {
+   "id": "c1",
+   "style": "turn to a new audience, friendly",
+   "text": "Now Jake's side."
+  },
+  {
+   "id": "c2",
+   "style": "clear walkthrough",
+   "text": "He uploads his résumé, sees exactly how it was read, and gets roles matched by meaning."
+  },
+  {
+   "id": "c3",
+   "style": "lean in, the good part",
+   "text": "Before applying, he runs Check my résumé. It's the same check the recruiter sees."
+  },
+  {
+   "id": "c4",
+   "style": "helpful and honest, slower on the advice",
+   "text": "On the AI-tailored version, it warns him. These lines copy the job ad, and the recruiter will ask. Keep only what you can back up."
+  },
+  {
+   "id": "c5",
+   "style": "brisk, reassuring",
+   "text": "He applies with consent, and can track, update or withdraw at any time."
+  },
+  {
+   "id": "b1",
+   "style": "serious, credible, measured",
+   "text": "Shortlisting can also be biased, so we audit it with IBM's AIF360."
+  },
+  {
+   "id": "b2",
+   "style": "serious, clear, a beat before 'zero' and before 'thirteen percent'",
+   "text": "Swapping a candidate's name and background changed zero HireX decisions. A naive text-matching scorer flipped thirteen percent of them."
+  },
+  {
+   "id": "a1",
+   "style": "engineer explaining a diagram, clear",
+   "text": "Under the hood, the web app calls an AI service. Résumés become cited excerpts, stored in MongoDB and a Qdrant vector index."
+  },
+  {
+   "id": "a2",
+   "style": "engineer explaining a diagram, energetic",
+   "text": "Every analysis is an event on Kafka. Workers in a consumer group pull those events in parallel."
+  },
+  {
+   "id": "a3",
+   "style": "clear",
+   "text": "A LangGraph of specialists judges each requirement. A deterministic verifier checks every claim, and a fixed formula computes the score.",
+   "source": "cut from vo_v2/fast/a1.wav by word timestamps"
+  },
+  {
+   "id": "a4",
+   "style": "proud but factual, land both numbers",
+   "text": "Adding workers scales it. One worker cleared twelve analyses in a hundred and fifty seconds. Three workers did it in thirty-eight.",
+   "regenerate_with_main_model": true
+  },
+  {
+   "id": "a5",
+   "style": "steady",
+   "text": "Models are interchangeable: Gemini, Groq or OpenRouter. Validated answers are cached, so the same résumé gets the same score."
+  },
+  {
+   "id": "z1",
+   "style": "pitching, confident",
+   "text": "HireX runs as a service with a REST API, built for ATS platforms, staffing agencies and in-house hiring teams.",
+   "say": "Hire X runs as a service, with a REST A.P.I. Built for A.T.S. platforms, staffing agencies, and in-house hiring teams."
+  },
+  {
+   "id": "z2",
+   "style": "warm, conclusive, a real pause between the sentences",
+   "text": "For engineers, a résumé check you can trust. For recruiters, a shortlist built on evidence. That's HireX.",
+   "source": "reused: vo_v2/fast/z1.wav"
+  },
+  {
+   "id": "gh",
+   "style": "confident, calm, a brand statement",
+   "text": "HireX is built so every score can be checked."
+  },
+  {
+   "id": "g1",
+   "style": "clear, explaining a design choice",
+   "text": "That check is rule-based code, not another AI opinion. It looks for phrases unique to this job's ad."
+  },
+  {
+   "id": "g2",
+   "style": "practical, helpful",
+   "text": "The interview questions come straight from those gaps, so the recruiter knows exactly what to probe."
+  },
+  {
+   "id": "g3",
+   "style": "precise, reassuring",
+   "text": "Its citations are checked too: anything it can't back with a real excerpt is flagged."
+  },
+  {
+   "id": "g4",
+   "style": "engineer explaining a measured decision",
+   "text": "Results are re-ranked by requirement coverage. Raw similarity was dropped after our bias audit flagged it."
+  },
+  {
+   "id": "g5",
+   "style": "firm, values",
+   "text": "HireX never rejects anyone automatically. Each status change records who made it, and when."
+  },
+  {
+   "id": "g6",
+   "style": "clear, technical",
+   "text": "The new résumé goes onto the Kafka queue, and a worker re-runs the full analysis in the background."
+  },
+  {
+   "id": "g7",
+   "style": "steady, credible",
+   "text": "Every analysis stores its trace: which checks ran, what was corrected, and how reliable it is."
+  },
+  {
+   "id": "g8",
+   "style": "friendly walkthrough",
+   "text": "Each match cites the résumé lines behind it, and shows what his résumé covers least."
+  },
+  {
+   "id": "g9",
+   "style": "brisk",
+   "text": "It runs the full evidence pipeline on his own résumé."
+  },
+  {
+   "id": "g10",
+   "style": "helpful",
+   "text": "Every verdict points to an exact line, so the advice is specific."
+  },
+  {
+   "id": "g11",
+   "style": "warm, trustworthy, unhurried",
+   "text": "The consent screen says exactly what the AI sees: excerpts, never his contact details. And withdrawing deletes his résumé copy and its analysis."
+  },
+  {
+   "id": "ar1",
+   "style": "engineer presenting a system diagram, clear",
+   "text": "Here's the system. On top, the two apps you just saw, on Next.js, with every request checked against the company that owns the data."
+  },
+  {
+   "id": "ar2",
+   "style": "clear walkthrough",
+   "text": "Résumés go to a FastAPI service that parses them into cited excerpts, stored in MongoDB, with vectors in Qdrant for search in both directions."
+  },
+  {
+   "id": "ar3",
+   "style": "energetic, confident",
+   "text": "Every analysis is an event on Kafka. Workers in one consumer group pull those events in parallel, and a crash means a retry, not a lost job."
+  },
+  {
+   "id": "ar4",
+   "style": "clear, precise",
+   "text": "Each worker runs a LangGraph. Specialist agents judge the requirements, plain code verifies every citation, and a fixed formula computes the score."
+  }
+ ]
+}

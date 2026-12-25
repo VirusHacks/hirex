@@ -47,11 +47,13 @@ export default function ApplicationsPage() {
   const [sortBy, setSortBy] = useState("score")
   const [showAIAgent, setShowAIAgent] = useState(false)
 
-  // Fetch applications data
+  const [refreshKey, setRefreshKey] = useState(0)
+
+  // Fetch applications data (re-fetched while any analysis is still running)
   useEffect(() => {
     const fetchApplications = async () => {
       try {
-        setLoading(true)
+        if (refreshKey === 0) setLoading(true)
         const response = await fetch(`/api/jobs/${params.jobId}/applications`)
         
         if (!response.ok) {
@@ -71,7 +73,7 @@ export default function ApplicationsPage() {
         
         // Set the first application as selected if available
         if (applicationsArray.length > 0) {
-          setSelectedApplication(applicationsArray[0]._id)
+          setSelectedApplication((cur) => cur || applicationsArray[0]._id)
         }
       } catch (err) {
         console.error("Error fetching applications:", err)
@@ -84,7 +86,32 @@ export default function ApplicationsPage() {
     if (params.jobId) {
       fetchApplications()
     }
-  }, [params.jobId])
+  }, [params.jobId, refreshKey])
+
+  const analysing = applications.some((a) => ["queued", "processing"].includes(a.analysisStatus))
+  useEffect(() => {
+    if (!analysing) return
+    const t = setTimeout(() => setRefreshKey((k) => k + 1), 5000)
+    return () => clearTimeout(t)
+  }, [analysing, refreshKey])
+
+  const scoredApps = applications.filter((a) => a.aiAnalysis?.section_scores)
+
+  // Client-side CSV export of what the recruiter is looking at (no PII beyond the table).
+  const exportCsv = () => {
+    const rows = [["Name", "Email", "Status", "Applied", "Evidence score", "Semantic similarity", "Analysis"]]
+    for (const a of applications) {
+      rows.push([a.fullName, a.email, a.status, new Date(a.createdAt).toISOString().slice(0, 10),
+        a.aiAnalysis?.cumulative_ranking_score ?? "", a.cosine ?? "", a.analysisStatus || ""])
+    }
+    const csv = rows.map((r) => r.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n")
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }))
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `applications-${params.jobId}.csv`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
 
   // Get the selected application data
   const applicationData = applications.find((app) => app?._id === selectedApplication)
@@ -139,10 +166,13 @@ export default function ApplicationsPage() {
 
   // Prepare data for the radar chart (average scores by category)
   const getAverageScores = () => {
-    if (!applications.length) return []
-    
-    const totalApps = applications.length
-    const totals = applications.reduce(
+    if (!scoredApps.length) return []
+
+    const avg = (key) => {
+      const vals = scoredApps.map((a) => a.aiAnalysis.section_scores[key]).filter((v) => v !== null && v !== undefined)
+      return vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : 0
+    }
+    const totals = scoredApps.reduce(
       (acc, app) => {
         if (app.aiAnalysis?.section_scores) {
           acc.experience += app.aiAnalysis.section_scores.experience_projects || 0
@@ -156,12 +186,13 @@ export default function ApplicationsPage() {
       { experience: 0, skills: 0, education: 0, achievements: 0, social: 0 },
     )
 
+    void totals
     return [
-      { subject: "Experience", A: totals.experience / totalApps },
-      { subject: "Skills", A: totals.skills / totalApps },
-      { subject: "Education", A: totals.education / totalApps },
-      { subject: "Achievements", A: totals.achievements / totalApps },
-      { subject: "Social", A: totals.social / totalApps },
+      { subject: "Experience", A: avg("experience_projects") },
+      { subject: "Skills", A: avg("skills") },
+      { subject: "Education", A: avg("education_certifications") },
+      { subject: "Achievements", A: avg("achievements") },
+      { subject: "Links", A: avg("social_validation") },
     ]
   }
 
@@ -178,14 +209,11 @@ export default function ApplicationsPage() {
   const stats = {
     total: applications.length,
     avgScore:
-      applications.length > 0
-        ? applications.reduce((sum, app) => sum + (app.aiAnalysis?.cumulative_ranking_score || 0), 0) /
-          applications.length
+      scoredApps.length > 0
+        ? scoredApps.reduce((sum, app) => sum + (app.aiAnalysis?.cumulative_ranking_score || 0), 0) / scoredApps.length
         : 0,
     avgMatch:
-      applications.length > 0
-        ? (applications.reduce((sum, app) => sum + (app.cosine || 0), 0) / applications.length) * 100
-        : 0,
+      scoredApps.length > 0 ? scoredApps.reduce((sum, app) => sum + (app.cosine || 0), 0) / scoredApps.length : 0,
     highestScore: applications.length > 0
       ? Math.max(...applications.map((app) => app.aiAnalysis?.cumulative_ranking_score || 0))
       : 0,
@@ -307,17 +335,15 @@ export default function ApplicationsPage() {
             {showAIAgent ? "Hide AI Assistant" : "AI Assistant"}
           </Button>
 
-          <Button variant="outline" size="sm" className="flex items-center">
-            <Filter className="h-4 w-4 mr-2" />
-            Filter
-          </Button>
-          <Button variant="outline" size="sm" className="flex items-center">
+          <Button variant="outline" size="sm" className="flex items-center" onClick={exportCsv} disabled={!applications.length}>
             <Download className="h-4 w-4 mr-2" />
             Export
           </Button>
-          <Button size="sm" className="flex items-center">
-            <SlidersHorizontal className="h-4 w-4 mr-2" />
-            Settings
+          <Button size="sm" className="flex items-center" asChild>
+            <Link href={`/admin/companies/${params.id}/jobs/${params.jobId}/analytics`}>
+              <SlidersHorizontal className="h-4 w-4 mr-2" />
+              Analytics & Talent Search
+            </Link>
           </Button>
         </div>
       </div>
@@ -339,33 +365,33 @@ export default function ApplicationsPage() {
               </div>
             </div>
             <div className="text-3xl font-bold">{stats.total}</div>
-            <p className="text-xs text-muted-foreground mt-2">From all sources</p>
+            <p className="text-xs text-muted-foreground mt-2">{scoredApps.length} analysed by the evidence pipeline</p>
           </CardContent>
         </Card>
 
         <Card className="overflow-hidden border-t-4 border-t-blue-500">
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <div className="text-sm font-medium">Average AI Score</div>
+              <div className="text-sm font-medium">Average Evidence Score</div>
               <div className="bg-blue-500/10 text-blue-600 p-2 rounded-full">
                 <BarChart3 className="h-4 w-4" />
               </div>
             </div>
             <div className="text-3xl font-bold">{stats.avgScore.toFixed(1)}</div>
-            <p className="text-xs text-muted-foreground mt-2">Out of 100 possible points</p>
+            <p className="text-xs text-muted-foreground mt-2">Share of requirements with verified evidence</p>
           </CardContent>
         </Card>
 
         <Card className="overflow-hidden border-t-4 border-t-amber-500">
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <div className="text-sm font-medium">Average Match</div>
+              <div className="text-sm font-medium">Avg. Semantic Match</div>
               <div className="bg-amber-500/10 text-amber-600 p-2 rounded-full">
                 <CheckCircle className="h-4 w-4" />
               </div>
             </div>
-            <div className="text-3xl font-bold">{stats.avgMatch.toFixed(1)}%</div>
-            <p className="text-xs text-muted-foreground mt-2">Job requirements match</p>
+            <div className="text-3xl font-bold">{stats.avgMatch.toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground mt-2">Embedding cosine, not a probability</p>
           </CardContent>
         </Card>
 
@@ -378,7 +404,7 @@ export default function ApplicationsPage() {
               </div>
             </div>
             <div className="text-3xl font-bold">{stats.highestScore.toFixed(1)}</div>
-            <p className="text-xs text-muted-foreground mt-2">Highest AI score</p>
+            <p className="text-xs text-muted-foreground mt-2">Highest evidence score</p>
           </CardContent>
         </Card>
       </div>
@@ -424,7 +450,7 @@ export default function ApplicationsPage() {
               <CardHeader className="bg-muted/50">
                 <CardTitle className="flex items-center text-base">
                   <BarChart3 className="h-4 w-4 mr-2 text-primary" />
-                  Applicant Ranking by AI Score
+                  Applicant Ranking by Evidence Score
                 </CardTitle>
                 <CardDescription>Cumulative ranking scores for all applicants</CardDescription>
               </CardHeader>
@@ -446,42 +472,42 @@ export default function ApplicationsPage() {
                         angle={-45}
                         textAnchor="end"
                         height={70}
-                        tick={{ fill: "hsl(var(--foreground))" }}
-                        stroke="hsl(var(--foreground))"
+                        tick={{ fill: "var(--foreground)" }}
+                        stroke="var(--foreground)"
                       />
                       <YAxis
                         domain={[0, 100]}
-                        tick={{ fill: "hsl(var(--foreground))" }}
-                        stroke="hsl(var(--foreground))"
+                        tick={{ fill: "var(--foreground)" }}
+                        stroke="var(--foreground)"
                         label={{
                           value: "Score",
                           angle: -90,
                           position: "insideLeft",
-                          fill: "hsl(var(--foreground))",
+                          fill: "var(--foreground)",
                         }}
                       />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "hsl(var(--background))",
-                          border: "1px solid hsl(var(--border))",
+                          backgroundColor: "var(--background)",
+                          border: "1px solid var(--border)",
                           borderRadius: "var(--radius)",
                         }}
-                        labelStyle={{ color: "hsl(var(--foreground))" }}
+                        labelStyle={{ color: "var(--foreground)" }}
                       />
                       <Line
                         type="monotone"
                         dataKey="score"
-                        stroke="hsl(var(--primary))"
+                        stroke="var(--primary)"
                         strokeWidth={2}
                         connectNulls={true}
                         dot={{
                           r: 6,
-                          fill: "hsl(var(--primary))",
+                          fill: "var(--primary)",
                           strokeWidth: 2,
                         }}
                         activeDot={{
                           r: 8,
-                          fill: "hsl(var(--primary))",
+                          fill: "var(--primary)",
                           strokeWidth: 2,
                         }}
                       />
@@ -520,8 +546,8 @@ export default function ApplicationsPage() {
                         </Pie>
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: "hsl(var(--background))",
-                            border: "1px solid hsl(var(--border))",
+                            backgroundColor: "var(--background)",
+                            border: "1px solid var(--border)",
                             borderRadius: "var(--radius)",
                           }}
                         />
@@ -550,8 +576,8 @@ export default function ApplicationsPage() {
                         <Radar name="Average" dataKey="A" stroke="#8884d8" fill="#8884d8" fillOpacity={0.6} />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: "hsl(var(--background))",
-                            border: "1px solid hsl(var(--border))",
+                            backgroundColor: "var(--background)",
+                            border: "1px solid var(--border)",
                             borderRadius: "var(--radius)",
                           }}
                         />
@@ -597,7 +623,7 @@ export default function ApplicationsPage() {
                     </Select>
                     <Button variant="ghost" size="sm" onClick={() => setSortBy(sortBy === "score" ? "match" : "score")}>
                       <ArrowUpDown className="h-3 w-3 mr-1" />
-                      Sort by {sortBy === "score" ? "AI Score" : "Match"}
+                      Sort by {sortBy === "score" ? "Evidence Score" : "Similarity"}
                     </Button>
                   </div>
                 </div>
@@ -638,10 +664,18 @@ export default function ApplicationsPage() {
                             </div>
                           </div>
                           <div className="ml-4 text-right">
-                            <div className="text-sm font-medium">
-                              {(application.aiAnalysis?.cumulative_ranking_score || 0).toFixed(1)}
-                            </div>
-                            <div className="text-xs text-muted-foreground">AI Score</div>
+                            {application.analysisStatus === "complete" || application.aiAnalysis ? (
+                              <>
+                                <div className="text-sm font-medium">
+                                  {(application.aiAnalysis?.cumulative_ranking_score || 0).toFixed(1)}
+                                </div>
+                                <div className="text-xs text-muted-foreground">Evidence Score</div>
+                              </>
+                            ) : (
+                              <div className={`text-xs ${application.analysisStatus === "failed" ? "text-red-600" : "text-muted-foreground"}`}>
+                                {application.analysisStatus === "failed" ? "Analysis failed" : "Analysing…"}
+                              </div>
+                            )}
                           </div>
                           <ChevronRight className="h-5 w-5 text-muted-foreground ml-2" />
                         </div>
@@ -654,7 +688,7 @@ export default function ApplicationsPage() {
                 <div className="text-xs text-muted-foreground">
                   Showing {filteredApplications.length} of {applications.length} applications
                 </div>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => setActiveTab("candidates")}>
                   View All
                 </Button>
               </CardFooter>
@@ -694,28 +728,28 @@ export default function ApplicationsPage() {
                       angle={-45}
                       textAnchor="end"
                       height={70}
-                      tick={{ fill: "hsl(var(--foreground))" }}
-                      stroke="hsl(var(--foreground))"
+                      tick={{ fill: "var(--foreground)" }}
+                      stroke="var(--foreground)"
                     />
                     <YAxis
                       domain={[0, 100]}
-                      tick={{ fill: "hsl(var(--foreground))" }}
-                      stroke="hsl(var(--foreground))"
+                      tick={{ fill: "var(--foreground)" }}
+                      stroke="var(--foreground)"
                       label={{
                         value: "Similarity %",
                         angle: -90,
                         position: "insideLeft",
-                        fill: "hsl(var(--foreground))",
+                        fill: "var(--foreground)",
                       }}
                     />
                     <Tooltip
                       formatter={(value) => [`${value.toFixed(1)}%`, "Cosine Similarity"]}
                       contentStyle={{
-                        backgroundColor: "hsl(var(--background))",
-                        border: "1px solid hsl(var(--border))",
+                        backgroundColor: "var(--background)",
+                        border: "1px solid var(--border)",
                         borderRadius: "var(--radius)",
                       }}
-                      labelStyle={{ color: "hsl(var(--foreground))" }}
+                      labelStyle={{ color: "var(--foreground)" }}
                     />
                     <Line
                       type="monotone"
@@ -747,7 +781,7 @@ export default function ApplicationsPage() {
                   <BarChart3 className="h-4 w-4 mr-2 text-primary" />
                   Cosine Similarity Scores
                 </CardTitle>
-                <CardDescription>Match percentage with job requirements</CardDescription>
+                <CardDescription>Requirement coverage ×100: for each job requirement, the cosine of the best-matching résumé excerpt. A relevance signal, not a probability.</CardDescription>
               </CardHeader>
               <CardContent className="p-5">
                 <div className="h-[400px] w-full">
@@ -767,28 +801,28 @@ export default function ApplicationsPage() {
                         angle={-45}
                         textAnchor="end"
                         height={70}
-                        tick={{ fill: "hsl(var(--foreground))" }}
-                        stroke="hsl(var(--foreground))"
+                        tick={{ fill: "var(--foreground)" }}
+                        stroke="var(--foreground)"
                       />
                       <YAxis
                         domain={[0, 100]}
-                        tick={{ fill: "hsl(var(--foreground))" }}
-                        stroke="hsl(var(--foreground))"
+                        tick={{ fill: "var(--foreground)" }}
+                        stroke="var(--foreground)"
                         label={{
                           value: "Match %",
                           angle: -90,
                           position: "insideLeft",
-                          fill: "hsl(var(--foreground))",
+                          fill: "var(--foreground)",
                         }}
                       />
                       <Tooltip
                         formatter={(value) => [`${value.toFixed(1)}%`, "Match"]}
                         contentStyle={{
-                          backgroundColor: "hsl(var(--background))",
-                          border: "1px solid hsl(var(--border))",
+                          backgroundColor: "var(--background)",
+                          border: "1px solid var(--border)",
                           borderRadius: "var(--radius)",
                         }}
-                        labelStyle={{ color: "hsl(var(--foreground))" }}
+                        labelStyle={{ color: "var(--foreground)" }}
                       />
                       <Bar dataKey="Match" fill="hsl(215, 90%, 60%)" radius={[4, 4, 0, 0]} />
                     </BarChart>
@@ -961,7 +995,7 @@ export default function ApplicationsPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="score">AI Score</SelectItem>
-                  <SelectItem value="match">Match %</SelectItem>
+                  <SelectItem value="match">Similarity</SelectItem>
                   <SelectItem value="date">Date Applied</SelectItem>
                   <SelectItem value="name">Name</SelectItem>
                 </SelectContent>
@@ -988,7 +1022,7 @@ export default function ApplicationsPage() {
                       <th className="text-left py-3 px-4 font-medium text-sm">Candidate</th>
                       <th className="text-left py-3 px-4 font-medium text-sm">Status</th>
                       <th className="text-left py-3 px-4 font-medium text-sm">AI Score</th>
-                      <th className="text-left py-3 px-4 font-medium text-sm">Match %</th>
+                      <th className="text-left py-3 px-4 font-medium text-sm">Similarity</th>
                       <th className="text-left py-3 px-4 font-medium text-sm">Applied</th>
                       <th className="text-right py-3 px-4 font-medium text-sm">Actions</th>
                     </tr>
@@ -1025,7 +1059,7 @@ export default function ApplicationsPage() {
                         </td>
                         <td className="py-3 px-4">
                           <div className="flex items-center">
-                            <span className="font-medium mr-2">{((app.cosine || 0) * 100).toFixed(0)}%</span>
+                            <span className="font-medium mr-2">{app.cosine != null ? app.cosine.toFixed(2) : "—"}</span>
                             <Progress value={(app.cosine || 0) * 100} className="h-1.5 w-16" />
                           </div>
                         </td>

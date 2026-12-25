@@ -1,0 +1,8 @@
+.venv
+.env
+data
+__pycache__
+*.pyc
+legacy
+hire_delhi.ipynb
+fairness/reports/latest_population.csv

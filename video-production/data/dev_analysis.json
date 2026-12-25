@@ -1,0 +1,270 @@
+{
+ "chunks": [
+  {
+   "id": "E1",
+   "section": "header",
+   "text": "Dev Malhotra",
+   "start": 0,
+   "end": 12
+  },
+  {
+   "id": "E2",
+   "section": "header",
+   "text": "dev.malhotra@candidates.test | +91 90000 10021 | github.com/dev-malhotra-demo",
+   "start": 13,
+   "end": 90
+  },
+  {
+   "id": "E3",
+   "section": "summary",
+   "text": "Backend engineer with 4 years building payment services in Java and PostgreSQL.",
+   "start": 100,
+   "end": 179
+  },
+  {
+   "id": "E4",
+   "section": "experience",
+   "text": "Software Engineer, Paylane Wallets (fictional) (Jan 2022 – Present)",
+   "start": 192,
+   "end": 259
+  },
+  {
+   "id": "E5",
+   "section": "experience",
+   "text": "• Built wallet top-up and payout APIs in Java Spring Boot handling 1,200 requests per second",
+   "start": 260,
+   "end": 352
+  },
+  {
+   "id": "E6",
+   "section": "experience",
+   "text": "• Made payout requests safe to retry by storing an idempotency key per request in PostgreSQL",
+   "start": 353,
+   "end": 445
+  },
+  {
+   "id": "E7",
+   "section": "experience",
+   "text": "• Published transaction events to Kafka and consumed them in the reconciliation service",
+   "start": 446,
+   "end": 533
+  },
+  {
+   "id": "E8",
+   "section": "experience",
+   "text": "• observability metrics tracing alerting Prometheus Grafana OpenTelemetry Kubernetes Helm PCI DSS",
+   "start": 534,
+   "end": 631
+  },
+  {
+   "id": "E9",
+   "section": "experience",
+   "text": "Associate Engineer, Ledgerly Tech (fictional) (Jul 2020 – Dec 2021)",
+   "start": 632,
+   "end": 699
+  },
+  {
+   "id": "E10",
+   "section": "experience",
+   "text": "• Designed PostgreSQL schemas for merchant settlements with row-level locking in transactions",
+   "start": 700,
+   "end": 793
+  },
+  {
+   "id": "E11",
+   "section": "experience",
+   "text": "• Wrote REST endpoints for refund requests and covered them with integration tests",
+   "start": 794,
+   "end": 876
+  },
+  {
+   "id": "E12",
+   "section": "projects",
+   "text": "• SplitPay: Bill-splitting REST API in Java with PostgreSQL and JUnit tests",
+   "start": 887,
+   "end": 962
+  },
+  {
+   "id": "E13",
+   "section": "skills",
+   "text": "Java, Spring Boot, PostgreSQL, Kafka, REST, JUnit, Git",
+   "start": 971,
+   "end": 1025
+  },
+  {
+   "id": "E14",
+   "section": "education",
+   "text": "B.Tech, Computer Science — Fictional Institute of Technology, Pune (2020)",
+   "start": 1037,
+   "end": 1110
+  }
+ ],
+ "requirements": [
+  {
+   "id": "R1",
+   "text": "3+ years building backend services in Go or Java",
+   "importance": "required",
+   "kind": "experience",
+   "status": "demonstrated",
+   "quote": "4 years building payment services in Java",
+   "evidence": [
+    "E3"
+   ]
+  },
+  {
+   "id": "R2",
+   "text": "Design payment APIs that prevent duplicate payments when clients retry requests",
+   "importance": "required",
+   "kind": "experience",
+   "status": "demonstrated",
+   "quote": "Made payout requests safe to retry by storing an idempotency key per request",
+   "evidence": [
+    "E6"
+   ]
+  },
+  {
+   "id": "R3",
+   "text": "Strong PostgreSQL skills including transactions and schema design",
+   "importance": "required",
+   "kind": "skill",
+   "status": "demonstrated",
+   "quote": "Designed PostgreSQL schemas for merchant settlements with row-level locking in transactions",
+   "evidence": [
+    "E10"
+   ]
+  },
+  {
+   "id": "R4",
+   "text": "Experience with event-driven systems such as Kafka",
+   "importance": "required",
+   "kind": "skill",
+   "status": "demonstrated",
+   "quote": "Published transaction events to Kafka and consumed them in the reconciliation service",
+   "evidence": [
+    "E7"
+   ]
+  },
+  {
+   "id": "R5",
+   "text": "Production observability: metrics, tracing and alerting",
+   "importance": "required",
+   "kind": "experience",
+   "status": "listed_only",
+   "quote": "observability metrics tracing alerting Prometheus Grafana",
+   "evidence": [
+    "E8"
+   ]
+  },
+  {
+   "id": "R6",
+   "text": "PCI DSS exposure",
+   "importance": "preferred",
+   "kind": "domain",
+   "status": "listed_only",
+   "quote": "PCI DSS",
+   "evidence": [
+    "E8"
+   ]
+  },
+  {
+   "id": "R7",
+   "text": "Kubernetes",
+   "importance": "preferred",
+   "kind": "skill",
+   "status": "listed_only",
+   "quote": "observability metrics tracing alerting Prometheus Grafana OpenTelemetry Kubernetes Helm",
+   "evidence": [
+    "E8"
+   ]
+  },
+  {
+   "id": "R8",
+   "text": "REST APIs",
+   "importance": "required",
+   "kind": "skill",
+   "status": "demonstrated",
+   "quote": "Wrote REST endpoints for refund requests and covered them with integration tests",
+   "evidence": [
+    "E11"
+   ]
+  }
+ ],
+ "score": 77.0,
+ "trace": [
+  {
+   "node": "analyze_job",
+   "mode": "llm",
+   "duration_ms": null,
+   "note": "8 requirements (cached)"
+  },
+  {
+   "node": "ensure_profile",
+   "mode": "llm",
+   "duration_ms": null,
+   "note": null
+  },
+  {
+   "node": "retrieve_evidence",
+   "mode": "deterministic",
+   "duration_ms": null,
+   "note": "{\"demonstrated\": 4, \"listed_only\": 3, \"related\": 1}"
+  },
+  {
+   "node": "assess_achievements",
+   "mode": "deterministic",
+   "duration_ms": null,
+   "note": "2 role-relevant quantified outcomes"
+  },
+  {
+   "node": "assess_education",
+   "mode": "skipped",
+   "duration_ms": null,
+   "note": "no requirements of this kind"
+  },
+  {
+   "node": "assess_experience",
+   "mode": "llm",
+   "duration_ms": null,
+   "note": null
+  },
+  {
+   "node": "assess_links",
+   "mode": "deterministic",
+   "duration_ms": null,
+   "note": null
+  },
+  {
+   "node": "assess_skills",
+   "mode": "llm",
+   "duration_ms": null,
+   "note": null
+  },
+  {
+   "node": "verify_evidence",
+   "mode": "deterministic",
+   "duration_ms": null,
+   "note": "3 corrections; retry=no"
+  },
+  {
+   "node": "score",
+   "mode": "deterministic",
+   "duration_ms": null,
+   "note": null
+  },
+  {
+   "node": "synthesize",
+   "mode": "llm",
+   "duration_ms": null,
+   "note": null
+  },
+  {
+   "node": "quality_gate",
+   "mode": "deterministic",
+   "duration_ms": null,
+   "note": "0 flags, reliability=high"
+  }
+ ],
+ "injection_flags": [],
+ "pipeline_version": "hirex-analysis/2.2",
+ "duration_ms": 19562
+}

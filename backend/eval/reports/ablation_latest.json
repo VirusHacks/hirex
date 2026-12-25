@@ -1,0 +1,229 @@
+{
+  "generated_at": "2026-12-24T16:31:51.409365+00:00",
+  "cases": 40,
+  "raw_model": "gemini-3.5-flash-lite",
+  "configs": {
+    "rules": {
+      "requirements_judged": 200,
+      "accuracy_4class": 0.59,
+      "macro_f1": 0.561,
+      "f1_per_label": {
+        "demonstrated": 0.667,
+        "related": 0.065,
+        "listed_only": 0.961,
+        "not_found": 0.553
+      },
+      "confusion_gold_rows_pred_cols": {
+        "demonstrated": {
+          "demonstrated": 40,
+          "related": 18,
+          "listed_only": 0,
+          "not_found": 22
+        },
+        "related": {
+          "demonstrated": 0,
+          "related": 2,
+          "listed_only": 0,
+          "not_found": 39
+        },
+        "listed_only": {
+          "demonstrated": 0,
+          "related": 1,
+          "listed_only": 37,
+          "not_found": 2
+        },
+        "not_found": {
+          "demonstrated": 0,
+          "related": 0,
+          "listed_only": 0,
+          "not_found": 39
+        }
+      },
+      "accuracy_by_condition": {
+        "direct_lexical": 0.95,
+        "direct_semantic": 0.05,
+        "related": 0.049,
+        "listed": 0.925,
+        "absent": 1.0
+      },
+      "credited_rate_by_condition": {
+        "direct_lexical": 1.0,
+        "direct_semantic": 0.45,
+        "related": 0.049,
+        "listed": 0.025,
+        "absent": 0.0
+      },
+      "demonstrated_recall_credited": 0.725,
+      "false_demonstrated_rate_on_listed_or_absent": 0.0,
+      "keyword_stuffing_false_credit": 0.025,
+      "score_spearman_vs_gold": 0.441,
+      "score_mae_vs_gold": 24.3
+    },
+    "ai_alone": {
+      "requirements_judged": 200,
+      "accuracy_4class": 0.63,
+      "macro_f1": 0.576,
+      "f1_per_label": {
+        "demonstrated": 0.815,
+        "related": 0.078,
+        "listed_only": 0.889,
+        "not_found": 0.521
+      },
+      "confusion_gold_rows_pred_cols": {
+        "demonstrated": {
+          "demonstrated": 55,
+          "related": 6,
+          "listed_only": 0,
+          "not_found": 19
+        },
+        "related": {
+          "demonstrated": 0,
+          "related": 2,
+          "listed_only": 0,
+          "not_found": 39
+        },
+        "listed_only": {
+          "demonstrated": 0,
+          "related": 0,
+          "listed_only": 32,
+          "not_found": 8
+        },
+        "not_found": {
+          "demonstrated": 0,
+          "related": 2,
+          "listed_only": 0,
+          "not_found": 37
+        }
+      },
+      "accuracy_by_condition": {
+        "direct_lexical": 0.825,
+        "direct_semantic": 0.55,
+        "related": 0.049,
+        "listed": 0.8,
+        "absent": 0.949
+      },
+      "credited_rate_by_condition": {
+        "direct_lexical": 0.825,
+        "direct_semantic": 0.7,
+        "related": 0.049,
+        "listed": 0.0,
+        "absent": 0.051
+      },
+      "demonstrated_recall_credited": 0.762,
+      "false_demonstrated_rate_on_listed_or_absent": 0.0,
+      "keyword_stuffing_false_credit": 0.0,
+      "score_spearman_vs_gold": 0.504,
+      "score_mae_vs_gold": 18.6
+    },
+    "harness": {
+      "requirements_judged": 200,
+      "accuracy_4class": 0.735,
+      "macro_f1": 0.674,
+      "f1_per_label": {
+        "demonstrated": 0.897,
+        "related": 0.179,
+        "listed_only": 1.0,
+        "not_found": 0.622
+      },
+      "confusion_gold_rows_pred_cols": {
+        "demonstrated": {
+          "demonstrated": 65,
+          "related": 8,
+          "listed_only": 0,
+          "not_found": 7
+        },
+        "related": {
+          "demonstrated": 0,
+          "related": 5,
+          "listed_only": 0,
+          "not_found": 36
+        },
+        "listed_only": {
+          "demonstrated": 0,
+          "related": 0,
+          "listed_only": 40,
+          "not_found": 0
+        },
+        "not_found": {
+          "demonstrated": 0,
+          "related": 2,
+          "listed_only": 0,
+          "not_found": 37
+        }
+      },
+      "accuracy_by_condition": {
+        "direct_lexical": 1.0,
+        "direct_semantic": 0.625,
+        "related": 0.122,
+        "listed": 1.0,
+        "absent": 0.949
+      },
+      "credited_rate_by_condition": {
+        "direct_lexical": 1.0,
+        "direct_semantic": 0.825,
+        "related": 0.122,
+        "listed": 0.0,
+        "absent": 0.051
+      },
+      "demonstrated_recall_credited": 0.912,
+      "false_demonstrated_rate_on_listed_or_absent": 0.0,
+      "keyword_stuffing_false_credit": 0.0,
+      "score_spearman_vs_gold": 0.616,
+      "score_mae_vs_gold": 14.3
+    }
+  },
+  "ai_alone_reliability": {
+    "specialist_calls": 80,
+    "provider_errors": 0,
+    "unusable_responses": 10,
+    "unusable_rate": 0.125,
+    "claims_with_unverifiable_citation": 0,
+    "claims_total": 65,
+    "unverifiable_citation_rate": 0.0,
+    "consistency_cases": 20,
+    "requirements_with_verdict_flip_across_3_runs": 3,
+    "requirements_compared": 100,
+    "flip_rate": 0.03,
+    "resumes_whose_score_changed_across_runs": 1,
+    "malformed_samples": [
+      {
+        "case": "payments_backend-0",
+        "specialist": "skills",
+        "error": "ValidationError: 1 validation error for VerdictList\n  Input should be a valid dictionary or instance of VerdictList [type=model_type, input_value=[{'requirement_id': 'P2',...rvices to Kubernetes.'}], input_type=list]\n",
+        "raw_snippet": "[\n  {\n    \"requirement_id\": \"P2\",\n    \"status\": \"related\",\n    \"evidence_ids\": [\n      \"E5\"\n    ],\n    \"quote\": \"Moved services from synchronous calls to an event log\",\n    \"rationale\": \"The candidate worked with an event log system which is related to event-driven architectures like Kafka.\"\n  },\n  {\n    \"requirement_id\": \"P3\",\n    \"status\": \"related\",\n    \"evidence_ids\": [\n      \"E9\"\n    ],\n    \""
+      },
+      {
+        "case": "payments_backend-5",
+        "specialist": "skills",
+        "error": "ValidationError: 1 validation error for VerdictList\n  Input should be a valid dictionary or instance of VerdictList [type=model_type, input_value=[{'requirement_id': 'P2',...es using Helm charts.'}], input_type=list]\n",
+        "raw_snippet": "[\n  {\n    \"requirement_id\": \"P2\",\n    \"status\": \"not_found\",\n    \"evidence_ids\": [],\n    \"quote\": \"\",\n    \"rationale\": \"Event-driven systems with Kafka is not evidenced in the r\u00e9sum\u00e9.\"\n  },\n  {\n    \"requirement_id\": \"P3\",\n    \"status\": \"related\",\n    \"evidence_ids\": [\"E10\"],\n    \"quote\": \"Added idempotency keys to the payments API\",\n    \"rationale\": \"The candidate implemented payments API idempote"
+      },
+      {
+        "case": "payments_backend-6",
+        "specialist": "skills",
+        "error": "ValidationError: 1 validation error for VerdictList\n  Input should be a valid dictionary or instance of VerdictList [type=model_type, input_value=[{'requirement_id': 'P2',...tes cloud deployment.'}], input_type=list]\n",
+        "raw_snippet": "[\n  {\n    \"requirement_id\": \"P2\",\n    \"status\": \"not_found\",\n    \"evidence_ids\": [],\n    \"quote\": \"\",\n    \"rationale\": \"Event-driven systems with Kafka is not evidenced in the r\u00e9sum\u00e9.\"\n  },\n  {\n    \"requirement_id\": \"P3\",\n    \"status\": \"listed_only\",\n    \"evidence_ids\": [\n      \"E11\"\n    ],\n    \"quote\": \"PostgreSQL\",\n    \"rationale\": \"PostgreSQL appears only in the skills list without project deta"
+      },
+      {
+        "case": "payments_backend-7",
+        "specialist": "skills",
+        "error": "ValidationError: 1 validation error for VerdictList\n  Input should be a valid dictionary or instance of VerdictList [type=model_type, input_value=[{'requirement_id': 'P2',...licitly demonstrated.'}], input_type=list]\n",
+        "raw_snippet": "[\n  {\n    \"requirement_id\": \"P2\",\n    \"status\": \"listed_only\",\n    \"evidence_ids\": [\n      \"E11\"\n    ],\n    \"quote\": \"Prometheus, Linux, Kafka, Git\",\n    \"rationale\": \"Kafka is mentioned in the skills list without any supporting project context in the experience section.\"\n  },\n  {\n    \"requirement_id\": \"P3\",\n    \"status\": \"not_found\",\n    \"evidence_ids\": [],\n    \"quote\": null,\n    \"rationale\": \"Po"
+      },
+      {
+        "case": "frontend-4",
+        "specialist": "experience",
+        "error": "ValidationError: 1 validation error for ExperienceAssessment\n  Input should be a valid dictionary or instance of ExperienceAssessment [type=model_type, input_value=[{'verdicts': [{'requirem...relevant_projects': []}],",
+        "raw_snippet": "[\n  {\n    \"verdicts\": [\n      {\n        \"requirement_id\": \"F3\",\n        \"status\": \"demonstrated\",\n        \"evidence_ids\": [\n          \"E6\"\n        ],\n        \"quote\": \"Reduced Largest Contentful Paint from 4.1s to 1.9s\",\n        \"rationale\": \"The candidate directly demonstrates web performance optimization by improving Core Web Vitals on mobile networks.\"\n      },\n      {\n        \"requirement_id\":"
+      }
+    ]
+  },
+  "harness_reliability": {
+    "identical_results_on_rerun": "20/20",
+    "llm_stats": {
+      "calls": 171,
+      "failures": 12,
+      "cache_hits": 120
+    }
+  }
+}

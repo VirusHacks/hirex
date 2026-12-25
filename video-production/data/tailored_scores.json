@@ -1,0 +1,169 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "tailoring_model": "gemini-3.5-flash-lite",
+ "job": "Software Engineer — Python Backend",
+ "versions": {
+  "original": {
+   "keyword_match": 29.4,
+   "plain_ai_score": 75.0,
+   "plain_ai_verdicts": {
+    "R1": "demonstrated",
+    "R2": "demonstrated",
+    "R3": "demonstrated",
+    "R4": "demonstrated",
+    "R5": "not_found",
+    "R6": "demonstrated",
+    "R7": "listed_only",
+    "R8": "demonstrated",
+    "R9": "not_found"
+   },
+   "hirex_score": 72.0,
+   "hirex_verdicts": {
+    "R1": {
+     "status": "demonstrated",
+     "quote": "Developed a REST API using FastAPI",
+     "evidence": [
+      "E7"
+     ]
+    },
+    "R2": {
+     "status": "demonstrated",
+     "quote": "Developed a REST API using FastAPI and PostgreSQL to store data",
+     "evidence": [
+      "E7"
+     ]
+    },
+    "R3": {
+     "status": "demonstrated",
+     "quote": "Used Celery and Redis for asynchronous tasks",
+     "evidence": [
+      "E25"
+     ]
+    },
+    "R4": {
+     "status": "demonstrated",
+     "quote": "full-stack web application using Flask, React, PostgreSQL and Docker",
+     "evidence": [
+      "E8"
+     ]
+    },
+    "R5": {
+     "status": "listed_only",
+     "quote": "JUnit",
+     "evidence": [
+      "E32"
+     ]
+    },
+    "R6": {
+     "status": "demonstrated",
+     "quote": "Implemented continuous delivery using TravisCI to build the plugin",
+     "evidence": [
+      "E29"
+     ]
+    },
+    "R7": {
+     "status": "listed_only",
+     "quote": "Google Cloud Platform",
+     "evidence": [
+      "E33"
+     ]
+    },
+    "R8": {
+     "status": "demonstrated",
+     "quote": "Implemented GitHub OAuth to get data from user’s repositories",
+     "evidence": [
+      "E23"
+     ]
+    },
+    "R9": {
+     "status": "not_found",
+     "quote": "",
+     "evidence": []
+    }
+   },
+   "hirex_degraded": false
+  },
+  "ai_tailored": {
+   "keyword_match": 52.9,
+   "plain_ai_score": 95.0,
+   "plain_ai_verdicts": {
+    "R1": "demonstrated",
+    "R2": "demonstrated",
+    "R3": "demonstrated",
+    "R4": "demonstrated",
+    "R5": "demonstrated",
+    "R6": "demonstrated",
+    "R7": "demonstrated",
+    "R8": "demonstrated",
+    "R9": "demonstrated"
+   },
+   "hirex_score": 88.9,
+   "hirex_verdicts": {
+    "R1": {
+     "status": "demonstrated",
+     "quote": "Developed and shipped REST APIs using FastAPI, Flask, and PostgreSQL",
+     "evidence": [
+      "E7"
+     ]
+    },
+    "R2": {
+     "status": "demonstrated",
+     "quote": "Developed and shipped REST APIs using FastAPI, Flask, and PostgreSQL to store and process data",
+     "evidence": [
+      "E7"
+     ]
+    },
+    "R3": {
+     "status": "demonstrated",
+     "quote": "Integrated background jobs and task queues for asynchronous data processing",
+     "evidence": [
+      "E10"
+     ]
+    },
+    "R4": {
+     "status": "demonstrated",
+     "quote": "Containerized full-stack web applications and services using Docker for seamless deployment",
+     "evidence": [
+      "E8"
+     ]
+    },
+    "R5": {
+     "status": "demonstrated",
+     "quote": "Wrote automated tests using pytest to ensure high code coverage",
+     "evidence": [
+      "E9"
+     ]
+    },
+    "R6": {
+     "status": "demonstrated",
+     "quote": "set up CI/CD pipelines for automated testing and deployment",
+     "evidence": [
+      "E25"
+     ]
+    },
+    "R7": {
+     "status": "demonstrated",
+     "quote": "deployment to cloud platforms (AWS/GCP)",
+     "evidence": [
+      "E25"
+     ]
+    },
+    "R8": {
+     "status": "demonstrated",
+     "quote": "Implemented GitHub OAuth for secure authentication flows and user session management",
+     "evidence": [
+      "E23"
+     ]
+    },
+    "R9": {
+     "status": "demonstrated",
+     "quote": "maintained production monitoring of system performance",
+     "evidence": [
+      "E17"
+     ]
+    }
+   },
+   "hirex_degraded": false
+  }
+ }
+}

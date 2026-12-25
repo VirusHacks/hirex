@@ -1,0 +1,4 @@
+10:01:08 [w1] assigned partitions [0, 1]
+10:01:08 [w2] assigned partitions [2, 3]
+10:01:08 [w3] assigned partitions [4, 5]
+10:10:09 [w2] complete 6b2df09c9fa576fe0ff6b10c score=72.0 in 97 ms

@@ -76,6 +76,11 @@ export default function AdminDashboard() {
           await Promise.all(
             data.companies.map(async (company) => {
               try {
+                const jobsResponse = await fetch(`/api/jobs?companyId=${company._id}&limit=200`)
+                if (jobsResponse.ok) {
+                  const jobsData = await jobsResponse.json()
+                  company.activeJobsCount = (jobsData.jobs || []).filter((j) => j.isActive !== false).length
+                }
                 const appResponse = await fetch(`/api/companies/${company._id}/applications`)
                 if (appResponse.ok) {
                   const appData = await appResponse.json()
@@ -304,7 +309,7 @@ export default function AdminDashboard() {
                     <div className="grid grid-cols-2 gap-2 text-sm">
                       <div className="flex flex-col items-center p-2 bg-gray-50 rounded-lg">
                         <Briefcase className="h-5 w-5 text-theme-2 mb-1" />
-                        <span className="font-semibold">0</span>
+                        <span className="font-semibold">{company.activeJobsCount ?? 0}</span>
                         <span className="text-gray-500">Active Jobs</span>
                       </div>
                       <div className="flex flex-col items-center p-2 bg-gray-50 rounded-lg">

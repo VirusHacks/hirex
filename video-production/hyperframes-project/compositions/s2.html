@@ -1,0 +1,85 @@
+<template>
+  <style>
+
+#root { position: absolute; inset: 0; overflow: hidden; background: #FFFFFF; color: #141414; font-family: 'Inter', sans-serif; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.w { display: inline-block; }
+.card { position: absolute; background: #FFFFFF; border: 1.5px solid #E5E5E5; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+.pill { display: inline-flex; align-items: center; height: 42px; padding: 0 16px; border-radius: 999px; font-size: 28px; font-weight: 600; white-space: nowrap; }
+.p-dem { color: #15803D; background: #DCFCE7; } .p-rel { color: #2563EB; background: #DBEAFE; }
+.p-lst { color: #B45309; background: #FEF3C7; } .p-nf { color: #6B6B6B; background: #F4F4F4; }
+.p-red { color: #DC2626; background: #FEE2E2; }
+.chip { display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; background: #F1F1EF; border: 1.5px solid #E5E5E5;
+         font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; color: #141414; white-space: nowrap; }
+.title { font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+.label { font-size: 30px; font-weight: 500; color: #6B6B6B; }
+/* product window: light browser frame on the white stage */
+.win { position: absolute; left: 160px; top: 70px; width: 1600px; height: 940px; border-radius: 14px; background: #FFFFFF;
+        border: 1.5px solid #DADADA; box-shadow: 0 24px 60px rgba(0,0,0,0.12); overflow: hidden; }
+.win .bar { position: absolute; left: 0; right: 0; top: 0; height: 40px; background: #F3F3F3; border-bottom: 1.5px solid #E5E5E5;
+             display: flex; align-items: center; gap: 9px; padding-left: 16px; }
+.win .bar i { width: 13px; height: 13px; border-radius: 50%; background: #D4D4D4; display: inline-block; }
+.win .bar .url { margin-left: 18px; height: 26px; padding: 0 14px; border-radius: 7px; background: #FFFFFF; color: #6B6B6B;
+                  font-family: 'JetBrains Mono', monospace; font-size: 15px; display: flex; align-items: center; }
+.win .vp { position: absolute; left: 0; top: 40px; width: 1600px; height: 900px; overflow: hidden; background: #FFFFFF; }
+.cam { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+.cam video { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; object-fit: cover; }
+
+
+.cap { position: absolute; left: 160px; top: 1022px; height: 46px; display: flex; align-items: center; gap: 12px;
+        font-size: 30px; font-weight: 600; color: #141414; opacity: 0; white-space: nowrap; }
+.cap b { font-weight: 800; } .cap .dot { width: 12px; height: 12px; border-radius: 50%; background: #15803D; }
+.cap .dot.amb { background: #B45309; }
+.stage { position: absolute; inset: 0; background: #F4F4F2; }
+
+  </style>
+  <div id="root" data-composition-id="s2" data-start="0" data-duration="96.860" data-width="1920" data-height="1080">
+
+    <div class="stage"></div>
+    <div class="win" id="s2-win"><div class="bar"><i></i><i></i><i></i><div class="url" data-layout-ignore>localhost · HireX · Tarang Payments · Applications</div></div><div class="vp"><div class="cam" id="s2-cam"><video id="s2-v0" class="clip" src="assets/clips/r1.mp4" muted playsinline data-start="0.000" data-duration="4.048" data-media-start="0.000" data-playback-rate="1.198" data-track-index="2"></video><video id="s2-v1" class="clip" src="assets/clips/r1.mp4" muted playsinline data-start="4.049" data-duration="7.602" data-media-start="4.850" data-playback-rate="1.001" data-track-index="3"></video><video id="s2-v2" class="clip" src="assets/clips/r1.mp4" muted playsinline data-start="11.652" data-duration="8.004" data-media-start="12.460" data-playback-rate="0.992" data-track-index="2"></video><video id="s2-v3" class="clip" src="assets/clips/r1.mp4" muted playsinline data-start="19.658" data-duration="9.838" data-media-start="20.400" data-playback-rate="1.047" data-track-index="3"></video><video id="s2-v4" class="clip" src="assets/clips/r1.mp4" muted playsinline data-start="29.491" data-duration="6.667" data-media-start="30.700" data-playback-rate="1.149" data-track-index="2"></video><video id="s2-v5" class="clip" src="assets/clips/r4.mp4" muted playsinline data-start="36.156" data-duration="2.996" data-media-start="4.050" data-playback-rate="1.415" data-track-index="3"></video><video id="s2-v6" class="clip" src="assets/clips/r4.mp4" muted playsinline data-start="39.153" data-duration="2.289" data-media-start="8.290" data-playback-rate="3.552" data-track-index="2"></video><video id="s2-v7" class="clip" src="assets/clips/r4.mp4" muted playsinline data-start="41.442" data-duration="3.975" data-media-start="16.420" data-playback-rate="1.278" data-track-index="3"></video><video id="s2-v8" class="clip" src="assets/clips/asha.mp4" muted playsinline data-start="45.418" data-duration="8.038" data-media-start="4.100" data-playback-rate="1.045" data-track-index="2"></video><video id="s2-v9" class="clip" src="assets/clips/rec.mp4" muted playsinline data-start="53.456" data-duration="2.879" data-media-start="30.120" data-playback-rate="1.174" data-track-index="3"></video><video id="s2-v10" class="clip" src="assets/clips/r2.mp4" muted playsinline data-start="56.335" data-duration="9.001" data-media-start="3.040" data-playback-rate="1.531" data-track-index="2"></video><video id="s2-v11" class="clip" src="assets/clips/r2.mp4" muted playsinline data-start="65.337" data-duration="4.469" data-media-start="16.820" data-playback-rate="2.054" data-track-index="3"></video><video id="s2-v12" class="clip" src="assets/clips/r1.mp4" muted playsinline data-start="69.807" data-duration="8.820" data-media-start="38.360" data-playback-rate="2.0" data-track-index="2"></video><video id="s2-v13" class="clip" src="assets/clips/remeasure.mp4" muted playsinline data-start="78.627" data-duration="7.602" data-media-start="1.500" data-playback-rate="1.197" data-track-index="3"></video><video id="s2-v14" class="clip" src="assets/clips/remeasure_r.mp4" muted playsinline data-start="86.229" data-duration="10.442" data-media-start="0.000" data-playback-rate="1.245" data-track-index="2"></video></div></div></div>
+    <div class="cap" id="s2-a"><span class="dot"></span>ranked by <b>verified evidence</b> · analysed in the background</div><div class="cap" id="s2-b"><span class="dot amb"></span>4 lines echo the job ad · <b>about 2%</b> of 799 real résumés echo it twice or more</div><div class="cap" id="s2-c"><span class="dot amb"></span>flag + interview question · <b>the score is not secretly cut</b></div><div class="cap" id="s2-d"><span class="dot"></span>every answer cites its excerpt · A1:E9 = Jake, line 9</div><div class="cap" id="s2-e"><span class="dot"></span>“prevent duplicate payments” ← “idempotent checkout retries”</div><div class="cap" id="s2-f"><span class="dot"></span>semantic search across <b>every résumé</b> the company has seen</div><div class="cap" id="s2-g"><span class="dot"></span>notes and status history · every decision is a person's</div><div class="cap" id="s2-h"><span class="dot"></span>résumé replaced → re-analysed by a Kafka worker → <b>72.0</b>, flags gone</div>
+    
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+function words(tl, sel, t, gap) { tl.fromTo(sel, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, stagger: gap || 0.07, ease: 'power2.out' }, t); }
+function inUp(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: d || 0.55, ease: 'expo.out' }, t); }
+function inFade(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: d || 0.4, ease: 'power2.out' }, t); }
+function inBlur(tl, sel, t, d) { tl.fromTo(sel, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: d || 0.2, ease: 'power2.out' }, t); }
+function out(tl, sel, t, d) { tl.to(sel, { opacity: 0, duration: d || 0.3, ease: 'power3.in' }, t); }
+// punch-in on a 1600x900 footage camera: zoom z centred on focus (fx, fy in 0..1), clamped to the frame
+function camPose(z, fx, fy) { const W = 1600, H = 900; let x = W / 2 - fx * W * z, y = H / 2 - fy * H * z;
+  x = Math.min(0, Math.max(W - W * z, x)); y = Math.min(0, Math.max(H - H * z, y)); return { x, y, scale: z }; }
+function cam(tl, sel, t, z, fx, fy, d) { const p = camPose(z, fx, fy); if (!d) tl.set(sel, p, t); else tl.to(sel, Object.assign(p, { duration: d, ease: 'power2.inOut' }), t); }
+
+
+      const C = '#s2-cam';
+      cam(tl, C, 0, 1, 0.5, 0.5);
+      cam(tl, C, 2.849, 1.35, 0.7, 0.55, 0.9);
+      cam(tl, C, 7.795, 1.0, 0.5, 0.5);  cam(tl, C, 8.195, 1.15, 0.5, 0.4, 0.8);
+      cam(tl, C, 12.252, 1.15, 0.45, 0.55, 0.9);
+      cam(tl, C, 19.658, 1.0, 0.5, 0.5);         cam(tl, C, 21.209, 1.12, 0.5, 0.55, 0.9);
+      cam(tl, C, 29.691, 1.15, 0.6, 0.45, 0.9);
+      cam(tl, C, 36.156, 1.0, 0.5, 0.5);             cam(tl, C, 41.242, 1.15, 0.55, 0.3, 0.8);
+      cam(tl, C, 45.418, 1.0, 0.5, 0.5);            cam(tl, C, 47.268, 1.2, 0.47, 0.55, 0.9);
+      cam(tl, C, 53.456, 1.15, 0.5, 0.55);
+      cam(tl, C, 56.335, 1.0, 0.5, 0.5);
+      cam(tl, C, 65.337, 1.0, 0.5, 0.5);
+      cam(tl, C, 69.807, 1.0, 0.5, 0.5);            cam(tl, C, 75.582, 1.15, 0.45, 0.55, 0.8);
+      cam(tl, C, 79.930, 1.35, 0.5, 0.22, 0.6);
+      cam(tl, C, 86.229, 1.0, 0.5, 0.5); cam(tl, C, 86.829, 1.15, 0.5, 0.4, 0.8);
+      inFade(tl, '#s2-a', 2.210, 0.3); out(tl, '#s2-a', 3.849, 0.25);
+      inFade(tl, '#s2-b', 15.934, 0.3); out(tl, '#s2-b', 22.260, 0.25);
+      inFade(tl, '#s2-c', 27.920, 0.3); out(tl, '#s2-c', 35.956, 0.25);
+      inFade(tl, '#s2-d', 41.442, 0.3); out(tl, '#s2-d', 45.218, 0.25);
+      inFade(tl, '#s2-e', 49.826, 0.3); out(tl, '#s2-e', 53.356, 0.25);
+      inFade(tl, '#s2-f', 56.480, 0.3); out(tl, '#s2-f', 65.137, 0.25);
+      inFade(tl, '#s2-g', 70.107, 0.3); out(tl, '#s2-g', 78.530, 0.25);
+      inFade(tl, '#s2-h', 87.400, 0.3); out(tl, '#s2-h', 96.510, 0.25);
+    
+      window.__timelines["s2"] = tl;
+    })();
+  </script>
+</template>

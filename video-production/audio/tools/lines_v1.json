@@ -1,0 +1,136 @@
+{
+ "voice": "Achird",
+ "base_style": "A young Indian software engineer in his mid-twenties, natural Indian English accent. Warm, confident, conversational and brisk, like walking a sharp friend through a system you built and are proud of. Speak at a lively pace (about 175 words per minute) with natural rises and falls and real pauses at full stops; never monotone; no announcer voice; no sales voice. Say 'HireX' as 'HIRE-ex'. Say 'PCI DSS' as letters 'P-C-I D-S-S'. Say 'LangGraph' as 'lang-graph'. Say 'AIF360' as 'A-I-F three-sixty'. Say 'Groq' as 'grok'. Read numbers naturally.",
+ "lines": [
+  {
+   "id": "s1a",
+   "style": "calm, observational, like pointing at something on screen",
+   "text": "This is Dev's résumé. Four years building payment systems. It looks clean."
+  },
+  {
+   "id": "s1b",
+   "style": "unhurried and lower, a deliberate pause after 'But', slowing right down on 'you can't see'",
+   "text": "But… there's a line on this page… that you can't see."
+  },
+  {
+   "id": "s1c",
+   "style": "matter-of-fact reveal, crisp list",
+   "text": "White text. Observability, Kubernetes, PCI DSS. Skills Dev has never actually used."
+  },
+  {
+   "id": "s2a",
+   "style": "plain, explaining the status quo",
+   "text": "Most AI screening today is one prompt. Paste the résumé and the job description, and ask for a score."
+  },
+  {
+   "id": "s2b",
+   "style": "build slightly, land '95' with a beat before it",
+   "text": "We did exactly that, with Gemini. Dev got ninety-five out of a hundred, and all three hidden skills were marked as demonstrated."
+  },
+  {
+   "id": "s2c",
+   "style": "thoughtful, the key insight, slower on the last sentence; pronounce 'résumé' clearly as REZ-oo-may",
+   "text": "The model read the résumé just fine. That's not the problem. The problem is that nothing around it checks what it says."
+  },
+  {
+   "id": "s3a",
+   "style": "confident turn, a small smile, pause before the last sentence",
+   "text": "HireX treats the model as one part of a system. Same résumé. Same model. Different system."
+  },
+  {
+   "id": "s4a",
+   "style": "clear engineer walkthrough",
+   "text": "First, plain code. The résumé is split into numbered excerpts, each with its exact position. Contact details are set aside, and lines that try to instruct the AI are quarantined."
+  },
+  {
+   "id": "s4b",
+   "style": "clear engineer walkthrough; pronounce 'excerpts' clearly as EK-serpts",
+   "text": "The job becomes a list of requirements. For each one, retrieval finds the excerpts most likely to matter."
+  },
+  {
+   "id": "s4c",
+   "style": "slightly faster, energetic",
+   "text": "Then a LangGraph runs five specialists in parallel. Three use the model. Two are plain code."
+  },
+  {
+   "id": "s4d",
+   "style": "firm and measured, unhurried, a small pause before 'and quote it'",
+   "text": "Every verdict has to cite an excerpt by its number, and quote it."
+  },
+  {
+   "id": "s4e",
+   "style": "questioning rhythm, a beat between questions",
+   "text": "Then the verifier checks every claim. Does that excerpt exist? Is the quote really in it? Is it a sentence about work, or just a list of words?"
+  },
+  {
+   "id": "s4f",
+   "style": "satisfied, quietly; say every word clearly, especially 'Dev's hidden line'",
+   "text": "Dev's hidden line is just a list of words. So those three skills drop to listed only."
+  },
+  {
+   "id": "s4g",
+   "style": "emphatic on 'never'",
+   "text": "And the score is never the model's opinion. A fixed formula computes it from the verified verdicts."
+  },
+  {
+   "id": "s5a",
+   "style": "showing the real screen, pleased",
+   "text": "This is what the recruiter sees. Dev scores seventy-seven, not ninety-five. And each of those skills points to the exact line it came from. The hidden one."
+  },
+  {
+   "id": "s5b",
+   "style": "a little delighted by the example",
+   "text": "Asha never wrote duplicate payments. She wrote idempotent checkout retries. Keyword matching misses that. HireX finds it, and cites it."
+  },
+  {
+   "id": "s5c",
+   "style": "brisk",
+   "text": "Every step is in the trace. And the assistant answers only from cited evidence."
+  },
+  {
+   "id": "s6a",
+   "style": "serious, credible, slightly slower",
+   "text": "We tested this properly. Same model, same résumés. One plain call, against the HireX system."
+  },
+  {
+   "id": "s6b",
+   "style": "precise with numbers, a short pause between the two comparisons",
+   "text": "With attack wording the system had never seen, hidden instructions fooled the plain call fifty-four percent of the time. HireX, five. Self-assertions: ninety-seven percent, against thirteen."
+  },
+  {
+   "id": "s6c",
+   "style": "honest, candid, not defensive; start cleanly on 'It isn't perfect'; pronounce 'Kubernetes' as koo-ber-NET-eez",
+   "text": "It isn't perfect. A vague claim, like worked across Kubernetes, still gets through almost half the time. That's why every verdict shows its source."
+  },
+  {
+   "id": "s6d",
+   "style": "candid, then building to the punchline; slow down on the last four words",
+   "text": "On clean résumés, the plain call is slightly more accurate. But its own score ranks candidates badly. Put the same judgements through our formula, and ranking nearly doubles. The model judges. Code scores."
+  },
+  {
+   "id": "s7a",
+   "style": "brisk, a little wry on 'boring'",
+   "text": "Models also fail in boring ways. One in eight specialist replies came back in the wrong shape. HireX repairs them, retries once, then moves to the next provider. Gemini, Groq, OpenRouter."
+  },
+  {
+   "id": "s7b",
+   "style": "steady",
+   "text": "Validated answers are cached, so the same résumé gets the same score, every time."
+  },
+  {
+   "id": "s7c",
+   "style": "brisk, matter-of-fact",
+   "text": "Analyses run in a background queue, about thirteen seconds each, and resume after a restart. And search works both ways. Jobs for a candidate, and candidates for a job."
+  },
+  {
+   "id": "s8a",
+   "style": "serious and warm",
+   "text": "We audit fairness with IBM's AIF360. Swapping a candidate's name and background changed zero decisions in our audit. And HireX never rejects anyone. A person makes every call."
+  },
+  {
+   "id": "s9a",
+   "style": "warm, conclusive, a real pause between the two sentences, slow on the last words",
+   "text": "AI can read a résumé. HireX decides what counts as evidence."
+  }
+ ]
+}
